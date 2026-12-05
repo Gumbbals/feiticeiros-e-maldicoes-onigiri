@@ -1,0 +1,124 @@
+/* vtt-visual.css: uma paleta e um visual para a sala (Agente 3). Carregado depois de vtt.css.
+   Ardósia escura como base, vinho do site como destaque do item ativo.
+   Contraste conferido: texto #e9eaf4 sobre #232638 = 12,5:1; secundário #b6b9cf sobre #232638 = 7,7:1;
+   branco sobre o vinho #c8384e = 5,1:1; anel de foco #ff9bab sobre #1b1e2b = 8,3:1. */
+:root{
+  /* rodada B: a "ardósia" da sala passa a ser a superfície de mesa do DESIGN.md (tokens --ds-mesa-* em ds.css) */
+  --guia-fundo:var(--ds-mesa-bg);--guia-sup:var(--ds-mesa-sup);--guia-sup2:var(--ds-mesa-sup2);--guia-borda:var(--ds-mesa-borda);
+  --guia-txt:var(--ds-mesa-tx);--guia-txt2:var(--ds-mesa-tx2);--guia-acc:var(--ds-mesa-pri);--guia-acc2:color-mix(in srgb,var(--ds-mesa-pri) 82%,var(--ds-mesa-bg));--guia-foco:var(--ds-mesa-foco);
+  --guia-raio:var(--ds-r-cartao);--guia-sombra:var(--ds-mesa-sombra);--guia-bt:40px;
+  --guia-fonte:var(--ds-f-texto)}
+@media (max-width:760px){:root{--guia-bt:44px}}
+
+/* ícones */
+.guia-ico{width:20px;height:20px;flex:none;display:block;pointer-events:none}
+.vt-at-abas .guia-ico{width:18px;height:18px}
+
+/* base da sala */
+.vt{background:var(--guia-fundo);color:var(--guia-txt);font-family:var(--guia-fonte)}
+.vt .vt-stage{background:var(--guia-fundo)}
+
+/* barra de cima: fina e discreta */
+.vt .vt-bar{gap:.35rem;min-height:48px;padding:4px 8px;background:var(--guia-sup);border-bottom:1px solid var(--guia-borda);font-family:var(--guia-fonte)}
+.vt .vt-bar .btn.ghost{display:inline-grid;place-items:center;min-width:var(--guia-bt);min-height:var(--guia-bt);height:var(--guia-bt);padding:0 .5rem;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--guia-txt);font:600 .9rem var(--guia-fonte);box-shadow:none}
+.vt .vt-bar .btn.ghost:hover{background:var(--guia-sup2);border-color:var(--guia-borda)}
+.vt .vt-bar .btn.ghost.vt-menub{display:inline-flex;align-items:center;gap:.4rem;padding:0 .7rem}
+.vt .vt-bar .vt-marca{font:700 .9rem var(--guia-fonte);letter-spacing:.02em}
+.vt .vt-nome{font:600 .95rem var(--guia-fonte);color:var(--guia-txt)}
+.vt .vt-live{font:500 .75rem var(--guia-fonte);color:var(--guia-txt2);border-color:var(--guia-borda);background:var(--guia-fundo)}
+@media (max-width:760px){.vt .vt-live{font-size:0;background:var(--ds-mesa-borda);border:0}.vt .vt-live.on{background:var(--ds-mesa-cura)}}
+
+/* barra vertical de ferramentas */
+.vt .vt-ferr{gap:2px;padding:5px;background:var(--guia-sup);border:1px solid var(--guia-borda);border-radius:14px;box-shadow:var(--guia-sombra)}
+.vt .vt-ferr .vt-t,.vt .vt-ferr .btn{display:grid;place-items:center;width:var(--guia-bt);min-width:var(--guia-bt);height:var(--guia-bt);min-height:var(--guia-bt);padding:0;border:0;border-radius:10px;background:transparent;color:var(--guia-txt);font-size:1rem}
+.vt .vt-ferr .vt-t:hover,.vt .vt-ferr .btn:hover{background:var(--guia-sup2)}
+.vt .vt-ferr .vt-t.on,.vt .vt-ferr .vt-t[aria-pressed=true]{background:var(--guia-acc);color:var(--ds-mesa-branco);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ds-mesa-branco) 22%,transparent)}
+.vt .vt-ferr hr{border-top-color:var(--guia-borda)}
+
+/* Dock */
+.vt .vt-dock{gap:2px;padding:4px;background:var(--guia-sup);border:1px solid var(--guia-borda);border-radius:14px;box-shadow:var(--guia-sombra)}
+.vt .vt-dock button{display:grid;place-items:center;min-width:var(--guia-bt);width:var(--guia-bt);min-height:var(--guia-bt);height:var(--guia-bt);padding:0;border-radius:10px;color:var(--guia-txt)}
+.vt .vt-dock button:hover{background:var(--guia-sup2)}
+.vt .vt-dock button[aria-expanded=true]{background:var(--guia-acc);color:var(--ds-mesa-branco)}
+@media (max-width:760px){.vt .vt-dock button{min-width:var(--guia-bt);width:var(--guia-bt)}}
+
+/* chips de escala e coleção */
+.vt .vt-chipesc,.vt .vt-chipcol{display:inline-flex;align-items:center;gap:.4rem;min-height:36px;padding:0 .75rem 0 .6rem;background:var(--guia-sup);border:1px solid var(--guia-borda);border-radius:999px;color:var(--guia-txt);font:600 .8rem var(--guia-fonte);box-shadow:var(--guia-sombra)}
+.vt .vt-chipesc .guia-ico,.vt .vt-chipcol .guia-ico{width:16px;height:16px;color:var(--guia-txt2)}
+.vt .vt-chipesc:hover,.vt .vt-chipcol:hover{background:var(--guia-sup2)}
+/* o painel agora abre fechado: o chip de escala sai de baixo do d20 fixo (#tray) e do botão Dados */
+.vt .vt-chipesc{right:84px;bottom:14px}
+@media (max-width:760px){.vt .vt-chipesc{min-height:var(--guia-bt);right:8px;bottom:200px}.vt .vt-chipcol{display:none}}
+
+/* bandeja do Dock */
+.vt .vt-tray{background:var(--guia-sup);border-color:var(--guia-borda);border-radius:14px;color:var(--guia-txt);box-shadow:var(--guia-sombra);font-family:var(--guia-fonte)}
+.vt .vt-tray header{border-bottom-color:var(--guia-borda)}.vt .vt-tray header small{color:var(--guia-txt2)}
+.vt .vt-tray .vt-lnk{color:var(--guia-txt)}
+.vt .vt-trayadd{background:var(--guia-sup2)}
+
+/* painel lateral: só a paleta (a organização é do painel) */
+.vt #vt-side{background:var(--guia-fundo);border-color:var(--guia-borda);font-family:var(--guia-fonte)}
+
+/* Ativos */
+.modal-box.vt-ativos-m{background:var(--guia-sup);color:var(--guia-txt);border-radius:14px;font-family:var(--guia-fonte)}
+.modal-box.vt-ativos-m .vt-at-abas{background:var(--guia-fundo)}
+.modal-box.vt-ativos-m .vt-at-abas button{color:var(--guia-txt2);min-height:var(--guia-bt)}
+.modal-box.vt-ativos-m .vt-at-abas button span{display:inline-grid;place-items:center}
+.modal-box.vt-ativos-m .vt-at-it{display:flex;align-items:center;gap:.45rem}.modal-box.vt-ativos-m .vt-at-it .guia-ico{width:16px;height:16px;flex:none}
+.modal-box.vt-ativos-m .vt-at-abas button.on{background:var(--guia-sup);color:var(--guia-txt);box-shadow:inset 0 -3px 0 var(--guia-acc)}
+@media (max-width:760px){.modal-box.vt-ativos-m{border-radius:0}}
+
+/* dado d20 na sala */
+body.vt-imersivo #tray .tray-tab{background:var(--guia-acc);border-color:var(--guia-sup2);box-shadow:var(--guia-sombra);font-family:var(--guia-fonte)}
+
+/* foco visível único */
+.vt .vt-bar button:focus-visible,.vt .vt-ferr button:focus-visible,.vt .vt-dock button:focus-visible,.vt .vt-chipesc:focus-visible,.vt .vt-chipcol:focus-visible,.vt .vt-tray button:focus-visible,
+.modal-box.vt-ativos-m .vt-at-abas button:focus-visible,.guia-vazio button:focus-visible,.guia-tour button:focus-visible,body.vt-imersivo #tray .tray-tab:focus-visible{outline:2px solid var(--guia-foco);outline-offset:2px}
+
+/* dica com nome e atalho */
+.guia-dica{position:fixed;z-index:90;max-width:240px;padding:.35rem .6rem;border-radius:8px;background:var(--ds-mesa-bg);color:var(--guia-txt);border:1px solid var(--guia-borda);font:500 .78rem/1.3 var(--guia-fonte);box-shadow:var(--guia-sombra);pointer-events:none;white-space:nowrap}
+.guia-dica[hidden]{display:none}
+
+/* estado vazio: não bloqueia o mapa; só os botões recebem cliques */
+.guia-vazio{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:70px 72px 90px 16px;pointer-events:none}
+.guia-vazio[hidden]{display:none}
+.guia-vazio-c{max-width:380px;padding:1.2rem 1.3rem;text-align:center;background:color-mix(in srgb,var(--ds-mesa-sup2) 94%,transparent);border:1px dashed var(--ds-mesa-borda);border-radius:16px;color:var(--guia-txt);font-family:var(--guia-fonte);box-shadow:var(--guia-sombra)}
+.guia-vazio-c>.guia-vazio-ilu{width:148px;margin:0 auto .6rem;color:var(--ds-mesa-tx2);--art-papel:var(--ds-mesa-bg);--art-acc:var(--ds-mesa-pri-txt)}
+@media (max-width:760px){.guia-vazio-c>.guia-vazio-ilu{width:104px;margin-bottom:.4rem}}
+.guia-vazio-c>.guia-ico{width:36px;height:36px;margin:0 auto .5rem;color:var(--guia-txt2)}
+.guia-vazio-c p{margin:.2rem 0 .8rem;color:var(--guia-txt2);font-size:.92rem;line-height:1.45}
+.guia-vazio-c .guia-vazio-t{margin:0 0 .25rem;color:var(--guia-txt);font:700 1.4rem/1.1 var(--ds-f-disp)}
+.guia-vazio-b{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
+.guia-vazio-b .btn{pointer-events:auto;display:inline-flex;align-items:center;gap:.35rem;min-height:var(--guia-bt);border-radius:10px;font:600 .85rem var(--guia-fonte)}
+.guia-vazio-b .btn .guia-ico{width:18px;height:18px}
+.vt .guia-vazio-b .btn:not(.ghost){background:var(--guia-acc);border:1px solid var(--guia-acc);color:var(--ds-mesa-branco)}
+.vt .guia-vazio-b .btn.ghost{background:var(--guia-sup2);border:1px solid var(--guia-borda);color:var(--guia-txt)}
+@media (max-width:760px){.guia-vazio{padding:60px 64px 170px 12px}.guia-vazio-c{padding:1rem}}
+
+/* tour */
+.guia-foco{position:fixed;z-index:60;border-radius:14px;box-shadow:0 0 0 2px var(--guia-foco),0 0 0 200vmax color-mix(in srgb,var(--ds-mesa-bg) 55%,transparent);pointer-events:none;transition:all .2s ease}
+.guia-tour{position:fixed;z-index:61;width:min(320px,calc(100vw - 24px));padding:1rem 1.1rem .9rem;background:var(--guia-sup);color:var(--guia-txt);border:1px solid var(--guia-borda);border-radius:14px;box-shadow:0 12px 32px color-mix(in srgb,var(--ds-mesa-preto) 55%,transparent);font-family:var(--guia-fonte);transition:left .2s ease,top .2s ease}
+.guia-tour:focus{outline:none}.guia-tour:focus-visible{outline:2px solid var(--guia-foco);outline-offset:2px}
+.guia-tour-n{margin:0 0 .2rem;color:var(--guia-txt2);font-size:.75rem;font-weight:600;letter-spacing:.02em}
+.guia-tour .guia-tour-tit{margin:0 0 .35rem;padding:0;border:0;background:none;color:var(--guia-txt);font:700 1.05rem/1.3 var(--guia-fonte);text-transform:none;letter-spacing:normal}
+.guia-tour .guia-tour-tit::before,.guia-tour .guia-tour-tit::after{content:none}
+.guia-tour-txt{margin:0 0 .9rem;color:var(--guia-txt);font-size:.9rem;line-height:1.45}
+.guia-tour-b{display:flex;justify-content:flex-end;gap:.5rem}
+.guia-tour-b .btn{min-height:var(--guia-bt);border-radius:10px;font:600 .88rem var(--guia-fonte)}
+.guia-tour-b .btn:not(.ghost){background:var(--guia-acc);border:1px solid var(--guia-acc);color:var(--ds-mesa-branco)}
+.guia-tour-b .btn.ghost{background:transparent;border:1px solid var(--guia-borda);color:var(--guia-txt)}
+.guia-tour-seta{position:absolute;width:12px;height:12px;background:var(--guia-sup);border:1px solid var(--guia-borda);transform:rotate(45deg)}
+.guia-tour[data-lado=left] .guia-tour-seta{right:-7px;margin-top:-6px;border-left:0;border-bottom:0}
+.guia-tour[data-lado=right] .guia-tour-seta{left:-7px;margin-top:-6px;border-right:0;border-top:0}
+.guia-tour[data-lado=top] .guia-tour-seta{bottom:-7px;margin-left:-6px;border-left:0;border-top:0}
+.guia-tour[data-lado=bottom] .guia-tour-seta{top:-7px;margin-left:-6px;border-right:0;border-bottom:0}
+.guia-tour[data-lado=meio] .guia-tour-seta{display:none}
+.guia-ajtour{margin:.2rem 0 .6rem}
+
+@media (prefers-reduced-motion:reduce){.guia-foco,.guia-tour{transition:none}}
+@media (forced-colors:active){
+  .guia-ico{stroke:currentColor}
+  .vt .vt-ferr .vt-t.on,.vt .vt-ferr .vt-t[aria-pressed=true],.vt .vt-dock button[aria-expanded=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .guia-tour,.guia-dica,.guia-vazio-c{border:2px solid CanvasText}
+  .guia-foco{box-shadow:none;outline:3px solid Highlight}
+}

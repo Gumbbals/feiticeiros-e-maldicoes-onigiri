@@ -1,0 +1,14 @@
+/* Diálogos e Saúde da frente de dados (dados.js): alvos de toque de 44 px e tabelas que não estouram no celular */
+.arm-alvo,.arm-saude .btn,.arm-seguro .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.arm-acts{gap:.5rem;margin-top:.75rem}
+.arm-acts.stack{display:flex;flex-direction:column;align-items:stretch}
+.arm-rad,.arm-chk{display:flex;align-items:flex-start;gap:.6rem;min-height:44px;padding:.35rem 0;cursor:pointer}
+.arm-rad input,.arm-chk input{width:1.25rem;height:1.25rem;flex:none;margin-top:.15rem}
+.arm-modo{border:0;padding:0;margin:.75rem 0}.arm-modo legend{font-weight:700;margin-bottom:.25rem}
+.arm-aviso{border-left:4px solid currentColor;padding:.5rem .75rem;margin:.75rem 0}
+.arm-cf{margin:1rem 0;padding-top:.5rem;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.arm-cf .tblwrap{max-width:100%;overflow-x:auto}.arm-cf td,.arm-cf th{overflow-wrap:anywhere;max-width:18rem;vertical-align:top}
+.arm-lista{max-height:40vh;overflow:auto;padding-left:1.2rem}.arm-lista li{margin:.35rem 0}
+.arm-saude label.btn input[type=file]{display:none}
+#cloud[data-act]{cursor:pointer;text-decoration:underline}
+@media (pointer:coarse){#modal .modal-box>.x{min-width:44px;min-height:44px}}

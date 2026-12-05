@@ -1,0 +1,51 @@
+/* "Configurar a ficha pela HB (IA)" (hb-ia.js): tokens do ds.css. Cada feitiço é uma ficha de catalogação: a borda esquerda diz
+   se passou na Forja (cura) ou precisa de ajuste (aviso), e o rodapé com o contador e "Aplicar à ficha" fica preso no fim do diálogo. */
+.hb-modal.wide{max-width:min(52rem,100%)}
+.hb p{max-width:var(--ds-largura-texto)}
+.hb-gasto{color:var(--ds-tx2)}
+.hb-erro{background:var(--ds-erro-fundo);color:var(--ds-tx);border-left:4px solid var(--ds-pv);padding:var(--ds-esp-2) var(--ds-esp-3);border-radius:var(--ds-r-campo)}
+.hb-ok-msg{background:var(--ds-ok-fundo);border-left:4px solid var(--ds-cura);padding:var(--ds-esp-2) var(--ds-esp-3);border-radius:var(--ds-r-campo)}
+.hb-msg{min-height:1.5em}
+.hb .row{gap:var(--ds-esp-2);margin:var(--ds-esp-3) 0}
+.hb .btn{min-height:var(--ds-alvo)}
+.hb-cola textarea{width:100%;font-family:var(--ds-f-num)}
+.hb-docs{list-style:none;padding:0;margin:0 0 var(--ds-esp-3)}
+.hb-docs li{display:flex;justify-content:space-between;align-items:center;gap:var(--ds-esp-2);flex-wrap:wrap;padding:var(--ds-esp-2) 0;border-bottom:1px solid var(--ds-linha);overflow-wrap:anywhere}
+.hb-tec{border:1px solid var(--ds-borda);border-radius:var(--ds-r-cartao);padding:var(--ds-esp-3) var(--ds-esp-4);margin:0 0 var(--ds-esp-4)}
+.hb-tec legend{font:700 var(--ds-t-5)/var(--ds-lh-disp) var(--ds-f-disp);padding:0 var(--ds-esp-1)}
+.hb-tec textarea,.hb-tec input,.hb-tec select{width:100%}
+.hb-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--ds-esp-3)}
+.hb-nv h5{margin:var(--ds-esp-3) 0 var(--ds-esp-1);font:700 var(--ds-t-3)/1.2 var(--ds-f-disp);color:var(--ds-tx2)}
+.hb-lista{list-style:none;padding:0;margin:0;display:grid;gap:var(--ds-esp-2)}
+.hb-it{background:var(--ds-sup);border:1px solid var(--ds-linha);border-left:5px solid var(--ds-cura);border-radius:var(--ds-r-campo);padding:var(--ds-esp-2) var(--ds-esp-3);overflow-wrap:anywhere}
+.hb-it.hb-ajuste{border-left-color:var(--ds-aviso)}
+.hb-marca{display:flex;align-items:center;gap:var(--ds-esp-2);min-height:var(--ds-alvo);cursor:pointer}
+.hb-marca input{width:1.25rem;height:1.25rem;flex:none}
+.hb-num{margin:0;font-family:var(--ds-f-num);font-size:var(--ds-t-2);color:var(--ds-tx2)}
+.hb-st{margin:var(--ds-esp-1) 0 0;font-size:var(--ds-t-2);font-weight:700}
+.hb-ok .hb-st{color:var(--ds-cura)}
+.hb-ajuste .hb-st{color:var(--ds-aviso)}
+.hb-av{margin:var(--ds-esp-1) 0 0;padding-left:1.2rem;font-size:var(--ds-t-2)}
+.hb-it details{margin-top:var(--ds-esp-1)}
+.hb-it summary{cursor:pointer;color:var(--ds-pri-txt);min-height:var(--ds-alvo);display:flex;align-items:center}
+.hb-narr{white-space:pre-line;font-size:var(--ds-t-2)}
+.hb-pe{position:sticky;bottom:calc(-1 * var(--ds-esp-6));background:var(--ds-sup);border-top:2px solid var(--ds-marca);margin-top:var(--ds-esp-4);padding:var(--ds-esp-3) 0 var(--ds-esp-2)}
+.hb-conta{margin:0}
+.hb-conta.hb-acima{color:var(--ds-aviso)}
+.hb-dica{margin:0;font-size:var(--ds-t-2)}
+.hb-doc{margin-left:var(--ds-esp-1)}
+.hb-marca input:focus-visible,.hb-it summary:focus-visible{outline:3px solid var(--ds-foco);outline-offset:2px}
+/* Frente B: origem com trecho do documento, conferência, revisão e "Regra própria" sempre visível */
+.hb-trecho{margin:var(--ds-esp-1) 0 0;padding:var(--ds-esp-1) var(--ds-esp-3);border-left:3px solid var(--ds-borda);color:var(--ds-tx2);font-size:var(--ds-t-2);white-space:pre-line;overflow-wrap:anywhere}
+.hb-rej{color:var(--ds-aviso)}
+.hb-conf,.hb-rev{background:var(--ds-sup);border:1px solid var(--ds-linha);border-left:5px solid var(--ds-aviso);border-radius:var(--ds-r-campo);padding:var(--ds-esp-2) var(--ds-esp-3);margin:0 0 var(--ds-esp-3)}
+.hb-rev{border-left-color:var(--ds-pri-txt);margin-top:var(--ds-esp-3)}
+.hb-conf h4,.hb-rev h4{margin:0 0 var(--ds-esp-1)}
+.hb-conf-ok{margin:0 0 var(--ds-esp-3);font-size:var(--ds-t-2);color:var(--ds-cura);font-weight:700}
+.hb-fora-t{margin:var(--ds-esp-1) 0 0;font-size:var(--ds-t-2);font-weight:700}
+.hb-regra{margin-top:var(--ds-esp-2)}
+.hb-regra label{font-size:var(--ds-t-2);font-weight:700}
+.hb-regra textarea{width:100%;font-size:var(--ds-t-2)}
+.hb-rev-chk{display:flex;gap:var(--ds-esp-2);align-items:flex-start;min-height:var(--ds-alvo)}
+.hb-rev-chk input,.hb-orig input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none}
+.hb-orig .chk{display:flex;gap:var(--ds-esp-2);align-items:flex-start;min-height:var(--ds-alvo)}

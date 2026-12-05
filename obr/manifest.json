@@ -1,0 +1,17 @@
+{
+  "name": "Ficha F&M (Onigiri)",
+  "version": "1.3.0",
+  "manifest_version": 1,
+  "author": "Feiticeiros&MaldiçõesOnigiri",
+  "description": "Liga tokens às fichas de F&M do site: PV, Defesa, testes e ataques. O mestre leva mapas, tokens e cenas para o site.",
+  "homepage_url": "https://feiticeiros-e-maldicoes-online-onigiri.web.app/",
+  "icon": "/obr/icone.svg",
+  "background_url": "/obr/fundo.html",
+  "action": {
+    "title": "Ficha F&M",
+    "icon": "/obr/icone.svg",
+    "popover": "/obr/index.html",
+    "width": 380,
+    "height": 600
+  }
+}

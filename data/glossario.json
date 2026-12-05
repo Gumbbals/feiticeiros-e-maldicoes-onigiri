@@ -1,0 +1,6 @@
+{"siglas":{"PV":"Pontos de Vida","PE":"Pontos de Energia","BT":"Bônus de Treinamento","CD":"Classe de Dificuldade","ND":"Nível de Desafio","LR":"Livro de Regras"},
+ "treinamento":["Treinado","Mestre"],
+ "patamares":["Lacaio","Capanga","Comum","Desafio","Calamidade"],
+ "termos":["Grau","Patamar","Aptidões Amaldiçoadas","Técnica Amaldiçoada","Expansão de Domínio","Energia Amaldiçoada","Estamina"],
+ "proibidos":["HP","Mana","Classe (de personagem)","XP","DM"],
+ "separador":"✦"}

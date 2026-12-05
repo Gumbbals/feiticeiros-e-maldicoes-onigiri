@@ -1,0 +1,62 @@
+/* Pacotes de ameaças (pacote-jjk.js) */
+.pj-sec{margin:1.6rem 0}
+.pj-card{display:flex;align-items:center;gap:1rem;background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--acc);border-radius:10px;padding:.9rem 1rem;color:var(--tx);text-decoration:none;max-width:44rem}
+.pj-card:hover,.pj-card:focus-visible{border-color:var(--acc)}
+.pj-card-k{font:900 1.9rem/1 var(--jp);color:var(--acc);flex:none}
+.pj-card-t{display:grid;gap:.15rem;flex:1;min-width:0}.pj-card-t b{font:700 1.2rem/1.2 var(--disp);color:var(--head)}.pj-card-t span{color:var(--tx2);font-size:.95rem}
+.pj-card-n{font-family:var(--disp);font-weight:600}
+.pj-card-go{font:700 1rem var(--disp);color:var(--acc);flex:none}
+.pj-volta{margin:0 0 .4rem}
+.pj-filtros{display:flex;flex-wrap:wrap;gap:0 .8rem;align-items:end;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:.8rem .9rem .2rem}
+.pj-filtros .fld{flex:1 1 9rem}.pj-filtros .pj-q{flex:3 1 14rem}
+.pj-filtros input,.pj-filtros select{min-height:44px;width:100%}
+.pj-nd{display:flex;gap:.5rem;border:0;padding:0;margin:0;flex:1 1 11rem}.pj-nd legend{font:600 .95rem var(--disp);color:var(--tx2);padding:0;margin-bottom:.2rem}.pj-nd .fld{flex:1 1 4.5rem}
+.pj-limpa{margin-bottom:.7rem}
+.pj-barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem 1rem;margin:.8rem 0}
+.pj-barra p{margin:0}
+.pj-barra .btn{min-height:44px}
+.pj-grade{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.pj-grade{grid-template-columns:minmax(0,23rem) minmax(0,1fr);align-items:start}.pj-prev{position:sticky;top:.8rem;max-height:calc(100vh - 1.6rem);overflow:auto}}
+.pj-lista{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;max-height:none}
+@media(min-width:900px){.pj-lista{max-height:calc(100vh - 6rem);overflow:auto;padding-right:.3rem}}
+.pj-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"c l b" "c j b";align-items:center;gap:0 .6rem;background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--gc,var(--acc));border-radius:8px;padding:.35rem .5rem}
+.pj-it.on{border-color:var(--acc)}
+.pj-it input{grid-area:c;-webkit-appearance:none;appearance:none;width:44px;min-width:44px;max-width:none;height:44px;padding:0;border:0;box-shadow:none;flex:none;margin:0 -.3rem 0 -.4rem;border-radius:8px;cursor:pointer;background:linear-gradient(var(--card),var(--card)) center/20px 20px no-repeat,linear-gradient(var(--tx2),var(--tx2)) center/24px 24px no-repeat}
+.pj-it input:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat,linear-gradient(var(--acc),var(--acc)) center/24px 24px no-repeat}
+.pj-it input:focus-visible{outline:3px solid var(--acc);outline-offset:-4px}
+@media(forced-colors:active){.pj-it input{-webkit-appearance:auto;appearance:auto;width:24px;height:24px;margin:10px}}
+.pj-it label{grid-area:l;display:grid;cursor:pointer;min-height:44px;align-content:center;min-width:0}
+.pj-it label b{font:700 1.05rem/1.2 var(--disp);color:var(--head);overflow-wrap:anywhere}
+.pj-it label .muted{font-size:.88rem}
+.pj-it .pj-ja{grid-area:j;justify-self:start}
+.pj-it .btn{grid-area:b;min-height:44px;min-width:44px}
+.pj-ja{display:inline-block;font:600 .85rem var(--disp);color:var(--tx);border:1.5px solid var(--cura);border-radius:999px;padding:.05rem .55rem}
+.pj-vazio{padding:1rem}
+.pj-prev{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:.8rem;min-width:0}
+.pj-prev:focus{outline:none}.pj-prev:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pj-prev-top{display:flex;gap:.8rem;align-items:center}
+.pj-prev-top>div{min-width:0}.pj-prev-top p{margin:.1rem 0}
+.pj-prev-n{font:800 1.35rem/1.15 var(--disp);color:var(--head)}
+.pj-ret,.pj-ph{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none;border:1.5px solid var(--line);background:var(--card)}
+.pj-ph{display:grid;place-items:center;font:900 2rem/1 var(--jp);color:var(--acc)}
+.pj-prev-acts{margin:.7rem 0 0;align-items:center}
+.pj-prev .statb{margin-top:.8rem}
+.pj-fonte{margin-top:-.4rem}
+.pj-ov p{margin:0 0 .5rem}
+
+.pj-page .btn{min-height:44px;min-width:44px}
+.pj-ret-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+
+/* Grimório e Invocações (frente F2): menu "Mais ações" da ameaça em jogo, cartões de tipo de invocação, Desafiando a Morte na Mesa */
+.th-mais{position:relative;display:inline-block}
+.th-mais>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px}
+.th-mais>summary::-webkit-details-marker{display:none}
+.th-mais>summary::after{content:"";margin-left:.4rem;border:5px solid transparent;border-top-color:currentColor;transform:translateY(3px)}
+.th-mais[open]>summary::after{transform:translateY(-2px) rotate(180deg)}
+.th-mais[open]{flex-basis:100%}
+.th-mais-l{display:grid;gap:.3rem;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));margin-top:.4rem;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:.4rem}
+.th-mais-l .btn{justify-content:flex-start;min-height:44px;width:100%}
+.th-mais:not([open]) .th-mais-l{display:none}
+.th-mais-l>*{justify-content:flex-start;min-height:44px;width:100%;margin:0}
+.choices.inv-tipos .choice{min-height:0;padding-right:.8rem}
+.ini-b .th-dm{display:block;font:600 .9rem var(--disp);color:var(--head)}

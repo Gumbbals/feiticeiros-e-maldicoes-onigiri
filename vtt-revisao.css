@@ -1,0 +1,44 @@
+/* vtt-revisao.css: rodada 6, Agente R6-C. Cartão do token com hierarquia, "Mais opções", barra de escolher alvo e
+   cartão de dano/cura. Contraste: #fde68a sobre #2a2616 = 12:1; texto #e9eaf4 sobre #232638 = 12,5:1;
+   #b6b9cf sobre #232638 = 7,7:1; #fca5a5 sobre #3a1f24 = 8,6:1; #86efac sobre #1f3a2c = 9,4:1. */
+
+/* ---------- cartão do token ---------- */
+.vt-side .rev-tok > h3{font:800 1.2rem/1.2 var(--guia-fonte);color:var(--guia-txt);margin:0 0 .45rem}
+.vt-side .rev-tok > .vt-pv{height:24px}
+.vt-side .rev-tok > h4.rev-h-vida{margin-top:.6rem}
+.vt-side .rev-tok > h4{font:700 .74rem var(--guia-fonte);letter-spacing:.06em;text-transform:uppercase;color:var(--guia-txt2)}
+.vt-side .rev-tok [data-act="vt-atk"]{border-color:var(--ds-mesa-pri);background:var(--ds-mesa-sup2);color:var(--ds-mesa-branco)}
+.vt-side .rev-tok [data-act="vt-atk"].rev-armado{background:var(--ds-mesa-aviso);border-color:var(--ds-mesa-aviso);color:var(--ds-mesa-sup);box-shadow:0 0 0 3px color-mix(in srgb,var(--ds-mesa-aviso) 30%,transparent)}
+
+/* "Mais opções": o que se usa pouco */
+.vt-side details.rev-mais{margin-top:.75rem;border-top:1px solid var(--guia-borda);padding-top:.35rem}
+.vt-side details.rev-mais > summary{display:flex;flex-direction:column;justify-content:center;gap:.1rem;min-height:44px;padding:.35rem .6rem;border-radius:10px;cursor:pointer;list-style:none;color:var(--guia-txt)}
+.vt-side details.rev-mais > summary::-webkit-details-marker{display:none}
+.vt-side details.rev-mais > summary:hover{background:var(--guia-sup2)}
+.vt-side details.rev-mais > summary:focus-visible{outline:2px solid var(--guia-foco);outline-offset:1px}
+.vt-side .rev-mais-t{font:700 .92rem var(--guia-fonte)}
+.vt-side .rev-mais-t::before{content:"";display:inline-block;width:.45em;height:.45em;margin:0 .5em .12em 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.vt-side details.rev-mais[open] .rev-mais-t::before{transform:rotate(45deg)}
+.vt-side .rev-mais-s{font:500 .78rem var(--guia-fonte);color:var(--guia-txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-side .rev-mais-c{padding:.2rem 0 0}
+.vt-side section.vt-card.rev-sub[hidden]{display:none}
+.vt-side section.vt-card.rev-sub{margin-top:-.35rem;border-top:1px dashed var(--guia-borda)}
+
+/* ---------- escolher o alvo ---------- */
+.rev-alvo{position:absolute;left:50%;top:.6rem;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:.6rem;max-width:min(560px,calc(100% - 120px));padding:.4rem .45rem .4rem .85rem;background:var(--ds-mesa-sup);color:var(--ds-mesa-aviso);border:1px solid var(--ds-mesa-aviso);border-radius:12px;box-shadow:var(--guia-sombra);font:500 .9rem/1.35 var(--guia-fonte)}
+.rev-alvo[hidden]{display:none}
+.rev-alvo b{color:var(--ds-mesa-branco)}
+.rev-alvo-x{flex:none;min-height:36px;padding:0 .8rem;border-radius:9px;border:1px solid var(--ds-mesa-aviso);background:transparent;color:var(--ds-mesa-aviso);font:700 .85rem var(--guia-fonte);cursor:pointer}
+.rev-alvo-x:hover{background:var(--ds-mesa-sup2)}
+.rev-alvo-x:focus-visible{outline:2px solid var(--guia-foco);outline-offset:2px}
+.vt-stage.rev-mirando .vt-hint{visibility:hidden}
+@media (max-width:760px){.rev-alvo{left:8px;right:64px;transform:none;max-width:none}.rev-alvo-x{min-height:44px}}
+
+/* ---------- dano e cura ---------- */
+.pol-res.rev-dano{border-left-color:var(--ds-mesa-pri-txt);background:var(--ds-mesa-sup2)}.pol-res.rev-dano .pol-res-k{color:var(--ds-mesa-pri-txt)}
+.pol-res.rev-cura{border-left-color:var(--ds-mesa-cura);background:var(--ds-mesa-sup2)}.pol-res.rev-cura .pol-res-k{color:var(--ds-mesa-cura)}
+
+/* ---------- achar a mesa pelo "Mais" do celular ---------- */
+#modal a.btn.rev-mais-mapas{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;width:100%;min-height:56px;margin:0 0 .75rem;padding:.55rem .9rem;text-align:left;text-decoration:none}
+#modal .rev-mm-t{font-weight:800;font-size:1.02rem}
+#modal .rev-mm-s{font-weight:500;font-size:.82rem;opacity:.95}

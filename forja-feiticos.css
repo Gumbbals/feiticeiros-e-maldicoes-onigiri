@@ -1,0 +1,89 @@
+/* Forja de Feitiços (forja-feiticos.js): formulário largo, resultado fixo à direita no desktop e abaixo no celular */
+.ff-page{max-width:84rem}
+.ff-volta{margin:0 0 .4rem}
+.ff-grade{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:1100px){.ff-grade{grid-template-columns:minmax(0,1fr) minmax(20rem,25rem)}.ff-res{position:sticky;top:.8rem;max-height:calc(100vh - 1.6rem);overflow:auto;overscroll-behavior:contain}}
+.ff-form{display:grid;gap:1rem;min-width:0}
+.ff-set{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:.9rem 1rem .5rem;margin:0;min-width:0}
+.ff-set>legend{font:700 1.15rem var(--disp);color:var(--head,var(--tx));padding:0 .4rem}
+.ff-sub{border:1px dashed var(--line);border-radius:8px;padding:.7rem .8rem .3rem;margin:.6rem 0;min-width:0}
+.ff-sub>legend{font:700 1rem var(--disp);color:var(--tx);padding:0 .3rem}
+.ff-g2,.ff-g3,.ff-g4{display:grid;gap:0 1rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.ff-g2,.ff-g3,.ff-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1300px){.ff-g3{grid-template-columns:repeat(3,minmax(0,1fr))}.ff-g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ff-full{grid-column:1/-1}
+.ff-f{min-width:0;align-content:start}
+.ff-f>label{font:600 .98rem var(--disp);color:var(--tx2)}
+.ff-f input,.ff-f select,.ff-f textarea{width:100%;min-height:44px;font-size:1rem;box-sizing:border-box}
+.ff-f textarea{min-height:5rem;resize:vertical}
+.ff-f select:disabled{opacity:.8;cursor:not-allowed}
+.ff-dica{font-size:.92rem;color:var(--tx2);line-height:1.4;margin:.2rem 0 .5rem}
+.ff-chk{display:flex;align-items:center;gap:.55rem;min-height:44px;cursor:pointer;margin:.1rem 0}
+.ff-chk input{width:1.3rem;height:1.3rem;flex:none;accent-color:var(--acc);margin:0}
+.ff-chks{display:grid;gap:0 1rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.ff-chks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ff-mel{display:grid;gap:0 1rem;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}
+.ff-conds,.ff-efs{list-style:none;margin:.2rem 0 .5rem;padding:0;display:grid;gap:.5rem}
+.ff-conds>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:end;border-bottom:1px solid var(--line2,var(--line));padding-bottom:.4rem}
+.ff-conds>li .btn{margin-bottom:.7rem}
+.ff-page .btn{min-height:44px}
+.ff-page .btn.sm{min-height:44px;min-width:44px}
+.ff-acts{display:flex;flex-wrap:wrap;gap:.5rem;padding:.4rem 0}
+.ff-liga p{margin:.2rem 0 .5rem}
+.ff-edit{border-left:4px solid var(--acc);padding-left:.6rem}
+.ff-base-l{list-style:none;margin:.3rem 0 .6rem;padding:0;display:grid;gap:.35rem}
+.ff-base-l li{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.25rem .4rem;border-radius:6px;background:var(--bg)}
+.ff-base-l li.ff-mal{outline:2px solid var(--ds-pv)}
+.ff-base-i{font-weight:800;text-align:center}
+.ff-base-l li.ff-ok .ff-base-i{color:var(--ds-cura)}
+.ff-bad{color:var(--tx);font-weight:700}
+.ff-sp{display:block;font-size:.98rem;line-height:1.4}
+.ff-todos{margin:.5rem 0;padding-left:1.2rem}
+/* cartão de resultado */
+.ff-card{background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--acc);border-radius:10px;padding:.9rem 1rem}
+.ff-card-k{margin:0;font:700 .85rem var(--disp);color:var(--tx2);letter-spacing:.02em}
+.ff-card-n{margin:.15rem 0 .6rem;font:700 1.35rem/1.2 var(--disp);color:var(--head,var(--tx));overflow-wrap:anywhere}
+.ff-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin:0}
+.ff-nums>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.45rem .5rem;min-width:0}
+.ff-nums dt{font:600 .8rem var(--disp);color:var(--tx2)}
+.ff-nums dd{margin:0;font:800 1.15rem/1.2 var(--disp);color:var(--tx);overflow-wrap:anywhere}
+.ff-nums .ff-big{grid-column:span 3}.ff-nums .ff-big dd{font-size:1.4rem;color:var(--acc)}
+.ff-efeito{margin:.6rem 0 0;font-weight:600}
+.ff-cl{margin:.5rem 0 0;padding-left:1.1rem}
+.ff-fatos{margin:.7rem 0 0;display:grid;gap:.2rem}
+.ff-fatos>div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.5rem;border-bottom:1px solid var(--line2,var(--line));padding:.2rem 0}
+.ff-fatos dt{font:600 .9rem var(--disp);color:var(--tx2)}.ff-fatos dd{margin:0;overflow-wrap:anywhere}
+.ff-avisos,.ff-livres{margin:.8rem 0 .2rem;border-radius:8px;padding:.5rem .7rem}
+.ff-avisos{border:2px solid var(--ds-pv);background:var(--bg)}
+.ff-livres{border:2px dashed var(--acc);background:var(--bg)}
+.ff-avisos h3,.ff-livres h3{margin:0 0 .3rem;font:700 1rem var(--disp)}
+.ff-avisos ul,.ff-livres ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+.ff-okk{margin:.8rem 0 .2rem;font-weight:700;color:var(--tx)}
+.ff-okk::before{content:"✓ ";color:var(--ds-cura)}
+.ff-onde{margin-top:.8rem}
+.ff-onde>summary{cursor:pointer;font:700 1rem var(--disp);min-height:44px;display:flex;align-items:center}
+.ff-onde ol{margin:.3rem 0 0;padding-left:1.3rem;display:grid;gap:.3rem}
+.ff-onde li span:first-child{margin-right:.35rem}
+.ff-card .src{white-space:nowrap}
+/* biblioteca */
+.ff-bib{margin:2rem 0 1rem}
+.ff-bib-l{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.45rem}
+.ff-bib-l>li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem 1rem;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:.5rem .7rem}
+.ff-bib-l>li>div:first-child{display:grid;min-width:0}.ff-bib-l b{font:700 1.05rem var(--disp);overflow-wrap:anywhere}
+.ff-cred{margin:2rem auto .5rem;font-size:.85rem;text-align:center;max-width:none}
+/* entradas na ficha e no Grimório */
+.ff-blk-b{margin:.2rem 0 .6rem}
+.ff-cria{min-height:44px}
+.ff-gsec{margin:1.6rem 0}
+.ff-base-l li.ff-vazio{display:block}
+.ff-card:focus{outline:none}.ff-card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* celular: resumo fixo do resultado enquanto edita o formulário */
+.ff-mini{display:none}
+@media(max-width:1099px){.page>.ff-mini{display:flex;align-items:center;justify-content:space-between;gap:.6rem;position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:5;background:var(--card);border:1.5px solid var(--acc);border-radius:10px;padding:.3rem .3rem .3rem .7rem;margin:.6rem 66px .6rem 0;box-shadow:var(--ds-sombra-1)}
+  .ff-mini span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ff-mini .btn{flex:none}
+  .page>.ff-mini.ff-mini-off{visibility:hidden}}
+@media(min-width:1100px){.ff-mini{display:none}}
+/* regra própria (o que a Forja não calcula): separada da parte calculada */
+.ff-regra-r{margin:.8rem 0 .2rem;border-left:4px solid var(--acc);padding:.4rem .7rem;background:var(--bg);border-radius:0 8px 8px 0}
+.ff-regra-r h3{margin:0 0 .3rem;font:700 1rem var(--disp)}
+.ff-regra-r p{margin:0;white-space:pre-wrap}

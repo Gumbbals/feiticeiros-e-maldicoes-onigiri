@@ -1,0 +1,12 @@
+/* vtt-mapa2.css — arrastar com fluidez e tamanho do token */
+#vt-cv.m2-alca { cursor: nwse-resize; }
+#vt-cv.m2-copia { cursor: copy; }
+.m2-tam { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem; margin-top: .5rem; }
+.m2-tam > .fld { flex: 0 1 9rem; margin: 0; }
+.m2-tam > .fld input { width: 100%; }
+.m2-tam > .btn { min-width: 2.5rem; min-height: 2.5rem; font-size: 1.1rem; line-height: 1; }
+.m2-tam > .btn:focus-visible { outline: 2px solid var(--ds-mesa-pe); outline-offset: 2px; }
+.m2-tam .m2-dica { flex-basis: 100%; margin: .1rem 0 0; }
+.m2-tam kbd { font: inherit; font-size: .85em; padding: 0 .3em; border: 1px solid currentColor; border-radius: 4px; opacity: .9; }
+@media (pointer: coarse) { .m2-tam .m2-pc { display: none; } .m2-tam > .btn { min-width: 44px; min-height: 44px; } }
+@media (max-width: 760px) { .m2-tam > .btn { min-width: 44px; min-height: 44px; } }

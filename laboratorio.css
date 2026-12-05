@@ -1,0 +1,69 @@
+/* Laboratório de HB (laboratorio.js): tokens do "Selo de Contenção" (ds.css). O elemento próprio é a trilha dos 5 selos:
+   cada passo é um carimbo numerado ligado ao seguinte, e o passo atual fica preenchido em grená. */
+.lab-page{max-width:var(--ds-largura)}
+.lab-lead{max-width:var(--ds-largura-texto)}
+.lab-passos{list-style:none;margin:var(--ds-esp-4) 0 var(--ds-esp-5);padding:0;display:flex;gap:0;overflow-x:auto;counter-reset:none}
+.lab-passos li{flex:1 1 0;min-width:7.5rem;position:relative}
+.lab-passos li+li::before{content:"";position:absolute;left:-50%;right:50%;top:calc(var(--ds-alvo) / 2);border-top:2px dashed var(--ds-borda);z-index:0}
+.lab-passos button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--ds-esp-1);width:100%;min-height:var(--ds-alvo);padding:0 var(--ds-esp-1) var(--ds-esp-2);background:none;border:0;color:var(--ds-tx2);font:600 var(--ds-t-2)/var(--ds-lh-ui) var(--ds-f-texto);cursor:pointer;text-align:center}
+.lab-pn{display:grid;place-items:center;width:var(--ds-alvo);height:var(--ds-alvo);border:2px solid var(--ds-marca-borda);border-radius:var(--ds-r-campo);background:var(--ds-sup);color:var(--ds-marca);font:700 var(--ds-t-4) var(--ds-f-disp);transform:rotate(-3deg)}
+.lab-passos button.on{color:var(--ds-tx)}
+.lab-passos button.on .lab-pn{background:var(--ds-marca);color:var(--ds-marca-tx);border-color:var(--ds-marca);transform:none}
+.lab-passos button:focus-visible{outline:3px solid var(--ds-foco);outline-offset:2px}
+.lab-corpo{background:var(--ds-sup);border:1px solid var(--ds-borda);border-left:6px solid var(--ds-marca);border-radius:var(--ds-r-painel);padding:var(--ds-esp-4) var(--ds-esp-5)}
+.lab-corpo h2{margin-top:0}
+.lab-corpo h2:focus{outline:none}
+.lab-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:var(--ds-esp-3)}
+.lab-f textarea,.lab-f input,.lab-f select{width:100%}
+.lab-dica{margin:var(--ds-esp-1) 0 0;font-size:var(--ds-t-2)}
+.lab-acoes{display:flex;flex-wrap:wrap;gap:var(--ds-esp-2);margin-top:var(--ds-esp-4)}
+.lab-acoes .btn{min-height:var(--ds-alvo)}
+.lab-cola{margin-top:var(--ds-esp-3)}
+.lab-cola textarea{font-family:var(--ds-f-num)}
+.lab-msg{min-height:1.5em;margin:var(--ds-esp-3) 0}
+.lab-msg:empty{min-height:0;margin:0}
+.lab-lista{list-style:none;padding:0;margin:0 0 var(--ds-esp-3);display:grid;gap:var(--ds-esp-2)}
+.lab-lista li{display:flex;justify-content:space-between;align-items:center;gap:var(--ds-esp-2);flex-wrap:wrap;padding:var(--ds-esp-2) 0;border-bottom:1px solid var(--ds-linha)}
+.lab-res{display:grid;gap:var(--ds-esp-3);margin-top:var(--ds-esp-3)}
+.lab-res-h{margin:0}
+.lab-sug{background:var(--ds-sup);border:1.5px solid var(--ds-borda);border-radius:var(--ds-r-cartao);padding:var(--ds-esp-3) var(--ds-esp-4);overflow-wrap:anywhere}
+.lab-sug h4{margin:0 0 var(--ds-esp-1);font:700 var(--ds-t-5)/var(--ds-lh-disp) var(--ds-f-disp)}
+.lab-passou{border-top:6px solid var(--ds-cura)}
+.lab-ajusta{border-top:6px solid var(--ds-aviso)}
+.lab-num{font-family:var(--ds-f-num)}
+.lab-ok{font-weight:700;color:var(--ds-tx)}
+.lab-ok::before{content:"✓ ";color:var(--ds-cura)}
+.lab-ajuste{background:var(--ds-aviso-fundo);border-radius:var(--ds-r-campo);padding:var(--ds-esp-2) var(--ds-esp-3);margin:var(--ds-esp-2) 0}
+.lab-ajuste p{margin:0 0 var(--ds-esp-1);font-weight:700}
+.lab-ajuste ul{margin:0;padding-left:1.1rem}
+.lab-erro{background:var(--ds-erro-fundo);border:2px solid var(--ds-pv);border-radius:var(--ds-r-campo);padding:var(--ds-esp-2) var(--ds-esp-3)}
+.lab-erro p{margin:0}
+.lab-rev{display:grid;grid-template-columns:max-content 1fr;gap:var(--ds-esp-1) var(--ds-esp-4);margin:0 0 var(--ds-esp-4)}
+.lab-rev dt{font-weight:700}
+.lab-rev dd{margin:0}
+.lab-ir{margin:var(--ds-esp-2) 0}
+@media (max-width:600px){.lab-corpo{padding:var(--ds-esp-3)}.lab-passos li{min-width:4.3rem}.lab-passos button{font-size:var(--ds-t-1)}.lab-rev{grid-template-columns:1fr}.lab-rev dd{margin-bottom:var(--ds-esp-2)}}
+@media (prefers-reduced-motion:reduce){.lab-pn{transform:none}}
+.lab-livre{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--ds-esp-3);margin-bottom:var(--ds-esp-3)}
+.lab-perg{border-left:3px solid var(--ds-marca);padding:var(--ds-esp-1) var(--ds-esp-3);margin:var(--ds-esp-2) 0}
+.lab-perg p,.lab-sug-t{margin:0 0 var(--ds-esp-1);font-weight:700}
+.lab-perg ul,.lab-parecer ul{margin:0;padding-left:1.1rem}
+.lab-parecer{border:1px dashed var(--ds-borda);border-radius:var(--ds-r-campo);padding:var(--ds-esp-2) var(--ds-esp-3);margin:var(--ds-esp-2) 0}
+.lab-parecer h5{margin:0 0 var(--ds-esp-2);font:700 var(--ds-t-3) var(--ds-f-disp)}
+.lab-parecer h5 .muted{font:400 var(--ds-t-1) var(--ds-f-texto)}
+.lab-parecer dl{display:grid;grid-template-columns:max-content 1fr;gap:var(--ds-esp-1) var(--ds-esp-3);margin:0}
+.lab-parecer dt{font-weight:700}
+.lab-parecer dd{margin:0}
+.lab-sugs{list-style:none;padding:0!important;display:grid;gap:var(--ds-esp-2)}
+.lab-sugs li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-esp-2)}
+.lab-lista li .lab-f{flex:1 1 100%}
+@media (max-width:600px){.lab-parecer dl{grid-template-columns:1fr}}
+
+.lab-bruto{max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.8rem;background:var(--ds-sup-2,rgba(0,0,0,.2));padding:.5rem;border-radius:6px}
+/* modo "Deixar a IA fazer a HB completa" (passo 1): chamada, barra de progresso e etiqueta da parte na Revisão */
+.lab-auto{margin-top:var(--ds-esp-4);padding-top:var(--ds-esp-3);border-top:1px dashed var(--ds-borda)}
+.lab-auto p{margin:0 0 var(--ds-esp-2);max-width:var(--ds-largura-texto)}
+.lab-auto .btn{min-height:var(--ds-alvo)}
+.lab-auto label{display:block;font-weight:700;margin-bottom:var(--ds-esp-1)}
+.lab-auto progress{width:100%;height:.75rem;accent-color:var(--ds-marca)}
+.lab-etapa{margin:0 0 var(--ds-esp-1);font:700 var(--ds-t-1) var(--ds-f-texto);letter-spacing:.04em;text-transform:uppercase;color:var(--ds-tx2)}

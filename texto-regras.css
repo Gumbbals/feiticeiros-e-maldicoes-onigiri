@@ -1,0 +1,30 @@
+/* texto-regras.css: apresentação dos textos de regra formatados (texto-regras.js) e da seção "Habilidades da especialização" */
+.tr-txt{line-height:var(--ds-lh-texto,1.55);max-width:var(--ds-largura-texto,860px)}
+.tr-txt .tr-p{display:block;margin:0}
+.tr-txt .tr-p+.tr-p,.tr-txt .tr-ul+.tr-p,.tr-txt .tr-p+.tr-ul,.tr-txt .tr-ul+.tr-ul{margin-top:var(--ds-esp-2,8px)}
+.tr-txt .tr-sec{margin-top:var(--ds-esp-3,12px);padding-top:var(--ds-esp-2,8px);border-top:1px solid var(--ds-linha,#D3CDCB);color:var(--ds-tx2,#5A4F52);font-size:var(--ds-t-2,.875rem)}
+.tr-txt .tr-sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.tr-txt .tr-ul{display:block;margin:0;padding-left:1.25rem}
+.tr-txt .tr-li{display:list-item;list-style:disc outside}
+.tr-txt .tr-li+.tr-li{margin-top:var(--ds-esp-1,4px)}
+.tr-txt .tr-ol .tr-li{list-style:none}
+.tr-txt .tr-n{font-weight:600;margin-left:-1.1rem;display:inline-block;min-width:1.1rem}
+.tr-txt .tr-rot,.tr-txt .tr-tit{font-weight:700}
+.tr-txt .tr-req{font-size:var(--ds-t-2,.875rem);color:var(--ds-tx2,#5A4F52)}
+.tr-txt .tr-ref{font-size:var(--ds-t-1,.75rem);color:var(--ds-tx2,#5A4F52);white-space:nowrap}
+p.pre.tr-txt{white-space:normal}
+/* prévias curtas (lista de escolha): continuam corridas, só com os rótulos em negrito */
+.clampd.tr-txt .tr-p,.clampd.tr-txt .tr-ul,.clampd.tr-txt .tr-li{display:inline;margin:0;padding:0;border:0}
+.clampd.tr-txt .tr-li::before{content:"• "}
+/* seção "Habilidades da especialização" */
+details.tr-esp{margin-block:0 var(--ds-esp-4,16px)}
+details.tr-esp>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-esp-2,8px);cursor:pointer;min-height:var(--ds-alvo-min,44px);align-content:center}
+details.tr-esp>summary h3{display:inline;margin:0}
+.tr-esp-g+.tr-esp-g{margin-top:var(--ds-esp-4,16px)}
+.tr-esp-h{margin:var(--ds-esp-3,12px) 0 var(--ds-esp-2,8px)}
+.tr-hab{padding-block:var(--ds-esp-3,12px);border-top:1px solid var(--ds-linha,#D3CDCB)}
+.tr-hab>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--ds-esp-2,8px);margin-bottom:var(--ds-esp-2,8px)}
+.tr-hab h4{margin:0}
+.tr-hab .tr-nv{font-size:var(--ds-t-1,.75rem);color:var(--ds-tx2,#5A4F52);text-transform:uppercase;letter-spacing:.04em}
+.tr-hab>.src{margin:var(--ds-esp-2,8px) 0 0}
+@media (max-width:760px){.tr-txt .tr-ul{padding-left:1rem}}

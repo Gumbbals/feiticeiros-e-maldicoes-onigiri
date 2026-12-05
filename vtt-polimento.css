@@ -1,0 +1,110 @@
+/* vtt-polimento.css: rodada 5, Agente M3. Carrega por último. Só polimento: rótulos, espaços, sobreposições e um só visual.
+   Cores da paleta do Agente 3 (--guia-*). Contraste: #b6b9cf sobre #232638 = 7,7:1; #e9eaf4 sobre #2d3148 = 10,6:1;
+   #86efac sobre #1f3a2c = 9,9:1; #fca5a5 sobre #3a1f24 = 7,9:1; #fde68a sobre #3a3320 = 9,6:1. */
+
+/* ---------- Dock: nome debaixo de cada ícone (no toque não existe dica ao passar o mouse) ----------
+   O vtt-polimento.js põe .pol-rot no Dock quando há espaço (mapa com 1220 px ou mais, ou celular, onde o Dock rola). */
+.vt .vt-dock.pol-rot{gap:2px}
+.vt .vt-dock.pol-rot button{width:auto;min-width:56px;height:auto;min-height:52px;padding:4px 6px 3px;display:grid;grid-template-rows:22px auto;justify-items:center;align-content:center;gap:2px}
+.vt .vt-dock.pol-rot button small{display:block;font:600 .68rem/1.1 var(--guia-fonte);color:var(--guia-txt2);white-space:nowrap;letter-spacing:0}
+.vt .vt-dock.pol-rot button:hover small{color:var(--guia-txt)}
+.vt .vt-dock.pol-rot button[aria-expanded=true] small{color:var(--ds-mesa-branco)}
+.vt .vt-stage:has(.vt-dock.pol-rot) .vt-tray{bottom:82px}
+@media (max-width:760px){
+  .vt .vt-dock.pol-rot button{min-width:54px;width:54px;min-height:52px;padding:4px 2px 3px}
+  .vt .vt-dock.pol-rot button small{font-size:.64rem;overflow:hidden;text-overflow:ellipsis;max-width:52px}
+  /* o Dock rola para o lado: a borda direita esmaece para mostrar que há mais */
+  .vt .vt-dock{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .vt .vt-dock.pol-fim{-webkit-mask-image:none;mask-image:none}
+  .vt .vt-stage:has(.vt-dock.pol-rot) .vt-tray{bottom:122px}
+}
+
+/* ---------- bandejas do Dock ---------- */
+.vt .vt-tray header{flex-wrap:wrap;row-gap:.3rem}
+.vt .vt-tray header b{font:700 .95rem var(--guia-fonte)}
+.vt .vt-tray .vt-lnk{font:600 .82rem var(--guia-fonte);min-height:32px;padding:0 .5rem;border-radius:8px}
+.vt .vt-tray .vt-lnk:hover{background:var(--guia-sup2)}
+.vt .vt-tray .vt-lnk[data-act=vt-trayfecha]{font-size:1.2rem;min-width:32px}
+.vt .vt-trayadd.pol-trayadd{width:auto;height:32px;padding:0 .65rem;gap:.35rem;display:inline-flex;align-items:center;border-radius:8px;background:var(--guia-acc);color:var(--ds-mesa-branco);font:600 .82rem var(--guia-fonte)}
+.vt .vt-trayadd.pol-trayadd:hover{background:var(--guia-acc2)}
+.vt .vt-trayadd.pol-trayadd:focus-within{outline:2px solid var(--guia-foco);outline-offset:2px}
+.vt .vt-trayadd .pol-add{font-size:1.05rem;line-height:1}
+.vt .pol-trayvazio{flex:none;align-self:center;margin:.2rem .4rem .5rem 0;white-space:nowrap}
+.vt .vt-trayl > p.muted{margin:.5rem 0 .4rem;color:var(--guia-txt2)}
+@media (max-width:760px){.vt .vt-tray header{flex-wrap:nowrap;gap:.35rem;padding:.35rem .5rem}.vt .vt-tray header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt .vt-tray .vt-lnk,.vt .vt-trayadd.pol-trayadd{min-height:44px;height:44px;flex:none}.vt .vt-tray .vt-lnk[data-act=vt-trayfecha]{min-width:44px}.vt .vt-trayadd .pol-add-t{font-size:.8rem}.vt .vt-trayl:has(.pol-trayvazio){flex-wrap:wrap}.vt .vt-trayl > p.muted{flex:1 1 100%}}
+
+/* ---------- avisos (toast) e resultado de rolagens: no visual da sala, acima do Dock, sem cobrir o aviso de cima ---------- */
+body.vt-imersivo #toast{font:500 .9rem/1.35 var(--guia-fonte);background:var(--guia-sup2);color:var(--guia-txt);border:1px solid var(--guia-borda);border-left:4px solid var(--guia-acc);border-radius:10px;box-shadow:var(--guia-sombra);bottom:84px;top:auto;max-width:min(560px,92vw);text-align:left}
+@media (max-width:759px){body.vt-imersivo #toast{top:auto;bottom:calc(124px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 140px))}body.vt-imersivo #toast.on{transform:translate(-50%,0)}}
+.pol-res{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:.75rem;max-width:min(560px,calc(100vw - 24px));padding:.55rem .55rem .55rem .9rem;background:var(--guia-sup2);color:var(--guia-txt);border:1px solid var(--guia-borda);border-left:4px solid var(--guia-txt2);border-radius:12px;box-shadow:var(--guia-sombra);font:500 .88rem/1.35 var(--guia-fonte)}
+.pol-res[hidden]{display:none}
+body:not(.vt-imersivo) .pol-res{display:none}
+.pol-res-n{flex:none;min-width:2.2ch;font:800 1.7rem/1 var(--guia-fonte);text-align:center;color:var(--ds-mesa-branco)}
+.pol-res-t{flex:1;min-width:0}
+.pol-res-k{display:block;font:700 .72rem var(--guia-fonte);letter-spacing:.06em;text-transform:uppercase;color:var(--guia-txt2)}
+.pol-res-x{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--guia-txt);font-size:1.2rem;cursor:pointer}
+.pol-res-x:hover{background:var(--guia-sup)}
+.pol-res-x:focus-visible{outline:2px solid var(--guia-foco);outline-offset:1px}
+.pol-res.pol-hit{border-left-color:var(--ds-mesa-cura);background:var(--ds-mesa-sup2)}.pol-res.pol-hit .pol-res-k{color:var(--ds-mesa-cura)}
+.pol-res.pol-crit{border-left-color:var(--ds-mesa-aviso);background:var(--ds-mesa-sup2)}.pol-res.pol-crit .pol-res-k{color:var(--ds-mesa-aviso)}
+.pol-res.pol-miss{border-left-color:var(--ds-mesa-tx2)}
+.pol-res.pol-fail{border-left-color:var(--ds-mesa-pri-txt);background:var(--ds-mesa-sup2)}.pol-res.pol-fail .pol-res-k{color:var(--ds-mesa-pri-txt)}
+@media (max-width:759px){.pol-res{bottom:calc(124px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;max-width:none}.pol-res-x{width:44px;height:44px}}
+/* bandeja do Dock aberta: o aviso e o resultado ficam acima dela, sem cobrir as imagens */
+body.vt-imersivo:has(#vt-tray) #toast,body:has(#vt-tray) .pol-res{bottom:262px}
+@media (max-width:759px){body.vt-imersivo:has(#vt-tray) #toast,body:has(#vt-tray) .pol-res{bottom:calc(316px + env(safe-area-inset-bottom))}}
+/* com a folha do painel aberta no celular, o resultado sobe para o topo do mapa, abaixo do aviso de cima */
+@media (max-width:759px){body:has(#vt-side.on) .pol-res,body.vt-imersivo:has(#vt-side.on) #toast{bottom:auto;top:112px}body.vt-imersivo:has(#vt-side.on) #toast{transform:translate(-50%,-300%)}body.vt-imersivo:has(#vt-side.on) #toast.on{transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){body.vt-imersivo #toast{transition:none}}
+
+/* aviso de cima (escolher alvo etc.): mais legível, sem cobrir a barra de ferramentas no celular */
+.vt .vt-hint{font:500 .88rem/1.35 var(--guia-fonte);background:color-mix(in srgb,var(--ds-mesa-sup) 94%,transparent);border:1px solid var(--guia-borda);border-radius:10px;max-width:min(520px,calc(100% - 120px));text-align:center}
+@media (max-width:760px){.vt .vt-hint{left:8px;right:64px;transform:none;max-width:none}}
+
+/* ---------- d20 do site: não cobre o painel aberto nem a folha do celular ---------- */
+@media (min-width:761px){body.vt-imersivo:has(#vt-side.on) #tray{right:calc(min(330px,40vw) + .8rem)}}
+@media (max-width:760px){body.vt-imersivo:has(#vt-side.on) #tray{display:none}}
+.vt .vt-side{padding-bottom:1.2rem}
+
+/* ---------- painel lateral: um tamanho de letra para campos e listas ---------- */
+.vt .vt-side input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.vt .vt-side select,.vt .vt-side textarea{font:500 .9rem var(--guia-fonte)}
+.vt .vt-side details > summary{font:600 .88rem var(--guia-fonte)}
+@media (max-width:760px){.vt .vt-side input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.vt .vt-side select,.vt .vt-side textarea{font-size:16px}}
+
+/* ---------- janelas da sala (menu ☰, colocar token, cenas...): o visual escuro da sala, não o do site ---------- */
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m){--bg:var(--guia-sup);--card:var(--guia-sup2);--poco:var(--guia-fundo);--line:var(--guia-borda);--line2:color-mix(in srgb,var(--ds-mesa-branco) 12%,transparent);--tx:var(--guia-txt);--tx2:var(--guia-txt2);--acc:var(--guia-acc);--acc-tx:var(--ds-mesa-branco);--head:var(--guia-txt);--link:var(--ds-mesa-pe);
+  background:var(--guia-sup);color:var(--guia-txt);border:1px solid var(--guia-borda);border-radius:14px;box-shadow:var(--guia-sombra);font-family:var(--guia-fonte)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) :is(h2,h3,h4,p,li,label,small,span,.muted){font-family:var(--guia-fonte)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) h3{color:var(--guia-txt);font:700 1.15rem var(--guia-fonte)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) .muted{color:var(--guia-txt2)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) > .x{color:var(--guia-txt)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) .btn{font:600 .92rem var(--guia-fonte);letter-spacing:0;border-radius:10px}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) .btn.ghost{background:var(--guia-sup2);color:var(--guia-txt);border:1px solid var(--guia-borda)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) .btn.ghost:hover{background:var(--ds-mesa-linha)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) :is(input,select,textarea){background:var(--guia-fundo);color:var(--guia-txt);border:1px solid var(--guia-borda);font-family:var(--guia-fonte)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) .chip{font-family:var(--guia-fonte)}
+body.vt-imersivo #modal .modal-box:not(.cfg-m):not(.vt-ativos-m) :is(button,a,input,select,label):focus-visible{outline:2px solid var(--guia-foco);outline-offset:2px}
+/* menu ☰: Configurações em destaque, as outras como lista; o atalho "," vira tecla */
+body.vt-imersivo #modal .vt-menu{display:grid;gap:.4rem}
+body.vt-imersivo #modal .vt-menu .btn{margin:0;justify-content:flex-start;min-height:44px}
+body.vt-imersivo #modal .vt-menu .cfg-atalho{margin-left:auto;font-size:0;line-height:0}
+body.vt-imersivo #modal .vt-menu .cfg-atalho::after{content:",";display:inline-grid;place-items:center;min-width:1.5rem;height:1.4rem;padding:0 .3rem;border:1px solid color-mix(in srgb,var(--ds-mesa-branco) 45%,transparent);border-radius:5px;font:700 .8rem/1 var(--guia-fonte)}
+
+/* aviso e resultado ao mesmo tempo: o aviso sobe por cima do cartão do resultado, sem cobri-lo */
+body.vt-imersivo:has(#pol-res:not([hidden])) #toast{bottom:164px}
+body.vt-imersivo:has(#vt-tray):has(#pol-res:not([hidden])) #toast{bottom:342px}
+@media (max-width:759px){
+  body.vt-imersivo:has(#pol-res:not([hidden])) #toast{bottom:calc(204px + env(safe-area-inset-bottom))}
+  body.vt-imersivo:has(#vt-tray):has(#pol-res:not([hidden])) #toast{bottom:calc(396px + env(safe-area-inset-bottom))}
+  body.vt-imersivo:has(#vt-side.on):has(#pol-res:not([hidden])) #toast{bottom:auto;top:190px}
+  /* janelinha de Dados aberta no celular: o resultado vai para o alto do mapa */
+  body:has(#cfg-dados:not([hidden])) .pol-res{bottom:auto;top:56px}
+}
+/* na sala há um só botão de dados: o "Dados" da mesa (rolador, iniciativa, registro). O d20 do site some aqui */
+body.vt-imersivo #tray{display:none!important}
+/* D-06: no celular a barra de baixo do mapa mostra que rola: seta fixa na borda direita sobre um degradê (some no fim) */
+@media (max-width:760px){
+  .vt .vt-dock{-webkit-mask-image:none;mask-image:none}
+  .vt .vt-dock:not(.pol-fim)::after{content:"›" / "";position:sticky;right:-4px;flex:0 0 36px;margin-left:-36px;align-self:stretch;display:grid;place-items:center end;padding-right:6px;
+    font:700 1.7rem/1 var(--guia-fonte,inherit);color:var(--guia-txt,currentColor);background:linear-gradient(90deg,transparent,var(--guia-sup,var(--ds-mesa-sup2)) 55%);border-radius:0 14px 14px 0;pointer-events:none;z-index:1}
+}

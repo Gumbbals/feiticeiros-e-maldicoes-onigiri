@@ -1,0 +1,125 @@
+/* F7 (Prompt_Correcao_99): estrutura dos fluxos no celular e no computador. Cores, fontes e raios só por tokens do DESIGN.md. */
+
+/* ---------- U-09: "Mais ações" no topo da ficha ---------- */
+.fp-acts details.f7-mais[open],.cp-acts details.f7-mais[open]{flex-basis:100%}
+.fp-acts details.f7-mais>summary,.cp-acts details.f7-mais>summary{list-style:none;cursor:pointer}
+.fp-acts details.f7-mais>summary::-webkit-details-marker,.cp-acts details.f7-mais>summary::-webkit-details-marker{display:none}
+.fp-acts details.f7-mais>summary::after,.cp-acts details.f7-mais>summary::after{content:"";display:inline-block;width:.45em;height:.45em;margin-left:.45em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.15em) rotate(45deg)}
+.fp-acts details.f7-mais[open]>summary::after,.cp-acts details.f7-mais[open]>summary::after{transform:translateY(.1em) rotate(-135deg)}
+.f7-mais-l{display:flex;flex-wrap:wrap;gap:var(--ds-esp-2,8px);margin-top:var(--ds-esp-2,8px);padding:var(--ds-esp-2,8px);background:var(--ds-sup);border:var(--ds-b-1,1px) solid var(--ds-linha);border-radius:var(--ds-r-cartao,10px)}
+
+/* ---------- U-01: faixa de combate da ficha no celular ---------- */
+#rbar .f7-rb2,#rbar .f7-secs{display:none}
+@media (max-width:759px){
+  body.f7-fj{padding-top:var(--f7-rbar-h,120px)}
+  body.f7-fj #rbar{display:flex !important;flex-wrap:wrap;row-gap:0;padding-bottom:0;box-shadow:var(--ds-sombra-1)}
+  body.f7-fj #rbar .f7-rb2{display:flex;flex-basis:100%;gap:var(--ds-esp-3,12px);align-items:baseline;margin:0;padding:2px var(--ds-esp-2,8px) 0;font:400 var(--ds-t-2,.8125rem)/1.4 var(--ds-f-texto);color:var(--ds-tx2);white-space:nowrap;overflow:hidden}
+  body.f7-fj #rbar .f7-rb2 b{font-family:var(--ds-f-num,inherit);font-weight:700;color:var(--ds-tx)}
+  body.f7-fj #rbar .f7-conds{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ds-tx)}
+  body.f7-fj #rbar .f7-conds.f7-sem{color:var(--ds-tx2)}
+  body.f7-fj #rbar .f7-secs{display:flex;flex-basis:100%;gap:var(--ds-esp-1,4px);overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;scroll-snap-type:x proximity;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  body.f7-fj #rbar .f7-secs::-webkit-scrollbar{display:none}
+  body.f7-fj #rbar .f7-secs .chip{flex:none;min-height:var(--ds-alvo,44px);min-width:var(--ds-alvo,44px);padding:0 var(--ds-esp-3,12px);scroll-snap-align:start}
+  body.f7-fj [data-f7alvo]{scroll-margin-top:calc(var(--f7-rbar-h,120px) + 8px)}
+  body.f7-fj [data-f7alvo]:focus{outline:none}
+  body.f7-fj [data-f7alvo]:focus-visible{outline:3px solid var(--ds-foco);outline-offset:2px}
+  html:has(body.f7-fj){scroll-padding-top:calc(var(--f7-rbar-h,120px) + 8px)}
+}
+
+/* ---------- U-05: lista do que falta para concluir ---------- */
+.f7-pend{margin:0 0 var(--ds-esp-4,16px);padding:var(--ds-esp-3,12px) var(--ds-esp-4,16px);border:var(--ds-b-2,1.5px) solid var(--ds-pv);border-radius:var(--ds-r-cartao,10px);background:var(--ds-erro-fundo,var(--ds-sup))}
+.f7-pend h2{margin:0 0 var(--ds-esp-2,8px);font:700 var(--ds-t-4,1.125rem)/1.3 var(--ds-f-disp);color:var(--ds-tx)}
+.f7-pend ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--ds-esp-2,8px)}
+.f7-pend li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-esp-2,8px);color:var(--ds-tx)}
+.f7-pend li>span{flex:1 1 16rem;min-width:0}
+.f7-pend li>.btn{flex:none}
+.wiz-nav .btn[aria-disabled=true]{opacity:.6;cursor:not-allowed}
+
+/* ---------- nº 23: rascunho ---------- */
+.f7-rasc{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-esp-2,8px);margin:0 0 var(--ds-esp-3,12px);padding:var(--ds-esp-1,4px) 0 var(--ds-esp-2,8px);border-bottom:var(--ds-b-1,1px) solid var(--ds-linha);font:400 var(--ds-t-2,.8125rem)/1.4 var(--ds-f-texto);color:var(--ds-tx2)}
+.f7-rasc>span{display:flex;align-items:center;gap:6px}
+.f7-rasc i{width:8px;height:8px;border-radius:50%;background:var(--ds-cura,currentColor);flex:none}
+
+/* ---------- U-07 / nº 21: faixa de resumo dos criadores ---------- */
+.f7-faixa{display:none}
+@media (max-width:999px){
+  .page>.f7-faixa{display:flex;align-items:center;gap:var(--ds-esp-2,8px);position:sticky;top:var(--f7-topo,0px);z-index:var(--ds-z-barra,20);margin:0 calc(-1 * var(--ds-esp-3,12px)) var(--ds-esp-3,12px);padding:var(--ds-esp-1,4px) var(--ds-esp-3,12px);background:var(--ds-sup);border-bottom:var(--ds-b-2,1.5px) solid var(--ds-borda);box-shadow:var(--ds-sombra-1)}
+  .wiz>.f7-faixa{grid-column:1/-1}
+  .f7-fx-n{display:flex;flex:1;min-width:0;gap:var(--ds-esp-3,12px);overflow:hidden}
+  .f7-fx-n>span{display:grid;line-height:1.15;min-width:0}
+  .f7-fx-n small{font:600 var(--ds-t-1,.75rem)/1.2 var(--ds-f-texto);color:var(--ds-tx2)}
+  .f7-fx-n b{font:700 var(--ds-t-4,1.125rem)/1.2 var(--ds-f-num,var(--ds-f-disp));color:var(--ds-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .f7-faixa>.btn{flex:none;min-height:var(--ds-alvo,44px)}
+}
+.f7-prev-full h2{margin-top:0}
+
+/* ---------- nº 10 / U-13: invocação com prévia lateral ---------- */
+.page.f7-inv{max-width:1180px}
+.f7-inv-main .stats{margin-bottom:var(--ds-esp-4,16px)}
+.f7-inv-prev .stats{margin-bottom:var(--ds-esp-3,12px)}
+@media (min-width:1000px){
+  .page.f7-inv{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--ds-esp-6,24px);align-items:start}
+  .page.f7-inv>.f7-inv-main{grid-column:1;min-width:0}
+  .page.f7-inv>.f7-inv-prev{grid-column:2;grid-row:1;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto}
+}
+@media (min-width:1500px){.page.f7-inv{max-width:1280px}}
+
+/* ---------- Mesa no celular ---------- */
+@media (max-width:759px){.f7-mesa-add{margin-top:var(--ds-esp-4,16px)}}
+/* ag23: Rolagem com escolha de onde vai cada total (player.js rolHtml) */
+.rol-box{display:grid;gap:var(--ds-esp-3,12px);margin:var(--ds-esp-3,12px) 0 var(--ds-esp-4,16px)}
+.rol-box .btn{min-height:var(--ds-alvo,44px);min-width:var(--ds-alvo,44px)}
+.rol-pool{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--ds-esp-2,8px)}
+.rol-tot{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:var(--ds-esp-2,8px);align-items:center;padding:var(--ds-esp-2,8px) var(--ds-esp-3,12px);background:var(--ds-sup);border:var(--ds-b-1,1px) solid var(--ds-borda);border-radius:var(--ds-r-cartao,10px)}
+.rol-tot .rol-dados{display:flex;gap:2px;grid-row:1/3}
+.rol-tot .die{min-width:1.45rem;height:1.45rem;font-size:var(--ds-t-2,.8125rem)}
+.rol-tot b{font:700 var(--ds-t-6,1.6rem)/1 var(--ds-f-num,inherit);justify-self:end;color:var(--ds-tx)}
+.rol-tot em{font:400 var(--ds-t-2,.8125rem)/1.3 var(--ds-f-texto);font-style:normal;color:var(--ds-tx2);justify-self:end}
+.rol-tot.usado{background:var(--ds-poco);border-color:var(--ds-linha)}
+.rol-tot.usado b{color:var(--ds-tx2)}
+.rol-tot.usado em{color:var(--ds-pri-txt);font-weight:700}
+.rol-falta{margin:0;padding:var(--ds-esp-2,8px) var(--ds-esp-3,12px);border-radius:var(--ds-r-campo,6px);background:var(--ds-aviso-fundo);color:var(--ds-tx);font:400 var(--ds-t-3,.9375rem)/1.4 var(--ds-f-texto)}
+.rol-falta.ok{background:var(--ds-ok-fundo)}
+.rol-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-esp-2,8px)}
+.rol-slot{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n n" "s t";gap:var(--ds-esp-1,4px) var(--ds-esp-2,8px);padding:var(--ds-esp-2,8px);background:var(--ds-sup);border:var(--ds-b-1,1px) solid var(--ds-linha);border-radius:var(--ds-r-cartao,10px)}
+.rol-slot label{grid-area:n;font:700 var(--ds-t-3,.9375rem)/1.2 var(--ds-f-texto);color:var(--ds-tx)}
+.rol-slot select{grid-area:s;min-height:var(--ds-alvo,44px);min-width:4.5rem;width:100%;font:700 var(--ds-t-4,1.125rem) var(--ds-f-num,inherit)}
+.rol-slot .rol-troca{grid-area:t;padding:0 var(--ds-esp-3,12px)}
+.rol-slot.vazio{border-style:dashed;border-color:var(--ds-borda)}
+.rol-slot.troca{border-color:var(--ds-pri);box-shadow:inset 0 0 0 1px var(--ds-pri)}
+.rol-slot .rol-troca[aria-pressed=true]{background:var(--ds-pri);color:var(--ds-pri-tx);border-color:var(--ds-pri)}
+.rol-base{font:700 var(--ds-t-4,1.125rem) var(--ds-f-num,inherit)}
+.wiz-nav .btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+@media (max-width:759px){.rol-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.rol-pool{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:380px){.rol-slots{grid-template-columns:1fr}}
+
+/* celular: a barra do assistente sangra só até a borda da página (padding de 12px), sem passar da tela */
+@media (max-width:759px){.page.wiz .wiz-nav{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}}
+/* D-06: seções recolhíveis da ficha em jogo no celular */
+.f7-rec>.f7-rec-b{margin:0 0 var(--ds-esp-2,8px)}
+.f7-rec.f7-fechada>:not(h2):not(.f7-rec-b){display:none}
+
+/* Aviso (#toast): várias folhas antigas fixavam top E bottom ao mesmo tempo e a caixa esticava até ocupar a tela.
+   Regra final: ancorado só embaixo, altura do conteúdo, largura limitada. */
+html body #toast{top:auto;height:auto;min-height:0;max-height:40vh;overflow:auto;width:auto;max-width:min(560px,92vw)}
+
+/* E-06: no celular, a faixa de combate recolhe para a linha de PV/PE ao rolar para baixo e volta inteira ao rolar para cima */
+@media (max-width:759px){
+  body.f7-fj.f7-rbmin #rbar .f7-rb2,body.f7-fj.f7-rbmin #rbar .f7-secs{display:none}
+  body.f7-fj.f7-rbmin [data-f7alvo]{scroll-margin-top:calc(var(--f7-rbar-min,56px) + 8px)}
+  html:has(body.f7-fj.f7-rbmin){scroll-padding-top:calc(var(--f7-rbar-min,56px) + 8px)}
+}
+/* E-06: com um diálogo aberto, o aviso de "Desfazer" vai para o alto da tela e não cobre os botões do diálogo */
+body:has(#modal.on) #undo{top:calc(env(safe-area-inset-top,0px) + var(--ds-esp-2,8px));bottom:auto;transform:translate(-50%,-160%)}
+body:has(#modal.on) #undo.on{transform:translate(-50%,0)}
+/* o aviso só tem texto: nunca bloqueia toques nos botões que ficam embaixo dele */
+html body #toast{pointer-events:none}
+
+/* reauditoria F: espaço entre os botões de retrato e "Traços de personalidade" */
+.page.wiz .ret-row{margin-bottom:.9rem}
+.nowrap{white-space:nowrap}
+abbr[title]{text-decoration:underline dotted;cursor:help}
+/* feitiço na ficha: regra própria separada da parte calculada (Forja) */
+.spell-regra{margin:.5rem 0;border-left:4px solid var(--acc);padding:.35rem .7rem}
+.spell-regra h4{margin:0 0 .25rem;font:700 .95rem var(--disp)}
+.spell-regra p{margin:0;white-space:pre-wrap}

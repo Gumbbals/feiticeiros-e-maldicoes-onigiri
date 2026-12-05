@@ -1,0 +1,10 @@
+node_modules/
+*.tgz
+.firebase/
+.firebaserc
+firebase-debug.log
+img/bust-*
+img/hero-*
+img/orig-*
+img/spec-*
+img/sec-*

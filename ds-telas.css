@@ -1,0 +1,218 @@
+/* ds-telas.css — rodada B do sistema "Selo de Contenção" (DESIGN.md §3–§10).
+   Componentes únicos para todas as telas, menos o mapa (o mapa usa os mesmos tokens em vtt-visual.css).
+   Carregado depois dos CSS antigos para valer sobre eles. Só usa tokens --ds-*: nenhuma cor crua aqui. */
+
+/* ---------- base ---------- */
+body{font:var(--ds-t-3)/var(--ds-lh-texto) var(--ds-f-texto);background:var(--ds-bg);color:var(--ds-tx)}
+h1,h2,h3,h4{font-family:var(--ds-f-disp);font-weight:var(--ds-p-forte);color:var(--head);letter-spacing:0;line-height:var(--ds-lh-disp)}
+h1{font-size:clamp(2rem,5vw,var(--ds-t-7));text-transform:none;border-bottom:var(--ds-b-forte) solid var(--ds-pri);padding-bottom:var(--ds-esp-2);margin-bottom:var(--ds-esp-6)}
+h2{font-size:var(--ds-t-6);text-transform:none;border-bottom:var(--ds-b-1) solid var(--ds-linha);padding-bottom:var(--ds-esp-1);margin-top:var(--ds-esp-10)}
+h3{font-size:var(--ds-t-5)}h4{font-size:var(--ds-t-4)}
+p{max-width:var(--ds-medida)}
+a{color:var(--ds-pri-txt);text-underline-offset:3px}
+.muted{color:var(--ds-tx2);font-size:var(--ds-t-2)}
+.src{font:var(--ds-p-medio) var(--ds-t-1)/1.35 var(--ds-f-texto);color:var(--ds-tx2)}
+:focus-visible{outline:var(--ds-b-forte) solid var(--ds-foco);outline-offset:2px}
+.num,.numv,.v-top b,.ini-n,.ini-hp b,.roll-t,.bigd,.attrs b{font-family:var(--ds-f-num);font-variant-numeric:tabular-nums}
+.page{max-width:var(--ds-largura);padding-inline:var(--ds-gutter)}
+.page.narrow{max-width:var(--ds-largura-texto)}
+
+/* ---------- topo e barra de baixo ---------- */
+.top{border-bottom:var(--ds-b-forte) solid var(--ds-marca-borda)}
+.top-in{max-width:var(--ds-largura)}
+#nav a{font:var(--ds-p-forte) var(--ds-t-4) var(--ds-f-disp);border-radius:var(--ds-r-campo)}
+#nav a:focus-visible,.top .tbtn:focus-visible,.top a:focus-visible,.top button:focus-visible{outline-color:var(--ds-marca-tx)}
+.top .tbtn{border-radius:var(--ds-r-campo);font-family:var(--ds-f-texto)}
+.brand,.brand span{font-family:var(--ds-f-disp);font-weight:var(--ds-p-forte)}
+#bnav a,#bnav button{font:var(--ds-p-medio) var(--ds-t-1) var(--ds-f-texto)}
+#bnav i{font-style:normal;display:grid;place-items:center;height:24px}
+#bnav a:focus-visible,#bnav button:focus-visible{outline:var(--ds-b-forte) solid var(--ds-marca-tx);outline-offset:-5px}
+
+/* ---------- botões (primário, secundário, quieto, perigo) ---------- */
+.btn{font:var(--ds-p-medio) var(--ds-t-3)/1.1 var(--ds-f-texto);letter-spacing:0;background:var(--ds-pri);color:var(--ds-pri-tx);border:var(--ds-b-2) solid var(--ds-pri);border-radius:var(--ds-r-campo);
+  min-height:var(--ds-alvo);padding:var(--ds-esp-2) var(--ds-esp-4);transition:background-color var(--ds-dur-1) var(--ds-curva),border-color var(--ds-dur-1) var(--ds-curva)}
+.btn:hover{filter:none;background:var(--ds-pri-hover);border-color:var(--ds-pri-hover)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--ds-pri-txt);border-color:var(--ds-borda)}
+.btn.ghost:hover{background:color-mix(in srgb,var(--ds-pri-txt) 8%,transparent);border-color:var(--ds-pri-txt)}
+.btn.danger{background:var(--ds-pv);border-color:var(--ds-pv);color:var(--ds-pv-tx)}
+.btn.danger:hover{background:color-mix(in srgb,var(--ds-pv) 86%,var(--ds-tx));border-color:color-mix(in srgb,var(--ds-pv) 86%,var(--ds-tx))}
+.btn.heal{background:var(--ds-cura);border-color:var(--ds-cura);color:var(--ds-cura-tx)}
+.btn.heal:hover{background:color-mix(in srgb,var(--ds-cura) 86%,var(--ds-tx));border-color:color-mix(in srgb,var(--ds-cura) 86%,var(--ds-tx))}
+.btn.sm{font-size:var(--ds-t-2);min-height:36px;padding:var(--ds-esp-1) var(--ds-esp-3)}
+.btn.lg{font-size:var(--ds-t-4);min-height:52px;padding:var(--ds-esp-3) var(--ds-esp-6)}
+.btn .fi{--fi-tam:18px}
+.lnk{color:var(--ds-pri-txt)}
+.x{color:var(--ds-tx2);border-radius:var(--ds-r-campo);min-width:var(--ds-alvo);min-height:var(--ds-alvo)}
+.x:hover{color:var(--ds-tx);background:color-mix(in srgb,var(--ds-tx) 8%,transparent)}
+@media (pointer:coarse){.btn.sm{min-height:var(--ds-alvo)}.btn,button.num,#app .page .v-top button.num[data-act="parts"]{min-width:var(--ds-alvo);justify-content:center;text-align:center}}
+
+/* ---------- campos ---------- */
+input,select,textarea{background:var(--ds-sup);color:var(--ds-tx);border:var(--ds-b-2) solid var(--ds-borda);border-radius:var(--ds-r-campo);font-size:var(--ds-t-3);font-family:var(--ds-f-texto)}
+input[type=number]{font-family:var(--ds-f-num);font-weight:var(--ds-p-forte)}
+input:disabled,select:disabled,textarea:disabled{background:var(--ds-poco);cursor:not-allowed}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--ds-pv)}
+input[type=checkbox],input[type=radio]{accent-color:var(--ds-pri)}
+.fld>span{font:var(--ds-p-medio) var(--ds-t-2)/1.3 var(--ds-f-texto);color:var(--ds-tx2)}
+::placeholder{color:var(--ds-tx2);opacity:1}
+
+/* ---------- chips e seletores ---------- */
+.chip{font:var(--ds-p-medio) var(--ds-t-2)/1.2 var(--ds-f-texto);border:var(--ds-b-2) solid var(--ds-borda);border-radius:var(--ds-r-pilula);color:var(--ds-tx)}
+.chip.on{background:var(--ds-pri);border-color:var(--ds-pri);color:var(--ds-pri-tx)}
+.seg{border:var(--ds-b-2) solid var(--ds-pri);border-radius:var(--ds-r-cartao)}
+.seg button{font:var(--ds-p-forte) var(--ds-t-3) var(--ds-f-disp);color:var(--ds-tx);min-height:var(--ds-alvo)}
+.seg button.on{background:var(--ds-pri);color:var(--ds-pri-tx)}
+
+/* ---------- abas: sublinhado de 3 px no grená, texto da aba ativa em nanquim ---------- */
+html .tabs{border-bottom:var(--ds-b-1) solid var(--ds-linha);gap:var(--ds-esp-1)}
+html .tabs button{font:var(--ds-p-forte) var(--ds-t-4) var(--ds-f-disp);color:var(--ds-tx2);background:none;border-radius:0;min-height:var(--ds-alvo)}
+html .tabs button:hover{color:var(--ds-tx)}
+html .tabs .on,html .tabs button.on,html .tabs [aria-selected=true]{background:none;color:var(--ds-tx);box-shadow:inset 0 calc(-1 * var(--ds-b-forte)) 0 var(--ds-pri)}
+
+/* ---------- cartões, blocos, mensagens ---------- */
+.card{background:var(--ds-sup);border:var(--ds-b-1) solid var(--ds-borda);border-left:6px solid var(--gc,var(--ds-pri));border-radius:var(--ds-r-cartao)}
+.card-main h3{font-size:var(--ds-t-5)}
+.ava{border-radius:var(--ds-r-cartao);border:2px solid var(--ds-pri)}
+.ava.ph{background:var(--ds-pri);color:var(--ds-pri-tx);font:var(--ds-p-forte) var(--ds-t-6) var(--ds-f-disp)}
+.vital,.wiz-prev,.forge-card,.choice,.statb,.hit,.rolls button,.init li{border-radius:var(--ds-r-cartao)}
+.vital,.wiz-prev{background:var(--ds-sup);border:var(--ds-b-1) solid var(--ds-linha)}
+.choice{border:var(--ds-b-2) solid var(--ds-borda);background:var(--ds-sup)}
+.choice.on{border-color:var(--ds-pri);box-shadow:inset 0 0 0 2px var(--ds-pri)}
+.choice b{color:var(--ds-tx);font-size:var(--ds-t-5)}
+.forge-card{border:var(--ds-b-2) solid var(--ds-pri)}
+.bigd{color:var(--ds-tx)}
+.stats>div,.statline>div,.attrs>*{background:var(--ds-poco);border-radius:var(--ds-r-campo)}
+.stats span,.statline span,.attrs span{font:var(--ds-p-medio) var(--ds-t-1)/1.35 var(--ds-f-texto);color:var(--ds-tx2)}
+.attrs i{color:var(--ds-pri-txt)}
+.bar{border-radius:var(--ds-r-campo);box-shadow:inset 0 0 0 1px var(--ds-linha)}
+.bar u{border-color:var(--ds-est)}
+.v-top span{font:var(--ds-p-medio) var(--ds-t-2) var(--ds-f-texto)}
+.v-top em{color:var(--ds-est)}
+.note{background:var(--ds-sup);border-left:4px solid var(--ds-pri);border-radius:0 var(--ds-r-cartao) var(--ds-r-cartao) 0}
+.note.danger{background:var(--ds-erro-fundo);border-color:var(--ds-pv)}
+.warns li,.w-conf{background:var(--ds-sup);border-radius:0 var(--ds-r-cartao) var(--ds-r-cartao) 0}
+.w-bloqueio{background:var(--ds-erro-fundo)!important}.w-aviso{background:var(--ds-aviso-fundo)!important;border-color:var(--ds-aviso)!important}
+.warns b,.w-conf b{font-family:var(--ds-f-texto);font-weight:var(--ds-p-forte)}
+.rule summary{font:var(--ds-p-forte) var(--ds-t-4) var(--ds-f-disp);color:var(--ds-tx)}
+.blk-h{border-bottom:var(--ds-b-1) solid var(--ds-linha)}
+.statb{border:var(--ds-b-1) solid var(--ds-borda);border-top:6px solid var(--gc,var(--ds-pri));border-radius:var(--ds-r-cartao)}
+.statb h3{text-transform:none;border-bottom:var(--ds-b-1) solid var(--ds-linha)}
+.feat{border-top:var(--ds-b-1) solid var(--ds-linha)}.feat a{border-bottom:var(--ds-b-1) solid var(--ds-linha)}
+.feat h3{color:var(--ds-pri-txt)}
+.foot{border-top:var(--ds-b-1) solid var(--ds-linha)}
+
+/* ---------- tabela ---------- */
+.tbl th,.tbl td{border-bottom:var(--ds-b-1) solid var(--ds-linha)}
+.tbl thead th{font:var(--ds-p-forte) var(--ds-t-3) var(--ds-f-disp)}
+.tbl td{font-variant-numeric:tabular-nums}
+.tbl tr.sel{background:var(--ds-sup);box-shadow:inset 4px 0 var(--ds-pri)}
+
+/* ---------- assistente: marcos de passo (talismãs da F10) ---------- */
+.steps button{font:var(--ds-p-medio) var(--ds-t-3) var(--ds-f-texto);min-height:var(--ds-alvo)}
+.steps .on{color:var(--ds-tx)}
+.steps i.ds-marco{border:0;border-radius:0;background:none!important;width:20px;height:26px;color:var(--ds-tx2)}
+.steps .on i.ds-marco,.steps .past i.ds-marco{color:var(--ds-tx)}
+.steps i.ds-marco svg{width:26px;height:26px;margin:0 -3px}
+.wiz-seal b{color:var(--ds-tx)}
+.seal-fg,.seal-in{stroke:var(--ds-pri)}.seal-tick.on{stroke:var(--ds-pri)}.seal-t{fill:var(--ds-tx);font-family:var(--ds-f-disp)}
+.seal.done .seal-t{fill:var(--ds-acento)}.seal.done .seal-fg{stroke:var(--ds-acento)}
+
+/* ---------- Mesa de combate ---------- */
+.init li{background:var(--ds-sup);border:var(--ds-b-1) solid var(--ds-linha)}
+.init li.turn{border-color:var(--ds-pri);box-shadow:inset var(--ds-b-forte) 0 var(--ds-pri);background:var(--ds-sup);animation:none}
+.ini-n,.round{color:var(--ds-tx)}
+
+/* ---------- diálogo (folha no celular), popover, toast, gaveta ---------- */
+.modal-box{background:var(--ds-sup);border:var(--ds-b-1) solid var(--ds-borda);border-radius:var(--ds-r-painel);box-shadow:var(--ds-sombra-dialogo);padding:var(--ds-esp-6)}
+.modal-box h3{font-size:var(--ds-t-6)}
+@media (max-width:559px){
+  #modal{place-items:end stretch;padding:0}
+  .modal-box,.modal-box.wide{width:100%;max-height:88vh;border-radius:var(--ds-r-painel) var(--ds-r-painel) 0 0;padding:var(--ds-esp-5) var(--ds-esp-4) calc(var(--ds-esp-6) + env(safe-area-inset-bottom))}
+}
+#pop{border-radius:var(--ds-r-cartao);font-family:var(--ds-f-texto)}
+#toast{background:var(--ds-tx);color:var(--ds-bg);border-left:0;border-radius:var(--ds-r-cartao);box-shadow:var(--ds-sombra-2);font:var(--ds-t-3)/1.4 var(--ds-f-texto);padding:var(--ds-esp-3) var(--ds-esp-4)}
+@media (max-width:759px){#toast{bottom:calc(var(--ds-barra-h) + 12px + env(safe-area-inset-bottom))}}
+#drawer{background:var(--ds-bg);border-left:var(--ds-b-forte) solid var(--ds-pri)}
+.dw-h b{text-transform:none;font-family:var(--ds-f-disp)}
+.tray-body{background:var(--ds-sup);border:var(--ds-b-1) solid var(--ds-borda);border-radius:var(--ds-r-cartao)}
+.roll.crit .roll-t::after{content:" Crítico";font:var(--ds-p-forte) var(--ds-t-1) var(--ds-f-texto);color:var(--ds-acento)}
+.empty{border:var(--ds-b-2) dashed var(--ds-borda);border-radius:var(--ds-r-cartao);background:var(--ds-sup)}
+.drop{border-color:var(--ds-borda);border-radius:var(--ds-r-cartao)}
+
+/* ---------- arte (F10): ilustração da seção, estados vazios, selo "Ficha concluída" ---------- */
+.page>.ds-secao{position:absolute;z-index:0;right:var(--ds-gutter);top:auto;margin-top:calc(-1 * var(--ds-esp-2));width:clamp(76px,11vw,132px);color:var(--ds-tx2);pointer-events:none;
+  --art-papel:var(--ds-sup)}
+.page>.ds-secao svg{width:100%;height:auto;display:block}
+.page:has(>.ds-secao)>h1{padding-right:clamp(84px,13vw,148px)}
+.page>.pg-kanji{left:auto;right:var(--ds-gutter);top:auto;bottom:var(--ds-esp-4);color:var(--ds-tx);opacity:.04}
+html[data-theme=dominio] .page>.pg-kanji{opacity:.06}
+.page>.pg-art{opacity:.1}
+.ds-vazio{display:block;width:132px;margin:0 auto var(--ds-esp-3);color:var(--ds-tx2)}
+.ds-vazio svg{width:100%;height:auto;display:block}
+.empty .empty-art{display:none}
+.ds-selo{display:inline-flex;align-items:center;gap:var(--ds-esp-2);margin:var(--ds-esp-2) 0 0;font:var(--ds-p-forte) var(--ds-t-2)/1.2 var(--ds-f-texto);color:var(--ds-tx)}
+.ds-selo>span{color:var(--ds-acento)}
+.ds-selo svg{width:44px;height:44px;display:block}
+.stamp{font-family:var(--ds-f-jp);color:var(--ds-acento)}
+.stamp::after{content:"";position:absolute;width:min(62vw,360px);aspect-ratio:1;border:var(--ds-b-forte) solid var(--ds-acento);transform:rotate(-6deg)}
+.koku{font-family:var(--ds-f-jp)}
+
+/* ---------- imagens do usuário em AVIF quando o navegador entende image-set com type() ---------- */
+@supports (mask-image:image-set(url("a.avif") type("image/avif"))){
+  .hero-fig,.hero-sun,.choice-art[style*="--m2"]{mask-image:image-set(var(--m2) type("image/avif"),var(--m) type("image/webp"))}
+  .feat-art[style*="--m2"],.pg-art[style*="--m2"]{mask-image:image-set(var(--m2) type("image/avif"),var(--m) type("image/webp")),radial-gradient(farthest-side at 60% 45%,black 62%,transparent 100%)}
+}
+.chibis picture{display:block}
+
+/* ---------- sem animação de entrada (DESIGN §9): só o d20 se mexe sozinho ---------- */
+.cards>.card,.tabp{animation:none!important}
+
+/* ---------- alto contraste do sistema ---------- */
+@media (forced-colors:active){.card,.vital,.choice,.modal-box,.tray-body,.empty{border:1px solid CanvasText}.bar{outline:1px solid CanvasText}}
+
+/* ---------- D-02: cartões do Início: cada ilustração presa ao seu cartão, sem fundo retangular, grade fechada (8 cartões) ---------- */
+.feat{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:1.5rem}
+@media (min-width:1000px){.feat{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.feat a{--fa-w:4.6rem;padding:1rem calc(var(--fa-w) + .9rem) 1rem 0;min-height:8.6rem;overflow:hidden}
+.feat a:has(.feat-art[style*="--fa-w"]){--fa-w:6rem}
+.feat a:has(.feat-svg){--fa-w:5.6rem}
+.feat .feat-art{right:0;top:1rem;width:var(--fa-w);height:auto;aspect-ratio:var(--ar,.7);opacity:.42;
+  -webkit-mask:var(--m) center/100% 100% no-repeat,radial-gradient(closest-side,#000 70%,transparent 100%);-webkit-mask-composite:source-in;
+  mask:var(--m) center/100% 100% no-repeat,radial-gradient(closest-side,#000 70%,transparent 100%);mask-composite:intersect}
+.feat .feat-art.feat-svg{-webkit-mask:none;mask:none;background:none;opacity:.6;color:var(--link)}
+.feat .feat-svg svg{display:block;width:100%;height:100%}
+@supports (mask-image:image-set(url("a.avif") type("image/avif"))){
+  .feat .feat-art[style*="--m2"]{mask-image:image-set(var(--m2) type("image/avif"),var(--m) type("image/webp")),radial-gradient(closest-side,black 70%,transparent 100%)}
+}
+/* D-01: até o load, a caixa da ilustração fica reservada e sem imagem (nada baixa antes da primeira pintura) */
+html:not(.fm-artes) .feat .feat-art:not(.feat-svg){-webkit-mask-image:none!important;mask-image:none!important;opacity:0}
+/* D-06: no celular, a ilustração da seção não fica por cima das abas (Campanhas, Mesa de combate, Mapas) */
+.mc-seg{position:relative;z-index:1}
+@media (max-width:560px){.page:has(.mc-seg)>.ds-secao{display:none}.page:has(.mc-seg)>h1{padding-right:0}}
+
+/* E-09: atalho "Pular para o conteúdo", escondido até receber o foco do teclado; marca do cabeçalho com alvo de 24 px ou mais */
+.pular{position:fixed;left:var(--ds-esp-2,8px);top:var(--ds-esp-2,8px);z-index:200;padding:var(--ds-esp-2,8px) var(--ds-esp-4,16px);min-height:var(--ds-alvo,44px);display:inline-flex;align-items:center;background:var(--ds-sup);color:var(--ds-tx);border:var(--ds-b-2,1.5px) solid var(--ds-foco);border-radius:var(--ds-r-cartao,10px);font:700 var(--ds-t-3,1rem)/1.2 var(--ds-f-texto);text-decoration:none;transform:translateY(-200%)}
+.pular:focus,.pular:focus-visible{transform:none;outline:3px solid var(--ds-foco);outline-offset:2px}
+#app:focus{outline:none}
+.brand{display:inline-flex;align-items:center;min-height:28px}
+/* E-07: 9 cartões no Início (com o Laboratório): grade 3 × 3 no computador */
+@media (min-width:1000px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* E-01: as ilustrações em traço (Mapas, Laboratório) no mesmo tom, tamanho e esfumado das figuras dos outros cartões */
+.feat a:has(.feat-svg){--fa-w:6rem}
+.feat .feat-art.feat-svg{--ar:.82;opacity:.42;color:var(--link);
+  -webkit-mask:radial-gradient(closest-side,#000 70%,transparent 100%);mask:radial-gradient(closest-side,#000 70%,transparent 100%)}
+.feat .feat-svg svg{width:100%;height:100%;object-fit:contain}
+.feat .feat-svg svg *{stroke-width:3.5}
+.feat a:hover .feat-art.feat-svg,.feat a:focus-visible .feat-art.feat-svg{opacity:.75}
+/* E-01: o desenho da seção não cruza a linha do título nem a figura: a linha para antes dele e a figura começa abaixo */
+@media (min-width:701px){
+  .page:has(>.ds-secao)>h1{margin-right:clamp(92px,13vw,156px);padding-right:0}
+  .page:has(>.ds-secao)>.pg-art{top:calc(var(--ds-esp-2,8px) + clamp(76px,11vw,132px) * .75 + 1.25rem)}
+}
+/* E-12: Grimório no computador: pacotes e Forjas lado a lado, cartões de pacote ocupando a coluna, ameaças em grade larga */
+@media (min-width:1100px){
+  .page:has(>.pj-sec)>.pj-sec,.page:has(>.pj-sec)>.ff-gsec{display:inline-block;vertical-align:top;width:calc(50% - var(--ds-esp-4,16px));margin-top:var(--ds-esp-4,16px)}
+  .page:has(>.pj-sec)>.pj-sec{margin-right:var(--ds-esp-5,24px)}
+  .page>.pj-sec .pj-card,.page>.ff-gsec .pj-card{max-width:none}
+}

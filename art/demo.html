@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="livro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arte F&amp;M: ícones e ilustrações</title>
+<link rel="stylesheet" href="icons/icones.css">
+<style>
+/* Tokens do DESIGN.md (F6) usados pela arte */
+:root,[data-theme=livro]{--ds-bg:#ECEAE8;--ds-sup:#F7F6F5;--ds-tx:#1B1416;--ds-tx2:#5A4F52;--ds-pri:#7A1528;--ds-pri-tx:#FFFFFF;--ds-pri-txt:#7A1528;--ds-acento:#B8321E;--ds-linha:#D3CDCB;--ds-icone:20px;--ds-icone-traco:1.75}
+[data-theme=dominio]{--ds-bg:#151013;--ds-sup:#211A1E;--ds-tx:#F2EAE8;--ds-tx2:#C4B6B3;--ds-pri:#B02A42;--ds-pri-tx:#FFFFFF;--ds-pri-txt:#F07A8C;--ds-acento:#F06A4F;--ds-linha:#33292D}
+:root{--bg:var(--ds-bg);--card:var(--ds-sup);--tx:var(--ds-tx);--tx2:var(--ds-tx2);--line:var(--ds-linha)}
+body{margin:0;padding:1.5rem;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+h1{font-size:1.3rem;margin:0 0 1rem}h2{font-size:1rem;margin:1.6rem 0 .6rem;color:var(--tx2)}
+.gi{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem}
+.gi figure{margin:0;padding:.6rem .3rem;background:var(--card);border:1px solid var(--line);border-radius:8px;text-align:center}
+.gi .fi{--fi-tam:28px;display:block;margin:0 auto .35rem}.gi figcaption{font-size:.72rem;color:var(--tx2);overflow-wrap:anywhere}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem}
+.gl figure{margin:0;padding:.8rem;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.gl .ilu{height:150px;display:grid;place-items:center}.gl svg{max-width:100%;max-height:150px}.gl .peq svg{width:64px;height:64px}
+.gl figcaption{font-size:.8rem;color:var(--tx2);margin-top:.4rem}
+</style>
+</head>
+<body>
+<h1>Arte F&amp;M: ícones e ilustrações originais</h1>
+<h2>Ícones (grade de 24 px, traço 1,75)</h2>
+<div class="gi" id="gi"></div>
+<h2>Ilustrações de seção, estados vazios, marcos de passo e selo</h2>
+<div class="gl" id="gl"></div>
+<script type="module">
+const t = new URLSearchParams(location.search).get('t'); if (t) document.documentElement.dataset.theme = t;
+const sp = await (await fetch('icons/sprite.svg')).text();
+document.body.insertAdjacentHTML('afterbegin', sp);
+const ids = [...document.querySelectorAll('symbol')].map(s => [s.id, s.querySelector('title').textContent]);
+document.getElementById('gi').innerHTML = ids.map(([id, tt]) => `<figure><svg class="fi" aria-hidden="true"><use href="#${id}"/></svg><figcaption>${id.slice(3)}<br>${tt}</figcaption></figure>`).join('');
+const ilu = ['inicio', 'feiticeiros', 'grimorio', 'forjas', 'campanha', 'mesa', 'mapa-vazio', 'vazio', 'sem-fichas', 'sem-ameacas', 'busca-vazia', 'erro', 'sem-conexao', 'passo-pendente', 'passo-atual', 'passo-feito', 'passo-erro', 'selo-concluida'];
+const gl = document.getElementById('gl');
+for (const n of ilu) { const s = await (await fetch(`ilustra/${n}.svg`)).text(); gl.insertAdjacentHTML('beforeend', `<figure><div class="ilu ${n.startsWith('passo') ? 'peq' : ''}">${s}</div><figcaption>${n}</figcaption></figure>`); }
+document.body.dataset.pronto = '1';
+</script>
+</body>
+</html>

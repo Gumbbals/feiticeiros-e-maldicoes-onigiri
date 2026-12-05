@@ -1,0 +1,162 @@
+{
+ "hero-sukuna-480": {
+  "largura": 480,
+  "altura": 423,
+  "webp": [
+   "hero-sukuna-480.webp",
+   19038
+  ],
+  "avif": [
+   "hero-sukuna-480.avif",
+   18347
+  ],
+  "fallback": [
+   "hero-sukuna-480.png",
+   33064
+  ]
+ },
+ "hero-sukuna-960": {
+  "largura": 960,
+  "altura": 846,
+  "webp": [
+   "hero-sukuna-960.webp",
+   53846
+  ],
+  "avif": [
+   "hero-sukuna-960.avif",
+   52677
+  ],
+  "fallback": [
+   "hero-sukuna-960.png",
+   101696
+  ]
+ },
+ "hero-sukuna-1600": {
+  "largura": 1600,
+  "altura": 1410,
+  "webp": [
+   "hero-sukuna-1600.webp",
+   127078
+  ],
+  "avif": [
+   "hero-sukuna-1600.avif",
+   123721
+  ],
+  "fallback": [
+   "hero-sukuna-1600.png",
+   244372
+  ]
+ },
+ "hero-sukuna-red-480": {
+  "largura": 480,
+  "altura": 423,
+  "webp": [
+   "hero-sukuna-red-480.webp",
+   5900
+  ],
+  "avif": [
+   "hero-sukuna-red-480.avif",
+   6026
+  ],
+  "fallback": [
+   "hero-sukuna-red-480.png",
+   11803
+  ]
+ },
+ "hero-sukuna-red-960": {
+  "largura": 960,
+  "altura": 846,
+  "webp": [
+   "hero-sukuna-red-960.webp",
+   15452
+  ],
+  "avif": [
+   "hero-sukuna-red-960.avif",
+   14782
+  ],
+  "fallback": [
+   "hero-sukuna-red-960.png",
+   32119
+  ]
+ },
+ "hero-sukuna-red-1600": {
+  "largura": 1600,
+  "altura": 1410,
+  "webp": [
+   "hero-sukuna-red-1600.webp",
+   35186
+  ],
+  "avif": [
+   "hero-sukuna-red-1600.avif",
+   30743
+  ],
+  "fallback": [
+   "hero-sukuna-red-1600.png",
+   84452
+  ]
+ },
+ "hero-sukuna-1200": {
+  "largura": 1200,
+  "altura": 1058,
+  "webp": [
+   "hero-sukuna-1200.webp",
+   88692
+  ],
+  "avif": [
+   "hero-sukuna-1200.avif",
+   76422
+  ],
+  "fallback": [
+   "hero-sukuna-1200.png",
+   85611
+  ]
+ },
+ "hero-sukuna-red-1200": {
+  "largura": 1200,
+  "altura": 1058,
+  "webp": [
+   "hero-sukuna-red-1200.webp",
+   28360
+  ],
+  "avif": [
+   "hero-sukuna-red-1200.avif",
+   22585
+  ],
+  "fallback": [
+   "hero-sukuna-red-1200.png",
+   29256
+  ]
+ },
+ "sec-forja-fig-480": {
+  "largura": 420,
+  "altura": 573,
+  "webp": [
+   "sec-forja-fig-480.webp",
+   15918
+  ],
+  "avif": [
+   "sec-forja-fig-480.avif",
+   14055
+  ],
+  "fallback": [
+   "sec-forja-fig-480.png",
+   27866
+  ]
+ },
+ "sec-forja-fig-240": {
+  "largura": 240,
+  "altura": 327,
+  "webp": [
+   "sec-forja-fig-240.webp",
+   21574
+  ],
+  "avif": [
+   "sec-forja-fig-240.avif",
+   12658
+  ],
+  "fallback": [
+   "sec-forja-fig-240.png",
+   37360
+  ]
+ }
+}

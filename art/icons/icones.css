@@ -1,0 +1,5 @@
+/* Ícones F&M (F10). Uso: <svg class="fi" aria-hidden="true"><use href="art/icons/sprite.svg#fi-d20"/></svg>
+   Sozinho num botão, troque aria-hidden por role="img" + aria-label, ou dê aria-label ao botão. */
+.fi{width:var(--fi-tam,var(--ds-icone,20px));height:var(--fi-tam,var(--ds-icone,20px));flex:none;vertical-align:-.25em;color:inherit;overflow:visible}
+.fi-sm{--fi-tam:16px}.fi-lg{--fi-tam:24px}.fi-acc{color:var(--ds-pri-txt,var(--acc))}
+@media (forced-colors:active){.fi{color:CanvasText}}

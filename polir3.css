@@ -1,0 +1,85 @@
+/* polir3.css: Agente P (polimento). Ficha (jogo, visual novo e clássico), Feiticeiros, Grimório, Início e sala do mapa.
+   Carrega por último. Só ajustes de alinhamento, espaçamento, contraste e alvos de toque; nada de efeito novo. */
+
+/* ---------- utilitário: texto só para leitor de tela ---------- */
+.pol3-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* siglas explicadas: sem sublinhado pontilhado (o pontilhado do site indica "ver de onde vem o número") */
+abbr.pol3-ab{text-decoration:none;cursor:help}
+
+/* ---------- listas (Feiticeiros, Grimório, Continuar) ---------- */
+/* conteúdo do cartão alinhado ao topo: nomes de uma e de várias linhas ficam na mesma altura */
+.cards .card-main{align-items:flex-start}
+.cards .card-main h3{overflow-wrap:anywhere}
+h2.pol3-lista{margin:1.4rem 0 .2rem}
+
+/* ---------- Início: créditos depois das novidades ---------- */
+.pol3-foot{margin-top:2rem}
+
+/* ---------- ficha no visual novo (planilha) ---------- */
+/* retrato vazio: a inicial aparece e o convite "Adicionar imagem" fica sempre visível */
+.fp-img > .ava.ph{position:static;opacity:1;background:var(--cell2);color:var(--tx2);padding:0}
+.fp-img:has(> .ava.ph) > span:last-child{opacity:1}
+/* níveis de aptidão por extenso */
+.fp-apt span.pol3-apt{font-size:.66rem;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .1rem}
+.statline span.pol3-apt{display:block;line-height:1.15}
+.pol3-apt-t{margin:.6rem 0 0;font-size:.75rem;color:var(--tx2);text-align:center}
+/* contraste do texto auxiliar de Recursos e usos */
+.fp-rec .rec-row span i{opacity:1}
+
+/* ---------- ficha no visual clássico ---------- */
+.sh-head .sh-id h1.pol3-longo{font-size:clamp(1.4rem,4.2vw,2rem);overflow-wrap:anywhere}
+.sh-head .sh-id h1{overflow-wrap:anywhere}
+.statline span.pol3-rot{line-height:1.15;display:block}
+.attrs.big button > span.pol3-at{font-size:.7rem;letter-spacing:0;text-transform:none}
+
+/* ---------- celular e telas de toque: alvos de no mínimo 44 px ---------- */
+@media (max-width:759px),(pointer:coarse){
+  #app .page .btn.sm,#app .page .btn,#app .page .chip{min-height:44px;min-width:44px}
+  #app .page .rollb{min-width:44px;min-height:44px}
+  #app .page button.num[data-act="parts"]{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+  #app .page .v-top button.num[data-act="parts"]{min-width:0;padding:0 12px;margin:0 -12px}
+  #app .page select,#app .page input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:44px}
+  #app .page summary{min-height:44px;display:flex;align-items:center;gap:.4rem}
+  #app .page summary::-webkit-details-marker{flex:none}
+  #app .page .tabs [role=tab]{min-height:44px}
+  #app .page .pip{min-width:44px;min-height:44px}
+  /* Nível de Empolgação: os cinco botões descem para a linha de baixo em vez de vazar */
+  #app .fp-rec .rec-row.emp{grid-template-columns:1fr auto}
+  #app .fp-rec .rec-row.emp > span:first-child{grid-column:1/-1}
+  #app .fp-rec .rec-row.emp .pips{flex-wrap:wrap}
+  #app .page .dsx{min-width:44px;min-height:44px}
+  /* testes de morte: rótulo em cima, caixas inteiras embaixo */
+  #app .fp .fp-row.ds{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #app .fp .fp-row.ds > span:first-child{flex:1 1 100%}
+  #app .fp .fp-row.ds .dsb{gap:6px}
+  /* linhas de rolagem: rótulo e valor com a mesma altura do botão de dado */
+  #app .fp .fp-row:not(.hd):not(.ds){align-items:stretch;min-height:44px}
+  #app .fp .fp-row:not(.hd):not(.ds) > span:first-child,#app .fp .fp-row:not(.hd) > b{display:flex;align-items:center}
+  #app .fp .fp-row > b{justify-content:center;padding:0}
+  #app .fp .fp-row > b .num{min-height:0;min-width:0;width:100%;height:100%;padding:0}
+  #app .page .fp-ck{min-height:44px;display:flex;align-items:center}
+  #app .page .th-step{min-height:44px}
+  #app .page .ava-btn,#app .page [data-act="img-edit"]{min-height:44px}
+}
+@media (max-width:759px){
+  /* abas: nenhuma aba cortada; quebram em linhas no lugar de sumir na borda */
+  #app .fp .tabs,#app .sheet .tabs{flex-wrap:wrap;overflow-x:visible;scroll-snap-type:none}
+  #app .fp .tabs [role=tab],#app .sheet .tabs [role=tab]{flex:1 1 auto}
+  /* tabelas de referência (Patamares): cabeçalhos quebram linha em vez de sumir na borda */
+  #app .page > table th{white-space:normal;vertical-align:bottom}
+  #app .page > table{font-size:.9rem}
+  #app .page > table th,#app .page > table td{padding-left:.35rem;padding-right:.35rem}
+  /* nome longo no cabeçalho clássico */
+  .sh-head{align-items:flex-start}
+  .sh-head .sh-id{min-width:0;flex:1 1 200px}
+  /* formulário de dano e cura: tudo numa linha sem estourar */
+  #app .page form[data-form="hp"]{flex-wrap:wrap}
+  #app .page form[data-form="hp"] input[name=v]{flex:1 1 5rem;min-width:4.5rem}
+}
+
+/* vida no visual clássico: o campo de valor ocupa a linha e os botões ficam inteiros embaixo */
+.vitals .vital.pv form[data-form="hp"]{flex-wrap:wrap}
+.vitals .vital.pv form[data-form="hp"] input[name=v]{flex:1 1 100%}
+/* nome longo: as ações descem para a linha de baixo e o nome usa a largura toda */
+.sh-head:has(h1.pol3-longo) .sh-acts{flex-basis:100%}
