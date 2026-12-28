@@ -39,7 +39,7 @@ test('ficha em jogo: dano, condição e recarga guardam tudo', async ({ page }) 
   await page.locator('[data-a=conds]').first().click(); await page.locator('[data-a=poeC]').first().click(); await page.keyboard.press('Escape'); await expect(page.locator('.fh')).toContainText('Abalado');
   await page.waitForTimeout(900); await page.reload(); await expect(page.locator('.bb .ba').first()).toContainText('62 / 92'); await expect(page.locator('.fh')).toContainText('Abalado');
 });
-test('rolagem: ataque rola acerto e dano', async ({ page }) => { await criarFicha(page); await page.locator('[data-a=atacar]').first().click(); await expect(page.getByText('Dano', { exact: true }).last()).toBeVisible(); });
+test('rolagem: ataque rola acerto e dano', async ({ page }) => { await criarFicha(page); await page.locator('[data-a=atacar]').first().click(); await expect(page.getByText(/^(Dano|Crítico)$/).last()).toBeVisible(); });
 
 test('forja: o feitiço montado vai para a ficha', async ({ page }) => {
   const id = await criarFicha(page); await page.goto('/forja/' + id); await page.locator('#ff-nome').fill('Vazio'); await expect(page.locator('.ff-card, #ff-card').first()).toContainText('3d8'); await page.locator('[data-a=ff-salvar]').click(); await page.waitForTimeout(900);
