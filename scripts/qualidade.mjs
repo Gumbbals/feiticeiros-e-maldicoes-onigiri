@@ -31,7 +31,8 @@ const coresCruas = arquivos('src', /\.vue$/).flatMap(f => (ler(f).match(/#[0-9a-
 const roda = c => { try { execSync(c, { stdio: 'pipe' }); return true; } catch { return false; } };
 const lint = roda('npx eslint . --max-warnings 0'), tipos = roda('npx vue-tsc --noEmit');
 // 20. leveza: tamanho do que está no git (sem node_modules)
-let tamRepo = 0; try { tamRepo = execSync('git ls-files -z | xargs -0 du -cb 2>/dev/null | tail -1', { encoding: 'utf8' }).split('\t')[0] * 1; } catch { /* fora de um repositório git */ }
+let tamRepo = 0;
+try { tamRepo = execSync('git ls-files -z', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean).reduce((s, f) => s + (fs.existsSync(f) ? fs.statSync(f).size : 0), 0); } catch { /* fora de um repositório git: não medido */ }
 // 21. licenças: dependências com licença conhecida e nenhum arquivo do C.R.I.S. ou arte oficial
 const permitidas = /^(MIT|ISC|Apache-2\.0|BSD-2-Clause|BSD-3-Clause|MPL-2\.0|0BSD|BlueOak-1\.0\.0|\(MPL-2\.0 OR Apache-2\.0\)|Apache-2\.0 OR MPL-2\.0|\(BSD-2-Clause OR MIT OR Apache-2\.0\))$/;
 const pkg = R('package.json'); const ruins = Object.keys(pkg.dependencies ?? {}).filter(d => { const l = R(`node_modules/${d}/package.json`)?.license; return !permitidas.test(String(l)); });
