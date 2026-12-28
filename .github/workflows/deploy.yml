@@ -13,7 +13,9 @@ jobs:
       - name: Conferir segredo
         id: seg
         env: { SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
-        run: if [ -n "$SA" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::Segredo FIREBASE_SERVICE_ACCOUNT ausente: pré-visualização não publicada."; fi
+        run: |
+          if [ -n "$SA" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Segredo FIREBASE_SERVICE_ACCOUNT ausente, a pré-visualização não foi publicada."; fi
       - uses: actions/checkout@v4
         if: steps.seg.outputs.ok == '1'
       - uses: actions/setup-node@v4
