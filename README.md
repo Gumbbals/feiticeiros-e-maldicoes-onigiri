@@ -19,7 +19,7 @@ npm run qualidade  # auditoria de 22 critérios (relatorios/qualidade.md)
 Tudo pelo GitHub Actions, sem Cloud Shell:
 - **CI** a cada envio: lint, tipos, testes, Playwright, axe, gitleaks e auditoria.
 - **Pré-visualização** no canal `novo` do Firebase Hosting quando o CI passa na `main`. Precisa do segredo `FIREBASE_SERVICE_ACCOUNT`.
-- O endereço principal continua com o site antigo até o corte (veja `docs/PROMPT.md`, seções 6 e 8).
+- **Produção**: `firebase deploy --only hosting`. As regras do Firestore do site antigo continuam no ar para a tela "Trazer fichas" poder ler as contas antigas.
 
 ## Organização
 - `src/regras/`: motor de regras (tabelas com página do livro e funções testadas).

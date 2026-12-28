@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
+import { idb } from '../dados/idb';
 import { dados } from '../dados/adaptador';
 import { novoPersonagem, calcular, type Personagem } from '../regras/personagem';
 import { ESPECIALIZACOES, ORIGENS } from '../regras/base';
@@ -15,11 +16,11 @@ async function criar() {
   await router.push({ name: 'personagem', params: { id: p.id } });
 }
 const msg = ref('');
-async function exportar() { const l = await (await dados()).listarPersonagens(); baixar(paraArquivo(l), `fichas-fm-${new Date().toISOString().slice(0, 10)}.json`); msg.value = `${l.length} ficha(s) exportada(s).`; }
+async function exportar() { const l = await (await dados()).listarPersonagens(); const antigas = await idb.todos<{ id: string }>('antigas'); baixar(paraArquivo(l, antigas), `fichas-fm-${new Date().toISOString().slice(0, 10)}.json`); msg.value = `${l.length} ficha(s) exportada(s).`; }
 async function importar(e: Event) {
   const arq = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = ''; if (!arq) return;
   try { const d = await dados(); const ids = new Set((await d.listarPersonagens()).map(x => x.id));
-    const r = deArquivo(await arq.text(), ids); for (const f of r.fichas) await d.salvarPersonagem(f);
+    const r = deArquivo(await arq.text(), ids); for (const f of r.fichas) await d.salvarPersonagem(f); for (const a of r.antigas) if (!await idb.get('antigas', String(a.id))) await idb.put('antigas', String(a.id), a);
     lista.value = await d.listarPersonagens(); msg.value = `${r.fichas.length} ficha(s) importada(s)${r.recusadas ? `; ${r.recusadas} recusada(s) por estarem quebradas` : ''}.`;
   } catch (er) { msg.value = (er as Error).message; }
 }
@@ -42,6 +43,7 @@ const resumo = (p: Personagem) => {
   <div v-else-if="!lista.length" class="bloco vazio">
     <h2>Nenhum personagem ainda</h2>
     <p>Comece pelo botão "Criar personagem". A ficha fica salva neste navegador.</p>
+    <p>Usava o site antigo? <RouterLink to="/trazer-fichas">Traga as fichas do site antigo</RouterLink>.</p>
   </div>
   <ul v-else class="grade" aria-label="Seus personagens">
     <li v-for="p in lista" :key="p.id" class="bloco">

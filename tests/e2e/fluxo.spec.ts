@@ -68,7 +68,7 @@ test('documento: PDF enviado abre, troca de página, busca e lembra a página', 
   await expect(page.getByRole('img', { name: 'Página 2 do PDF' })).toBeVisible();
 });
 
-for (const rota of ['/', '/personagens']) {
+for (const rota of ['/', '/personagens', '/trazer-fichas', '/acervo']) {
   test(`acessibilidade sem violações em ${rota}`, async ({ page }) => {
     await page.goto(rota);
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -102,4 +102,64 @@ test('exportar e importar fichas', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles(caminho);
   await expect(page.getByText('1 ficha(s) importada(s)')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Megumi' })).toBeVisible();
+});
+
+test('trazer fichas: lê o navegador do site antigo sem alterar nem duplicar', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => new Promise<void>((ok, erro) => {
+    const r = indexedDB.open('santuario-dados', 1);
+    r.onupgradeneeded = () => { for (const l of ['ents', 'hist', 'base', 'kv', 'img']) r.result.createObjectStore(l); };
+    r.onerror = () => erro(r.error);
+    r.onsuccess = () => { const t = r.result.transaction('ents', 'readwrite'), o = t.objectStore('ents');
+      o.put({ id: 'antiga01', kind: 'char', nome: 'Nobara', niveis: ['lutador'], habs: [{ n: 'Prego', t: 'Ressonância' }], updated: 5 }, 'antiga01');
+      o.put({ id: 'ameaca01', kind: 'threat', nome: 'Dedo', notas: 'sente medo', updated: 5 }, 'ameaca01');
+      o.put({ id: 'apagada1', kind: 'char', nome: 'Apagada', deleted: true, updated: 9 }, 'apagada1');
+      t.oncomplete = () => { r.result.close(); ok(); }; };
+  }));
+  await page.evaluate(() => localStorage.setItem('fm:dev', 'x'));
+  await page.reload();
+  await expect(page.getByText('Copiamos 2 item(ns)')).toBeVisible();
+  await page.getByRole('link', { name: 'Conferir e baixar cópia' }).click();
+  await expect(page.getByText('1 ameaças, 1 personagens')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar tudo neste navegador' }).click();
+  await expect(page.getByText('1 personagem(ns) já estavam aqui')).toBeVisible();
+  await page.getByRole('link', { name: 'Ver acervo' }).click();
+  await page.getByText('Dedo').click();
+  await expect(page.getByText('sente medo')).toBeVisible();
+  await page.goto('/trazer-fichas');
+  await page.getByRole('link', { name: 'Ver personagens', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Nobara' })).toBeVisible();
+  await page.getByRole('link', { name: 'Nobara' }).click();
+  await page.getByText('Habilidades', { exact: true }).click();
+  await page.locator('summary', { hasText: 'Prego' }).click();
+  await expect(page.getByText('Ressonância')).toBeVisible();
+  expect(await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('santuario-dados'); r.onsuccess = () => { const q = r.result.transaction('ents').objectStore('ents').count(); q.onsuccess = () => ok(q.result); }; }))).toBe(3);
+});
+
+test('o service worker do site antigo é removido', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => { await caches.open('fm-v9-35'); await caches.open('outro'); await navigator.serviceWorker.register('/sw.js'); });
+  await expect.poll(async () => page.evaluate(async () => [(await navigator.serviceWorker.getRegistrations()).length, await caches.keys()]).catch(() => null)).toEqual([0, ['outro']]);
+});
+
+test('trazer fichas: imagens separadas e arquivos anexados vêm junto', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const abre = (n: string, ls: string[]) => new Promise<IDBDatabase>(ok => { const r = indexedDB.open(n, 1); r.onupgradeneeded = () => ls.forEach(l => r.result.createObjectStore(l)); r.onsuccess = () => ok(r.result); });
+    const poe = (d: IDBDatabase, l: string, k: string, v: unknown) => new Promise<void>(ok => { const t = d.transaction(l, 'readwrite'); t.objectStore(l).put(v, k); t.oncomplete = () => ok(); });
+    const h = 'a'.repeat(16), d = await abre('santuario-dados-u-abc', ['ents', 'hist', 'base', 'kv', 'img']);
+    await poe(d, 'ents', 'pj000001', { id: 'pj000001', kind: 'char', nome: 'Maki', niveis: ['restringido'], avatar: 'fmimg:' + h, updated: 1,
+      docs: [{ id: 'doc1', nome: 'Minha HB', tipo: 'texto' }, { id: 'doc2', nome: 'Nota', tipo: 'nota', texto: 'texto da nota' }] });
+    await poe(d, 'img', h, 'data:image/gif;base64,R0lGODlhAQABAAAAACw='); d.close();
+    const f = await abre('santuario-docs', ['f']); await poe(f, 'f', 'doc1', new File(['Conteúdo do anexo'], 'hb.txt', { type: 'text/plain' })); f.close();
+    localStorage.setItem('fm:ns', 'u-abc');
+  });
+  await page.reload();
+  await expect(page.getByText('Entre na sua conta')).toBeVisible();
+  await page.goto('/personagens');
+  await page.getByRole('link', { name: 'Maki' }).click();
+  await expect(page.getByText('Conteúdo do anexo')).toBeVisible();
+  await page.getByRole('tab', { name: 'Nota' }).click();
+  await expect(page.locator('pre')).toHaveText('texto da nota'); await expect(page.locator('pre')).toBeVisible();
+  await expect(page.getByAltText('Imagem da ficha antiga')).toHaveCount(1);
 });

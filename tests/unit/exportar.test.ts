@@ -4,10 +4,10 @@ import { novoPersonagem } from '../../src/regras/personagem';
 
 describe('exportar e importar fichas', () => {
   it('ida e volta preserva a ficha', async () => {
-    const p = novoPersonagem(); p.nome = 'Yuji'; p.niveis = ['lutador', 'lutador'];
+    const p = novoPersonagem(); p.nome = 'Yuji'; p.niveis = ['lutador', 'lutador']; p.extras = { habs: ['x'] };
     const txt = await paraArquivo([p]).text();
     const r = deArquivo(txt, new Set());
-    expect(r.fichas[0].nome).toBe('Yuji'); expect(r.fichas[0].niveis).toHaveLength(2); expect(r.fichas[0].id).toBe(p.id);
+    expect(r.fichas[0].nome).toBe('Yuji'); expect(r.fichas[0].niveis).toHaveLength(2); expect(r.fichas[0].id).toBe(p.id); expect(r.fichas[0].extras).toEqual({ habs: ['x'] });
   });
   it('troca o id se já existir e remove campos estranhos e o dono', async () => {
     const p = { ...novoPersonagem(), dono: 'alguem', __proto_x: 1, script: '<script>' } as unknown as ReturnType<typeof novoPersonagem>;

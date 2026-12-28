@@ -5,6 +5,7 @@ import { dados } from '../dados/adaptador';
 import { calcular, avisos, acessoFeitico, cotaFeiticos, type Personagem, type Derivado } from '../regras/personagem';
 import { ATRIBUTOS, ESPECIALIZACOES, ORIGENS, CONDICOES, CUSTO_FEITICO, type Especializacao } from '../regras/base';
 import Numero from '../componentes/Numero.vue';
+import Antigo from '../componentes/Antigo.vue';
 import PainelDocumento from '../componentes/PainelDocumento.vue';
 
 const props = defineProps<{ id: string }>();
@@ -155,6 +156,12 @@ async function apagar() {
             <button class="btn peq" type="button" @click="p.feiticos.splice(i, 1)">Remover</button>
           </div>
           <button class="btn" type="button" @click="addFeitico">Adicionar feitiço</button>
+        </section>
+
+        <section v-if="p.extras" class="bloco" aria-labelledby="h-ant">
+          <h2 id="h-ant">Trazido do site antigo</h2>
+          <p class="muted">Habilidades, técnica, ataques, inventário e o resto da sua ficha antiga, para consulta.</p>
+          <Antigo :valor="p.extras" />
         </section>
 
         <section v-if="lista.length" class="bloco" aria-labelledby="h-av">

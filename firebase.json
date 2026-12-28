@@ -18,7 +18,7 @@
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' blob: https: ; worker-src 'self' blob:; frame-src https://drive.google.com https://docs.google.com https://www.google.com/recaptcha/ https://santuario-fm-onigiri.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://www.owlbear.rodeo https://*.owlbear.rodeo; manifest-src 'self'; upgrade-insecure-requests"
+            "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' blob: https: ; worker-src 'self' blob:; frame-src https://drive.google.com https://docs.google.com https://www.google.com/recaptcha/ https://santuario-fm-onigiri.firebaseapp.com https://feiticeiros-e-maldicoes-online-onigiri.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://www.owlbear.rodeo https://*.owlbear.rodeo; manifest-src 'self'; upgrade-insecure-requests"
           },
           {
             "key": "X-Content-Type-Options",
@@ -49,6 +49,15 @@
       },
       {
         "source": "/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/sw.js",
         "headers": [
           {
             "key": "Cache-Control",

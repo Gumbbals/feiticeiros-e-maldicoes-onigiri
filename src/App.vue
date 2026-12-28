@@ -1,5 +1,18 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router';
+import { onMounted, ref } from 'vue';
+const aviso = ref('');
+/* quem usou o site antigo neste navegador: copia tudo para cá uma vez, sem apagar nada, e avisa */
+onMounted(async () => {
+  try {
+    if (localStorage.getItem('fm-trazido') || !(localStorage.getItem('fm:dev') || localStorage.getItem('fm:ns') || localStorage.getItem('santuario:v1'))) return;
+    const { importarDoNavegador } = await import('./migracao/importar');
+    const r = await importarDoNavegador();
+    localStorage.setItem('fm-trazido', String(Date.now()));
+    const conta = (localStorage.getItem('fm:ns') ?? '').startsWith('u-');
+    aviso.value = (r.guardadas ? `Copiamos ${r.guardadas} item(ns) do site antigo para este navegador.` : 'O site mudou.') + (conta || !r.guardadas ? ' Entre na sua conta para trazer também o que estava nela.' : ' Baixe uma cópia para não depender só dele.');
+  } catch (e) { console.error('[trazer]', e); aviso.value = 'Suas fichas do site antigo continuam intactas, mas a cópia automática falhou.'; }
+});
 </script>
 <template>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -9,14 +22,17 @@ import { RouterLink, RouterView } from 'vue-router';
     </RouterLink>
     <nav aria-label="Principal">
       <RouterLink to="/personagens">Personagens</RouterLink>
+      <RouterLink to="/acervo">Acervo</RouterLink>
     </nav>
   </header>
+  <div v-if="aviso" class="migra" role="status"><span>{{ aviso }}</span><RouterLink class="btn peq" to="/trazer-fichas" @click="aviso = ''">Conferir e baixar cópia</RouterLink></div>
   <main id="conteudo" tabindex="-1"><RouterView /></main>
   <footer class="rodape muted">
     Feiticeiros &amp; Maldições pertence aos seus autores. Site de fã, sem fins lucrativos.
   </footer>
 </template>
 <style scoped>
+.migra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-3);padding:var(--e-3) var(--e-4);background:var(--aviso-fundo);color:var(--tx)}
 .topo{display:flex;align-items:center;gap:var(--e-5);padding:0 var(--e-4);min-height:56px;background:var(--marca);color:var(--marca-tx)}
 .marca{display:flex;align-items:center;gap:var(--e-2);color:inherit;text-decoration:none;font:700 var(--t-5) var(--f-disp)}
 .marca small{font-weight:400;color:var(--marca-tx2)}

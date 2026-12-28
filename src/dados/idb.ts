@@ -1,5 +1,5 @@
 /* IndexedDB mínimo (sem dependência): um banco, objetos por "loja". Usado pelo modo local e pelos arquivos de homebrew enviados. */
-const NOME = 'fm-onigiri', VERSAO = 1, LOJAS = ['personagens', 'arquivos', 'campanhas', 'homebrew'] as const;
+const NOME = 'fm-onigiri', VERSAO = 2, LOJAS = ['personagens', 'arquivos', 'campanhas', 'homebrew', 'antigas'] as const;
 export type Loja = typeof LOJAS[number];
 let aberto: Promise<IDBDatabase> | null = null;
 function banco(): Promise<IDBDatabase> {
