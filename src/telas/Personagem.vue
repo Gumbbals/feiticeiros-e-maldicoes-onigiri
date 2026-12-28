@@ -12,7 +12,7 @@ const router = useRouter();
 const p = ref<Personagem | null>(null), naoAchou = ref(false), salvo = ref<'salvo' | 'salvando' | 'erro'>('salvo');
 const k = computed(() => p.value ? calcular(p.value) : null);
 const lista = computed(() => p.value && k.value ? avisos(p.value, k.value) : []);
-let parar: (() => void) | null = null, espera: ReturnType<typeof setTimeout> | undefined, gravando = false;
+let parar: (() => void) | null = null, espera: ReturnType<typeof setTimeout> | undefined, gravando = false, apagado = false;
 
 onMounted(async () => {
   const d = await dados();
@@ -25,10 +25,10 @@ const descarrega = () => { if (espera) { clearTimeout(espera); espera = undefine
 window.addEventListener('pagehide', descarrega);
 onBeforeUnmount(() => { parar?.(); window.removeEventListener('pagehide', descarrega); descarrega(); });
 async function grava() {
-  if (!p.value) return; gravando = true; salvo.value = 'salvando';
+  if (!p.value || apagado) return; gravando = true; salvo.value = 'salvando';
   try { await (await dados()).salvarPersonagem(p.value); salvo.value = 'salvo'; } catch (e) { salvo.value = 'erro'; console.error('[ficha]', e); } finally { gravando = false; }
 }
-watch(p, () => { if (!p.value) return; salvo.value = 'salvando'; clearTimeout(espera); espera = setTimeout(() => { espera = undefined; void grava(); }, 500); }, { deep: true });
+watch(p, () => { if (!p.value || apagado) return; salvo.value = 'salvando'; clearTimeout(espera); espera = setTimeout(() => { espera = undefined; void grava(); }, 500); }, { deep: true });
 
 /* rolagens: d20 + bônus, com vantagem e desvantagem; histórico curto */
 type Rol = { rotulo: string; dados: number[]; usado: number; bonus: number; total: number; modo: string; quando: number };
@@ -60,6 +60,7 @@ const teclaDivisor = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') largura.
 const aba = ref<'ficha' | 'documento'>('ficha');
 async function apagar() {
   if (!p.value || !confirm(`Apagar "${p.value.nome || 'sem nome'}"? Isso não tem volta.`)) return;
+  apagado = true; clearTimeout(espera); espera = undefined;
   await (await dados()).apagarPersonagem(p.value.id); await router.push('/personagens');
 }
 </script>

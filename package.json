@@ -12,7 +12,8 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=relatorios/unit.json",
     "e2e": "playwright test",
-    "qualidade": "node scripts/qualidade.mjs"
+    "qualidade": "node scripts/qualidade.mjs",
+    "test:regras": "firebase emulators:exec --only firestore --project demo-fm \"vitest run --config vitest.regras.config.ts\""
   },
   "dependencies": {
     "dompurify": "^3.5.2",
@@ -24,13 +25,16 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.66.1",
     "@types/dompurify": "^3.0.5",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-plugin-vue": "^10.14.0",
+    "firebase-tools": "^16.0.1",
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.78.0",

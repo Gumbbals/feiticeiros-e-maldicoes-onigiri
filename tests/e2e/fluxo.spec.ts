@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import path from 'node:path';
 
 const PDF = path.join(import.meta.dirname, '..', 'fixtures', 'homebrew.pdf');
+const DOCX = path.join(import.meta.dirname, '..', 'fixtures', 'homebrew.docx');
 
 async function criarFicha(page: import('@playwright/test').Page) {
   await page.goto('/personagens');
@@ -38,6 +39,22 @@ test('documento: link do Drive vira visualização ao lado da ficha', async ({ p
   await expect(page.locator('iframe[title="Arquivo do Drive"]')).toHaveAttribute('src', 'https://drive.google.com/file/d/1MfEcgkS99v23DgzxgBLwQ8Dd7n6KNk2t/preview');
 });
 
+test('documento: link do Google Docs abre a visualização incorporada', async ({ page }) => {
+  await criarFicha(page);
+  await page.getByLabel('Link do PDF, Drive ou Docs').fill('https://docs.google.com/document/d/1OR5ccCXlUpoupd9AqZNWcENUsXL-y99ZQqym-_AYx5Y/edit?usp=sharing');
+  await page.getByRole('button', { name: 'Ligar' }).click();
+  await expect(page.locator('iframe[title="Documento do Google"]')).toHaveAttribute('src', 'https://docs.google.com/document/d/1OR5ccCXlUpoupd9AqZNWcENUsXL-y99ZQqym-_AYx5Y/preview');
+});
+
+test('documento: .docx enviado vira texto, sem rodar código do arquivo', async ({ page }) => {
+  let alerta = false; page.on('dialog', d => { alerta = true; void d.dismiss(); });
+  await criarFicha(page);
+  await page.locator('input[type=file]').setInputFiles(DOCX);
+  await expect(page.getByText('Muralha Rubra: parede de fogo de 6 m')).toBeVisible();
+  expect(alerta).toBe(false);
+  await expect(page.locator('.texto img')).toHaveCount(0);
+});
+
 test('documento: PDF enviado abre, troca de página, busca e lembra a página', async ({ page }) => {
   await criarFicha(page);
   await page.locator('input[type=file]').setInputFiles(PDF);
@@ -69,4 +86,20 @@ test('celular: sem rolagem horizontal e aba Documento', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('tab', { name: 'Documento' }).click();
   await expect(page.getByLabel('Link do PDF, Drive ou Docs')).toBeVisible();
+});
+
+test('exportar e importar fichas', async ({ page }) => {
+  await criarFicha(page);
+  await page.getByLabel('Nome do personagem').fill('Megumi');
+  await expect(page.getByRole('status').filter({ hasText: /^Salvo$/ })).toBeVisible();
+  await page.goto('/personagens');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar fichas' }).click()]);
+  const caminho = await dl.path();
+  await page.getByRole('link', { name: 'Megumi' }).click();
+  page.once('dialog', d => void d.accept());
+  await page.getByRole('button', { name: 'Apagar personagem' }).click();
+  await expect(page).toHaveURL(/\/personagens$/);
+  await page.locator('input[type=file]').setInputFiles(caminho);
+  await expect(page.getByText('1 ficha(s) importada(s)')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Megumi' })).toBeVisible();
 });

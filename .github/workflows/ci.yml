@@ -24,6 +24,10 @@ jobs:
       - run: npm run typecheck
       - name: Testes de regras e unidade
         run: npm test
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - name: Regras do Firestore no emulador
+        run: npm run test:regras
       - run: npx playwright install --with-deps chromium
       - name: Testes de ponta a ponta (Playwright + axe)
         run: npm run e2e

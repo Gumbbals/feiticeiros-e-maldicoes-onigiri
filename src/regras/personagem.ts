@@ -9,7 +9,7 @@ export const derivado = (p: Array<Parcela | null>): Derivado => {
   return { total: v.reduce((a, x) => a + x[1], 0), parcelas: v.filter(x => x[1] !== 0 || x[2] === 'base') };
 };
 
-export interface Feitico { nome: string; nivel: number | null; pe: number; marca?: boolean; regra?: string; doc?: { id: string; pagina?: number } }
+export interface Feitico { nome: string; nivel: number | null; pe: number; marca?: boolean; regra?: string; doc?: { id: string; pagina?: number }; forja?: Record<string, unknown> }
 export interface Documento { id: string; titulo: string; tipo: 'pdf' | 'drive' | 'gdoc' | 'docx' | 'texto' | 'link'; url?: string; local?: string; pagina?: number }
 export interface Personagem {
   id: string; dono?: string; nome: string; jogador: string; metodo: 'fixos' | 'compra' | 'rolagem';
@@ -20,6 +20,8 @@ export interface Personagem {
   apt: Record<Aptidao, number>; feiticos: Feitico[]; bonus: { def: number; pv: number; pe: number; desl: number; ini: number; aten: number };
   peModMulti: boolean; grauN: string; atual: { pv: number | null; pe: number | null; pvTemp: number }; conds: string[]; docs: Documento[]; notas: string;
   criado: number; atualizado: number;
+  /** Campos do site antigo que ainda não têm tela aqui (habilidades, técnica, inventário…). Guardados sem perda até cada tela chegar. */
+  extras?: Record<string, unknown>;
 }
 
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)).replace(/-/g, '').slice(0, 20);

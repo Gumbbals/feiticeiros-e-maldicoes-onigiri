@@ -48,9 +48,10 @@ const C = [
   ['Importação de homebrew por IA', 1, P(0, 'pendente', { pendente: true })],
   ['Campanhas e escudo do mestre', 1, P(0, 'pendente', { pendente: true })],
   ['Mesa virtual', 1, P(0, 'pendente', { pendente: true })],
-  ['Segurança das regras do Firestore', 1, P(fs.existsSync('tests/regras-firestore') ? 50 : 0, 'testes no emulador', { pendente: !fs.existsSync('tests/regras-firestore') })],
+  ['Segurança das regras do Firestore', 1, (() => { const r = R('relatorios/regras-firestore.json'); const t = r?.numTotalTests ?? 0;
+    return P(t >= 6 ? Math.round(100 * r.numPassedTests / t) : 0, t ? `${r.numPassedTests} de ${t} testes no emulador` : 'testes do emulador não rodaram aqui (rodam no CI)'); })()],
   ['Segurança do frontend', 1, P((csp.includes("object-src 'none'") ? 40 : 0) + (csp.includes("frame-ancestors") ? 20 : 0) + (process.env.GITLEAKS_OK === '1' ? 40 : 0), `CSP ${csp ? 'presente' : 'ausente'}; gitleaks ${process.env.GITLEAKS_OK === '1' ? 'ok' : 'não rodou aqui'}`)],
-  ['Privacidade e dados', 1, P(0, 'pendente: exportar ficha e excluir conta', { pendente: true })],
+  ['Privacidade e dados', 1, P((unitOk?.testResults ?? []).some(t => /exportar/.test(t.name) && t.status === 'passed') ? (passa(/exporta|importa/) === 100 ? 90 : 60) : 0, 'exportar e importar fichas testados; falta excluir conta quando o login entrar')],
   ['Acessibilidade', 1, P(passa(/acessibilidade/), `${nTestes(/acessibilidade/)} rotas no axe (WCAG 2.1 A/AA)`)],
   ['Desempenho', 1, P(desempenho, `JS na abertura: ${(jsAbertura / 1024).toFixed(1)} KB gzip (meta 150 KB)`)],
   ['Celular', 1, P(passa(/celular/), 'rotas a 360 px sem rolagem horizontal')],
