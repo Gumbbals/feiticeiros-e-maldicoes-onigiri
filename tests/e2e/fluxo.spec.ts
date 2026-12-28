@@ -46,6 +46,10 @@ test('forja: o feitiço montado vai para a ficha', async ({ page }) => {
   await page.goto('/feiticeiro/' + id); await aba(page, 'feiticos'); await expect(page.locator('.co3')).toContainText('Vazio');
 });
 test('forja: domínio, Liberação Máxima e confronto abrem ligados à ficha', async ({ page }) => { const id = await criarFicha(page); for (const [k, t] of [['expansao', 'Expansão de Domínio'], ['liberacao', 'Liberação Máxima'], ['confronto', 'Confronto de Domínios']]) { await page.goto(`/forja/${k}/${id}`); await expect(page.getByRole('heading', { name: t, level: 1 })).toBeVisible(); await expect(page.locator('fieldset').first()).toBeVisible(); } });
+test('forja: equipamento montado entra no inventário e nas contas da ficha', async ({ page }) => {
+  const id = await criarFicha(page); await page.goto('/forja/equipamento/' + id); await page.locator('[data-a=eqCusto][data-k="2"]').click(); await expect(page.locator('#eq-res')).toContainText('2d10'); await page.locator('[data-a=eqProp][data-k=Marcial]').click(); await expect(page.locator('#eq-res')).toContainText('2d8'); await page.locator('[data-eq=nome]').fill('Presa'); await page.locator('[data-a=eqPoe]').click(); await expect(page.getByText('Presa no inventário')).toBeVisible(); await eixo(page);
+  await page.waitForTimeout(500); await page.goto('/feiticeiro/' + id); await expect(page.locator('.co3')).toContainText('Presa');
+});
 test('ameaças: um modelo vira ameaça com as contas do Grimório', async ({ page }) => { await page.goto('/ameacas'); await page.locator('[data-a=modA]').nth(3).click(); await expect(page.locator('.am')).toContainText('308 / 308'); await page.waitForTimeout(700); await page.goto('/ameacas'); await expect(page.locator('#tela')).not.toContainText('Nenhuma por aqui'); });
 test('livro: a busca acha a regra com a página', async ({ page }) => { await page.goto('/livro'); await page.locator('[data-f=buscaL]').fill('agarrar'); await expect(page.locator('#rl')).toContainText('Livro, p. 301'); });
 
@@ -75,7 +79,7 @@ test('acessibilidade sem violações na ficha, na criação e na forja', async (
 });
 test('celular: nenhuma tela rola para o lado em 360 px', async ({ page }) => {
   test.setTimeout(60_000); await page.setViewportSize({ width: 360, height: 760 }); const id = await criarFicha(page); const cabe = async (r: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0); await cabe('ficha');
-  for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/trazer-fichas', `/criar/${id}/conceito`, `/criar/${id}/atributos`, `/criar/${id}/pericias`, `/criar/${id}/habilidades`, `/forja/${id}`, `/forja/expansao/${id}`, `/forja/confronto/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await page.waitForTimeout(150); await cabe(r); }
+  for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/trazer-fichas', `/criar/${id}/conceito`, `/criar/${id}/atributos`, `/criar/${id}/pericias`, `/criar/${id}/habilidades`, `/forja/${id}`, `/forja/expansao/${id}`, `/forja/confronto/${id}`, `/forja/equipamento/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await page.waitForTimeout(150); await cabe(r); }
 });
 test('exportar e importar: a cópia baixada devolve a ficha', async ({ page, browser }) => {
   await criarFicha(page, 'Megumi'); await page.waitForTimeout(900); await page.goto('/feiticeiros'); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a=expTudo]').first().click()]); const arq = await dl.path();

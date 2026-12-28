@@ -23,6 +23,11 @@ test('conta: a ficha feita num aparelho aparece no outro, e apagar some nos dois
   await p.goto('/conta'); await p.locator('[name=e]').fill(a.mail); await p.locator('[name=s]').fill('segredo123'); await p.locator('form[data-s=conta] button.pr').click(); await expect(p.locator('.cfi', { hasText: 'Panda' })).toBeVisible({ timeout: 15_000 });
   await p.locator('.cfi', { hasText: 'Panda' }).locator('[data-a=delF]').click(); await p.locator('#janela').getByRole('button', { name: 'Apagar ficha' }).click(); await expect(p.locator('.cfi')).toHaveCount(0); await a.p.goto('/feiticeiros'); await expect(a.p.locator('.cfi')).toHaveCount(0, { timeout: 15_000 });
 });
+test('conta: excluir pede a senha, apaga na nuvem e deixa as fichas no aparelho', async ({ browser }) => {
+  const { p, mail } = await pessoa(browser, 'Duda'); await ficha(p, 'Toge'); await expect(p.locator('#salvo')).toContainText(/^\s*Salvo\s*$/, { timeout: 15_000 }); await p.goto('/conta'); const abre = async (s: string) => { await p.locator('[data-a=excC]').click(); await p.locator('form[data-s=excC] [name=s]').fill(s); await p.locator('form[data-s=excC] button.pr').click(); };
+  await abre('errada99'); await expect(p.getByText('E-mail ou senha não conferem.')).toBeVisible(); await p.keyboard.press('Escape'); await abre('segredo123'); await expect(p.getByText('Conta excluída.')).toBeVisible({ timeout: 20_000 });
+  await p.goto('/feiticeiros'); await expect(p.locator('.cfi', { hasText: 'Toge' })).toBeVisible(); await p.goto('/conta'); await p.locator('[name=e]').fill(mail); await p.locator('[name=s]').fill('segredo123'); await p.locator('form[data-s=conta] button.pr').click(); await expect(p.getByText('E-mail ou senha não conferem.')).toBeVisible();
+});
 test('campanha: convite, ficha do jogador, vida e rolagens chegam ao Narrador', async ({ browser }) => {
   const { ana, bia, id, f } = await abreCampanha(browser); await bia.p.goto('/feiticeiro/' + f); const v = await bia.p.locator('.bb .ba').first().innerText(), max = +v.split('/')[1];
   await bia.p.locator('[data-a=vida]').first().click(); await bia.p.locator('#janela [name=v]').fill('7'); await bia.p.getByRole('button', { name: 'Aplicar dano' }).click(); await expect(ana.p.locator('.cfi', { hasText: 'Yuta' })).toContainText(`${max - 7}/${max}`, { timeout: 15_000 });

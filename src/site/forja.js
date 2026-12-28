@@ -1,9 +1,11 @@
 /* Forja de Feitiços e de Domínio: /forja, /forja/{ficha}, /forja/{ficha}/{feitiço}, /forja/hb/{homebrew}, /forja/expansao|liberacao|confronto[/{ficha}] */
 import { $, e, ic, cab, bt, A, N } from './ui.js';
 import { S, G, vai } from './app.js'; import * as M from './forja-motor.js';
+import { equipamento } from './forja-item.js';
 let hb = null;
 export function forja(t, p) {
   if (!S.pronto) { t.dataset.espera = 1; t.innerHTML = '<p class="espera">Abrindo a Forja…</p>'; return; }
+  if (p[0] === 'equipamento') return equipamento(t, p[1], casca);
   const aba = M.FD_ABAS.some(a => a[0] === p[0]) ? p[0] : 'feiticos'; hb = null; G.limpa.push(() => { hb = null; });
   if (aba !== 'feiticos') return dominio(t, aba, p[1]);
   const { FF } = M;
@@ -22,5 +24,5 @@ const casca = (h, s, aba, fid, x, topo) => cab('cab-novo.webp', h, s, fid ? `<a 
 const pronto = () => { const R = M.ffCalc(M.FF.s, null), f = M.ffParaFicha(R.s, R), { nome, nivel, pe, regra, ...g } = f; return { nome, nivel: typeof nivel === 'number' ? nivel : null, pe, regra, forja: { ...g, nivel } }; };
 A.fjHb = () => { Object.assign(hb, pronto()); N.salvar('homebrew', hb, true); vai('/hb/' + hb.id); };
 A.fjNovoHb = () => { const h = N.salvar('homebrew', { tipo: 'feitico', ...pronto() }, true); vai('/hb/' + h.id); };
-document.addEventListener('submit', ev => { if (/^f[fd]-form$/.test(ev.target.id)) ev.preventDefault(); });
+document.addEventListener('submit', ev => { if (/^(ff|fd|eq)-form$/.test(ev.target.id)) ev.preventDefault(); });
 void $;

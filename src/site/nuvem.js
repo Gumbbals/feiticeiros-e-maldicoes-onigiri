@@ -96,6 +96,16 @@ export const conta = {
   google: async () => { await ligar(); const p = new M.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await M.signInWithPopup(au, p); },
   sair: async () => { await descarrega(); await M.signOut(au); }, esqueci: async e => { await ligar(); await M.sendPasswordResetEmail(au, e); },
   nome: async n => { await M.updateProfile(au.currentUser, { displayName: n }); S.user.nome = n; avisa('conta'); },
+  temSenha: () => !!au?.currentUser?.providerData.some(p => p.providerId === 'password'),
+  /** apaga a conta e tudo dela na nuvem. O que está neste aparelho fica. Confirma quem é antes de apagar qualquer coisa */
+  excluir: async senha => {
+    const u = au.currentUser, eu = u.uid; if (senha) await M.reauthenticateWithCredential(u, M.EmailAuthProvider.credential(u.email, senha)); else await M.reauthenticateWithPopup(u, new M.GoogleAuthProvider());
+    subs.forEach(f => f()); subs = []; for (const k of Object.keys(pend)) { clearTimeout(tm[k]); delete pend[k]; }
+    for (const k of Object.values(S.camp)) await (k.mestre === eu ? camp.apagar(k.id) : camp.sair(k.id)).catch(e => console.warn('campanha', e));
+    for (const c of ['fichas', 'img']) { const L = (await M.getDocs(M.collection(db, 'users', eu, c))).docs; for (let i = 0; i < L.length; i += 20) await Promise.all(L.slice(i, i + 20).map(d => M.deleteDoc(d.ref))); }
+    for (const k of Object.keys(pend)) { clearTimeout(tm[k]); delete pend[k]; }
+    await M.deleteUser(u); for (const c of COL) for (const x of Object.values(S.d[c])) if (x.dono === eu) { delete x.dono; await guarda(c, x); }
+  },
 };
 
 // ---------- campanhas ao vivo

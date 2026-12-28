@@ -88,8 +88,8 @@ export function calc(f) {
   const I = X.inv.map(i => ({ tipo: 'outro', qtd: 1, peso: 1, ...i }));
   for (const i of I) if (i.eq) {
     const pd = (n, v) => { if (v) for (const [p, a] of PERICIAS) if (a === 'DES') soma(c.pericias[p], n, v, 'Livro p. 140'); };
-    if (i.tipo === 'uniforme') { const u = UNIF[i.rev || ''] || UNIF['']; soma(c.defesa, i.nome || u[0], u[1], 'Livro p. 140'); pd(i.nome || u[0], u[2]); if (i.rev === 'medida') for (const p of ['Acrobacia', 'Furtividade']) soma(c.pericias[p], 'Sob Medida', 2, 'Livro p. 140'); }
-    if (i.tipo === 'escudo') { const s = ESC[i.esc]; soma(c.rd, i.nome || 'Escudo', s ? s[1] : +i.rd || 0, 'Livro p. 141'); pd(i.nome || 'Escudo', s ? s[2] : 0); }
+    if (i.tipo === 'uniforme') { const u = i.rev === 'proprio' ? ['Revestimento próprio', +i.def || 0, +i.pen || 0] : UNIF[i.rev || ''] || UNIF['']; soma(c.defesa, i.nome || u[0], u[1], 'Livro p. 140'); pd(i.nome || u[0], u[2]); if (i.rev === 'medida') for (const p of ['Acrobacia', 'Furtividade']) soma(c.pericias[p], 'Sob Medida', 2, 'Livro p. 140'); }
+    if (i.tipo === 'escudo') { const s = ESC[i.esc]; soma(c.rd, i.nome || 'Escudo', s ? s[1] : +i.rd || 0, 'Livro p. 141'); pd(i.nome || 'Escudo', s ? s[2] : +i.pen || 0); }
     if (+i.def && i.tipo !== 'uniforme') soma(c.defesa, i.nome, +i.def); if (+i.rd && i.tipo !== 'escudo') soma(c.rd, i.nome, +i.rd);
   }
   soma(c.rd, 'Outros bônus', +X.aj.rd || 0);

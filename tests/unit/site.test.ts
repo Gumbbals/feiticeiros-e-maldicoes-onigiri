@@ -5,6 +5,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as R from '../../src/site/regras.js';
 // @ts-expect-error módulo em JS
 import * as K from '../../src/site/contas-criatura.js';
+// @ts-expect-error módulo em JS
+import * as Q from '../../src/site/forja-equip.js';
 beforeAll(async () => { await R.carregar(JSON.parse(readFileSync('public/data/livro.json', 'utf8'))); });
 const ficha = (sp = 'lutador', n = 5) => R.rapida(R.nova(), sp, n);
 
@@ -31,4 +33,13 @@ describe('ameaças e invocações', () => {
   it('todo patamar calcula em todas as ND da tabela', () => { for (const p of Object.keys(K.PATAMAR)) { const [a, b] = K.ndRange(p); for (let nd = a; nd <= b; nd++) for (const dif of [0, 1, 2]) { const q = K.calcThreat({ ...K.newThreat(), patamar: p, nd, dif }); for (const v of [q.pv.total, q.def.total, q.acerto.total, q.cd.total, q.aten.total]) expect(Number.isFinite(v), `${p} ${nd}`).toBe(true); expect(q.dn.dado).toMatch(/\d/); } } });
   it('Lacaio ND 1: 10 + Constituição × 2 de vida e dano 1d4+1', () => { const q = K.calcThreat({ ...K.newThreat(), patamar: 'lacaio', nd: 1 }); expect(q.pv.total).toBe(30); expect(q.dn.dado).toBe('1d4+1'); });
   it('invocação de 4º Grau usa a ficha de quem invoca (p. 259 a 265)', () => { const f = ficha('controlador', 5), q = K.calcInv(K.newSummon(), f, R.calc(f)); expect(q.custo).toBe(2); expect(q.nU).toBe(5); expect(q.pv.total).toBe(10 + 4 + 5); });
+});
+describe('forja de equipamentos (guia 2.5.2)', () => {
+  const T = () => R.L.forja, arma = (o: object) => Q.calcArma(Q.normaliza(o), T());
+  it('dado de cada custo e níveis gastos por propriedade', () => { expect([1, 2, 3, 4].map(custo => arma({ custo }).dano)).toEqual(['1d12', '2d10', '2d12', '3d10']); expect(arma({ custo: 2, props: ['Marcial', 'Dupla'] }).dano).toBe('1d10'); expect(arma({ custo: 4, props: ['Aparar'] }).dano).toBe('2d12+1d4'); });
+  it('Duas Mãos e Pesada pagam propriedades, mas não passam do dano do custo', () => { expect(arma({ custo: 1, props: ['Duas Mãos'], pesada: '16-20' }).dano).toBe('1d12'); expect(arma({ custo: 1, props: ['Duas Mãos', 'Marcial'] }).dano).toBe('1d12'); expect(arma({ custo: 2, manter: true, props: ['Marcial', 'Ampla'] }).dano).toBe('1d12'); });
+  it('barra Fineza com Pesada e arma de fogo sem Recarga', () => { const b = (o: object) => arma(o).w.some((x: string[]) => x[0] === 'bloqueio'); expect(b({ props: ['Fineza'], pesada: '12-14' })).toBe(true); expect(b({ dist: 'fogo' })).toBe(true); expect(b({ dist: 'fogo', recarga: '13+' })).toBe(false); });
+  it('arma de dano desarmado: níveis de 1,5 × custo', () => { expect([1, 2, 3, 4].map(custo => arma({ des: true, custo }).niveis)).toEqual([1, 3, 4, 6]); });
+  it('revestimento e escudo feitos entram na Defesa, na RD e nas perícias', () => { const f = ficha(), a = R.calc(f); f.extras.inv = [{ ...Q.item(Q.normaliza({ aba: 'armadura', custo: 4 }), T()) }, { ...Q.item(Q.normaliza({ aba: 'escudo', custo: 2 }), T()), peso: 0 }]; f.extras.inv[0].peso = 0; const b = R.calc(f); expect(b.defesa.total).toBe(a.defesa.total + 8); expect(b.rd.total).toBe(4); expect(b.pericias.Acrobacia.total).toBe(a.pericias.Acrobacia.total - 8); });
+  it('item sem efeito naquele custo é recusado', () => { expect(Q.item(Q.normaliza({ aba: 'item', ef: 10, custo: 1 }), T()).erro).toBeTruthy(); expect(Q.item(Q.normaliza({ aba: 'item', ef: 10, custo: 3 }), T()).desc).toBe('Atributo: +2'); });
 });
