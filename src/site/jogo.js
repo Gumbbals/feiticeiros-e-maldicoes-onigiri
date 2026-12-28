@@ -99,7 +99,7 @@ const formCena=c=>`<form data-s="vCena" data-id="${c?.id||''}" class="pil"><labe
 A.vNova=()=>janela(()=>({t:'Criar cena',c:formCena()}),{cl:'peq'});A.vEd=t=>{const c=L.find(x=>x.id==t.dataset.id);janela(()=>({t:'Editar cena',c:formCena(c)}),{cl:'peq'})};
 Fm.vCena=async f=>{const b=$('button.pr',f);b.disabled=true;$('span',b)||(b.textContent='Preparando o mapa…');let i=null;const a=f.f.files[0];try{if(a)i=await encolhe(a,2000,880000)}catch(x){console.warn(x);b.disabled=false;b.textContent='Tentar de novo';return aviso('Esta imagem não abriu. Tente um JPG ou PNG.','erro')}
   const c=L.find(x=>x.id==f.dataset.id),o={...(c||{id:N.nid(),visivel:!L.length,criada:Date.now(),mapa:'',l:24,a:14}),nome:f.n.value.trim(),grade:Math.max(6,Math.min(80,+f.g.value||24)),linhas:f.l.checked};if(i)Object.assign(o,{mapa:i.u,l:i.l,a:i.a});delete o.mod;
-  try{await N.camp.salvaCena(Q.id,o);fecha();if(!c){L.push(o);abre(o.id);painel()}aviso(c?'Cena salva':L.length==1?'Cena criada. Os jogadores já estão vendo.':'Cena criada, ainda escondida dos jogadores.')}catch(x){naoDeu(x);b.disabled=false;b.textContent='Tentar de novo'}};
+  try{await N.camp.salvaCena(Q.id,o);fecha();if(!c){if(!L.some(x=>x.id==o.id))L.push(o);abre(o.id);painel()}aviso(c?'Cena salva':L.length==1?'Cena criada. Os jogadores já estão vendo.':'Cena criada, ainda escondida dos jogadores.')}catch(x){naoDeu(x);b.disabled=false;b.textContent='Tentar de novo'}};
 addEventListener('resize',()=>{if($('#mapa')&&cena())caber()});
 
 // ---------- retrato para transmissão

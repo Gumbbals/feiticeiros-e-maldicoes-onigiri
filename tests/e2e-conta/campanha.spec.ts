@@ -18,7 +18,7 @@ async function abreCampanha(b: Browser) {
 }
 
 test('conta: a ficha feita num aparelho aparece no outro, e apagar some nos dois', async ({ browser }) => {
-  const a = await pessoa(browser, 'Caio'); await ficha(a.p, 'Panda'); await expect(a.p.locator('#salvo')).toContainText(/conta/i, { timeout: 15_000 });
+  const a = await pessoa(browser, 'Caio'); await ficha(a.p, 'Panda'); await expect(a.p.locator('#salvo')).toContainText(/^\s*Salvo\s*$/, { timeout: 15_000 });
   const cx = await browser.newContext({ baseURL: 'http://localhost:4173' }); await cx.addInitScript(() => { (window as unknown as { __CONFIG: object }).__CONFIG = { apiKey: 'demo', projectId: 'demo-fm', authDomain: 'demo-fm.firebaseapp.com' }; }); const p = await cx.newPage();
   await p.goto('/conta'); await p.locator('[name=e]').fill(a.mail); await p.locator('[name=s]').fill('segredo123'); await p.locator('form[data-s=conta] button.pr').click(); await expect(p.locator('.cfi', { hasText: 'Panda' })).toBeVisible({ timeout: 15_000 });
   await p.locator('.cfi', { hasText: 'Panda' }).locator('[data-a=delF]').click(); await p.locator('#janela').getByRole('button', { name: 'Apagar ficha' }).click(); await expect(p.locator('.cfi')).toHaveCount(0); await a.p.goto('/feiticeiros'); await expect(a.p.locator('.cfi')).toHaveCount(0, { timeout: 15_000 });
@@ -32,8 +32,9 @@ test('campanha: convite, ficha do jogador, vida e rolagens chegam ao Narrador', 
 test('mesa virtual: a cena só aparece quando o Narrador mostra, e a peça do jogador anda para todos', async ({ browser }) => {
   const { ana, bia, id } = await abreCampanha(browser); await ana.p.goto('/mesa/' + id); await bia.p.goto('/mesa/' + id); await expect(ana.p.locator('.rail')).toBeVisible({ timeout: 15_000 });
   const abre = async (k: string) => { const b = ana.p.locator(`.rail [data-k=${k}]`); if (await b.getAttribute('aria-pressed') !== 'true') await b.click(); await expect(ana.p.locator('#vpan .vco')).toBeVisible(); };
-  await abre('cenas'); await ana.p.locator('[data-a=vNova]').first().click(); await ana.p.locator('form[data-s=vCena] [name=n]').fill('Beco'); await ana.p.locator('form[data-s=vCena] button.pr').click(); await expect(ana.p.locator('.cena')).toContainText('Beco', { timeout: 15_000 });
-  await expect(bia.p.locator('body')).not.toContainText('Beco'); await ana.p.locator('.cena [data-a=vAbre]').click(); await ana.p.locator('[data-a=vMos]').click(); await expect(ana.p.locator('.cena')).toContainText('Os jogadores estão vendo', { timeout: 15_000 }); await expect(bia.p.locator('#vno')).toContainText('Beco', { timeout: 15_000 });
+  const cria = async (n: string) => { await abre('cenas'); await ana.p.locator('[data-a=vNova]').first().click(); await ana.p.locator('form[data-s=vCena] [name=n]').fill(n); await ana.p.locator('form[data-s=vCena] button.pr').click(); await expect(ana.p.locator('.cena', { hasText: n })).toHaveCount(1, { timeout: 15_000 }); };
+  await cria('Beco'); await expect(bia.p.locator('#vno')).toContainText('Beco', { timeout: 15_000 });
+  await cria('Porão'); await bia.p.waitForTimeout(1500); await expect(bia.p.locator('body')).not.toContainText('Porão'); await ana.p.locator('.cena', { hasText: 'Porão' }).locator('[data-a=vMos]').click(); await expect(bia.p.locator('#vno')).toContainText('Porão', { timeout: 15_000 });
   await abre('pecas'); await ana.p.locator('[data-a=vSub][data-k=bib]').click(); await ana.p.locator('[data-a=vPoe][data-k^=F]').click(); const pa = ana.p.locator('[data-pc]'), pb = bia.p.locator('[data-pc]'); await expect(pb).toBeVisible({ timeout: 15_000 });
   const antes = await pa.getAttribute('style'); await pb.focus(); await bia.p.keyboard.press('ArrowRight'); await expect(pa).not.toHaveAttribute('style', antes!, { timeout: 15_000 });
 });

@@ -24,7 +24,7 @@ jobs:
       - run: npm run typecheck
       - name: Testes de regras e unidade
         run: npm test
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - name: Regras do Firestore no emulador
         run: npm run test:regras
