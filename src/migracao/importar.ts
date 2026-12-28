@@ -3,7 +3,7 @@
 import { idb } from '../dados/idb';
 import { adaptadorLocal } from '../dados/local';
 import { reconhecerLink, tipoDoArquivo } from '../documentos/fontes';
-import type { Documento } from '../regras/personagem';
+import type { Documento, Personagem } from '../regras/personagem';
 import { converterFicha } from './legado';
 import { anexosDoNavegador, fichasDoNavegador, maisNovas } from './navegador';
 
@@ -25,6 +25,14 @@ async function documentos(e: Obj, anexos: Map<string, Blob>): Promise<Documento[
   }
   return r;
 }
+/** A primeira conversão deixava de fora as condições com duração e a coluna "outros" das perícias: quem já trouxe recebe agora, sem mexer no que mudou. */
+function completa(daqui: Personagem, nova: Personagem): boolean {
+  let mudou = false;
+  if (!daqui.conds.length && nova.conds.length && !daqui.extras?.condsOriginais) { daqui.conds = nova.conds; mudou = true; }
+  for (const [k, v] of Object.entries(nova.pericias)) if (v.b && !daqui.pericias[k]?.b) { daqui.pericias[k] = { ...daqui.pericias[k], b: v.b }; mudou = true; }
+  if (mudou) (daqui.extras ??= {}).condsOriginais ??= true;
+  return mudou;
+}
 export async function importar(lista: Obj[]): Promise<Importacao> {
   void navigator.storage?.persist?.();
   const anexos = await anexosDoNavegador(), r = { guardadas: 0, personagens: 0, repetidos: 0 };
@@ -36,7 +44,8 @@ export async function importar(lista: Obj[]): Promise<Importacao> {
     if (!await idb.get('antigas', id)) throw new Error('não gravou ' + id);
     r.guardadas++;
     const c = converterFicha(e); if (!c) continue;
-    if (await adaptadorLocal.lerPersonagem(c.personagem.id)) { r.repetidos++; continue; }
+    const daqui = await adaptadorLocal.lerPersonagem(c.personagem.id);
+    if (daqui) { r.repetidos++; if (completa(daqui, c.personagem)) await adaptadorLocal.salvarPersonagem(daqui); continue; }
     c.personagem.docs = await documentos(e, anexos);
     await adaptadorLocal.salvarPersonagem(c.personagem); r.personagens++;
   }

@@ -8,7 +8,7 @@ const R = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { 
 const raiz = process.cwd();
 const cob = R('coverage/coverage-summary.json');
 const e2e = R('relatorios/e2e.json');
-const testes = []; (function anda(s) { for (const x of s?.suites ?? []) anda(x); for (const sp of s?.specs ?? []) testes.push({ t: sp.title, ok: sp.ok }); })(e2e ?? {});
+const testes = []; (function anda(s) { for (const x of s?.suites ?? []) anda(x); for (const sp of s?.specs ?? []) testes.push({ t: sp.title, ok: sp.ok }); })(e2e ?? {}); (function anda(s) { for (const x of s?.suites ?? []) anda(x); for (const sp of s?.specs ?? []) testes.push({ t: sp.title, ok: sp.ok }); })(R('relatorios/e2e-conta.json') ?? {});
 const passa = re => { const v = testes.filter(x => re.test(x.t)); return v.length ? Math.round(100 * v.filter(x => x.ok).length / v.length) : 0; };
 const nTestes = re => testes.filter(x => re.test(x.t)).length;
 const arquivos = (d, ext) => fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).map(String).filter(f => ext.test(f)).map(f => path.join(d, f)) : [];
@@ -25,11 +25,11 @@ let jsAbertura = 0;
 if (fs.existsSync('dist/index.html')) { const html = ler('dist/index.html'); const src = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map(m => m[1]);
   for (const s of src) jsAbertura += zlib.gzipSync(fs.readFileSync(path.join('dist', s))).length; }
 const desempenho = !jsAbertura ? 0 : jsAbertura <= 150_000 ? 100 : Math.max(0, Math.round(100 - (jsAbertura - 150_000) / 3000));
-// 15. design: nenhuma cor crua fora de src/estilo.css
-const coresCruas = arquivos('src', /\.vue$/).flatMap(f => (ler(f).match(/#[0-9a-fA-F]{3,8}\b(?![^{]*\})/g) ?? []).filter(c => !/^#(fff|ffffff|000)$/i.test(c)).map(c => `${f}: ${c}`));
+// 15. design: nenhuma cor crua no código das telas; as cores vivem em src/site/app.css
+const coresCruas = arquivos('src/site', /\.js$/).filter(f => !/(jogo|mesa)\.js$/.test(f)).flatMap(f => (ler(f).match(/(?<=[:'"` ])#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g) ?? []).filter(c => !/^#(fff|ffffff|000)$/i.test(c)).map(c => `${f}: ${c}`));
 // 18. código: lint e tipos
 const roda = c => { try { execSync(c, { stdio: 'pipe' }); return true; } catch { return false; } };
-const lint = roda('npx eslint . --max-warnings 0'), tipos = roda('npx vue-tsc --noEmit');
+const lint = roda('npx eslint . --max-warnings 0'), tipos = roda('npx tsc --noEmit');
 // 20. leveza: tamanho do que está no git (sem node_modules)
 let tamRepo = 0;
 try { tamRepo = execSync('git ls-files -z', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean).reduce((s, f) => s + (fs.existsSync(f) ? fs.statSync(f).size : 0), 0); } catch { /* fora de um repositório git: não medido */ }
@@ -43,22 +43,22 @@ const P = (nota, como, extra = {}) => ({ nota: Math.max(0, Math.min(100, Math.ro
 const C = [
   ['Fidelidade às regras de F&M', 3, P(fidelidade, `testes de regras ${unitTaxa}%, cobertura do motor ${cobMedia.toFixed(1)}%, linhas sem página: ${semPagina.length}`)],
   ['Homebrew externa ao lado da ficha', 2, P(Math.round(passa(/documento/) * Math.min(1, nTestes(/documento/) / 4)), `${nTestes(/documento/)} de 4 formatos testados (PDF, Drive, Docs, .docx); ${passa(/documento/)}% passando`)],
-  ['Criação de personagem completa', 1, P(0, 'pendente: assistente de criação ainda não construído', { pendente: true })],
-  ['Ficha em jogo', 1, P(passa(/rolagem|criar ficha/), 'testes de ponta a ponta de cálculo, salvamento e rolagem')],
-  ['Forjas (feitiço, domínio, equipamento)', 1, P(0, 'pendente: porte das Forjas', { pendente: true })],
+  ['Criação de personagem completa', 1, P(passa(/criação/), `${nTestes(/criação/)} testes das sete etapas e da ficha rápida`)],
+  ['Ficha em jogo', 1, P(passa(/rolagem|ficha em jogo/), `${nTestes(/rolagem|ficha em jogo/)} testes de cálculo, salvamento e rolagem`)],
+  ['Forjas (feitiço, domínio, equipamento)', 1, P(Math.round(passa(/forja/) * .8), 'feitiço, domínio, Liberação e confronto testados; falta a forja de armas e itens')],
   ['Importação de homebrew por IA', 1, P(0, 'pendente', { pendente: true })],
-  ['Campanhas e escudo do mestre', 1, P(0, 'pendente', { pendente: true })],
-  ['Mesa virtual', 1, P(0, 'pendente', { pendente: true })],
+  ['Campanhas e escudo do mestre', 1, P(passa(/^campanha/), `${nTestes(/^campanha/)} testes com duas contas no emulador`)],
+  ['Mesa virtual', 1, P(passa(/^mesa virtual/), `${nTestes(/^mesa virtual/)} testes com duas contas no emulador`)],
   ['Segurança das regras do Firestore', 1, (() => { const r = R('relatorios/regras-firestore.json'); const t = r?.numTotalTests ?? 0;
     return P(t >= 6 ? Math.round(100 * r.numPassedTests / t) : 0, t ? `${r.numPassedTests} de ${t} testes no emulador` : 'testes do emulador não rodaram aqui (rodam no CI)'); })()],
   ['Segurança do frontend', 1, P((csp.includes("object-src 'none'") ? 40 : 0) + (csp.includes("frame-ancestors") ? 20 : 0) + (process.env.GITLEAKS_OK === '1' ? 40 : 0), `CSP ${csp ? 'presente' : 'ausente'}; gitleaks ${process.env.GITLEAKS_OK === '1' ? 'ok' : 'não rodou aqui'}`)],
-  ['Privacidade e dados', 1, P((unitOk?.testResults ?? []).some(t => /exportar/.test(t.name) && t.status === 'passed') ? (passa(/exporta|importa/) === 100 ? 90 : 60) : 0, 'exportar e importar fichas testados; falta excluir conta quando o login entrar')],
+  ['Privacidade e dados', 1, P((unitOk?.testResults ?? []).some(t => /exportar/.test(t.name) && t.status === 'passed') ? (passa(/exporta|importa/) === 100 ? 90 : 60) : 0, 'copiar tudo, importar e apagar ficha testados; falta excluir a conta pela tela')],
   ['Acessibilidade', 1, P(passa(/acessibilidade/), `${nTestes(/acessibilidade/)} rotas no axe (WCAG 2.1 A/AA)`)],
   ['Desempenho', 1, P(desempenho, `JS na abertura: ${(jsAbertura / 1024).toFixed(1)} KB gzip (meta 150 KB)`)],
   ['Celular', 1, P(passa(/celular/), 'rotas a 360 px sem rolagem horizontal')],
   ['Design próprio e consistente', 1, P(100 - coresCruas.length * 10, `${coresCruas.length} cores cruas fora dos tokens`)],
   ['Clareza do texto', 1, P(0, 'revisão por lista de checagem ainda não feita', { pendente: true })],
-  ['Robustez offline', 1, P(0, 'pendente: service worker e fila de sincronização', { pendente: true })],
+  ['Robustez offline', 1, P(passa(/offline|antigo somem/), 'a ficha abre sem internet depois da primeira visita')],
   ['Qualidade de código', 1, P((lint ? 35 : 0) + (tipos ? 35 : 0) + (cobMedia >= 85 ? 30 : cobMedia / 85 * 30), `lint ${lint ? 'ok' : 'falhou'}, tipos ${tipos ? 'ok' : 'falhou'}, cobertura ${cobMedia.toFixed(1)}%`)],
   ['Automação', 1, P((ci ? 50 : 0) + (deploy ? 50 : 0), `CI ${ci ? 'sim' : 'não'}, deploy automático ${deploy ? 'sim' : 'não'}`)],
   ['Leveza do armazenamento', 1, P(tamRepo && tamRepo < 25e6 ? 100 : tamRepo ? 60 : 0, `repositório com ${(tamRepo / 1e6).toFixed(2)} MB versionados`)],

@@ -7,3 +7,5 @@ playwright-report/
 .firebase/
 *.log
 .env
+# artes do mangá: só entram na publicação
+public/img2/

@@ -1,11 +1,8 @@
-import tseslint from 'typescript-eslint';
-import vue from 'eslint-plugin-vue';
-export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'relatorios', 'test-results', 'playwright-report', 'coverage'] },
-  ...tseslint.configs.recommended,
-  ...vue.configs['flat/recommended'],
-  { files: ['**/*.vue'], languageOptions: { parserOptions: { parser: tseslint.parser } } },
-  { rules: { 'vue/multi-word-component-names': 'off', 'vue/max-attributes-per-line': 'off', 'vue/singleline-html-element-content-newline': 'off',
-    'vue/html-self-closing': 'off', 'vue/multiline-html-element-content-newline': 'off', 'vue/html-closing-bracket-newline': 'off', 'vue/first-attribute-linebreak': 'off',
-    'vue/html-indent': 'off', 'vue/attributes-order': 'off', 'no-empty': 'error' } },
+import ts from 'typescript-eslint';
+const G = Object.fromEntries('window document location history navigator localStorage indexedDB crypto fetch console setTimeout clearTimeout requestAnimationFrame cancelAnimationFrame innerWidth innerHeight devicePixelRatio scrollX scrollY scrollTo addEventListener URL Blob File TextDecoder TextEncoder FormData CSS Option BroadcastChannel IntersectionObserver ResizeObserver MutationObserver structuredClone createImageBitmap Uint8Array Uint32Array globalThis process HTMLElement'.split(' ').map(x => [x, 'readonly']));
+export default ts.config(
+  { ignores: ['dist', 'node_modules', 'coverage', 'relatorios', 'test-results', 'playwright-report', 'public', 'src/site/icones.js'] },
+  ...ts.configs.recommended.map(c => ({ ...c, files: ['**/*.ts'] })),
+  { files: ['**/*.{js,mjs}'], languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: G }, rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-unreachable': 'error', 'no-const-assign': 'error', 'no-redeclare': 'error', 'no-func-assign': 'error' } },
+  { files: ['src/site/forja-motor.js', 'src/site/contas-criatura.js'], rules: { 'no-unused-vars': 'off' } },
 );

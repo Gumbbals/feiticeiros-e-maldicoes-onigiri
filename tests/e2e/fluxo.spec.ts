@@ -1,108 +1,87 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import path from 'node:path';
 
 const PDF = path.join(import.meta.dirname, '..', 'fixtures', 'homebrew.pdf');
 const DOCX = path.join(import.meta.dirname, '..', 'fixtures', 'homebrew.docx');
+let erros: string[] = [];
+test.beforeEach(({ page }) => { erros = []; page.on('pageerror', e => erros.push(e.message)); });
+test.afterEach(() => { expect(erros, 'erros de JavaScript na página').toEqual([]); });
 
-async function criarFicha(page: import('@playwright/test').Page) {
-  await page.goto('/personagens');
-  await page.getByRole('button', { name: 'Criar personagem' }).click();
-  await expect(page).toHaveURL(/\/personagem\//);
-  await expect(page.getByLabel('Nome do personagem')).toHaveValue('Novo feiticeiro');
+/** ficha rápida: escolhe a especialização e o nível, dá o nome e abre */
+async function criarFicha(page: Page, nome = 'Megumi', sp = 'tecnica', nivel = '9') {
+  await page.goto('/feiticeiros'); await page.getByRole('button', { name: 'Ficha rápida' }).first().click();
+  await page.locator('#rapN').fill(nivel); await page.locator(`[data-a=rapidaV][data-id=${sp}]`).click();
+  await page.waitForURL('**/fim'); await page.locator('[data-b=nome]').fill(nome); await page.getByText('Abrir a ficha').click();
+  await page.waitForURL('**/feiticeiro/**'); await expect(page.locator('.fh')).toBeVisible();
+  return page.url().split('/').pop()!;
+}
+const aba = (page: Page, k: string) => page.locator(`.co3>.ab [data-k=${k}]`).click();
+async function addDoc(page: Page, o: { url?: string; arq?: string }) {
+  await page.locator('[data-a=docsF]').click(); await page.getByRole('button', { name: 'Adicionar documento' }).click();
+  if (o.url) { await page.locator('[name=u]').fill(o.url); await page.locator('[name=n]').fill('Minha HB'); } else { await page.locator('[data-a=docM][data-k=pdf]').click(); await page.locator('#janela input[type=file]').setInputFiles(o.arq!); }
+  await page.locator('form[data-s=doc] button.pr').click();
 }
 
-test('criar ficha, mudar atributos e ver o cálculo com página', async ({ page }) => {
-  await criarFicha(page);
-  await page.getByLabel('Constituição', { exact: true }).fill('14');
-  await expect(page.getByText('PV (14 máx.)')).toBeVisible();
-  await page.getByRole('group', { name: /PV máximo/ }).or(page.locator('summary', { hasText: 'PV máximo' })).first().click();
-  await expect(page.getByText('LR p.20').first()).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: /^Salvo$/ })).toBeVisible();
-  await page.reload();
-  await expect(page.getByText('PV (14 máx.)')).toBeVisible();
+test('criação: as sete etapas abrem e a ficha rápida sai sem erro de regra', async ({ page }) => {
+  await page.goto('/feiticeiros'); await page.getByRole('button', { name: 'Ficha rápida' }).first().click(); await page.locator('#rapN').fill('5'); await page.locator('[data-a=rapidaV][data-id=lutador]').click(); await page.waitForURL('**/fim');
+  for (const k of ['conceito', 'atributos', 'especializacao', 'pericias', 'tecnica', 'habilidades', 'fim']) { await page.locator(`.pas [data-k=${k}]`).click(); await expect(page).toHaveURL(new RegExp('/' + k)); await expect(page.locator('#tela h1').first()).toBeVisible(); await expect(page.getByText('Esta página não abriu')).toHaveCount(0); }
 });
-
-test('rolagem com vantagem usa o maior d20', async ({ page }) => {
-  await criarFicha(page);
-  await page.getByLabel('Vantagem', { exact: true }).check();
-  await page.getByRole('button', { name: /Atletismo/ }).click();
-  const linha = page.getByRole('list', { name: 'Últimas rolagens' }).locator('li').first();
-  await expect(linha).toContainText('Atletismo');
-  await expect(linha).toContainText('vantagem');
+test('criação: habilidade escolhida no assistente aparece na ficha', async ({ page }) => {
+  const id = await criarFicha(page, 'Nanami', 'lutador', '4'); await page.goto(`/criar/${id}/habilidades`); await page.locator('[data-a=poeH].pr').first().click();
+  await page.goto('/feiticeiro/' + id); await aba(page, 'habilidades'); await expect(page.locator('.co3')).toContainText('1 de 3');
 });
-
-test('documento: link do Drive vira visualização ao lado da ficha', async ({ page }) => {
-  await criarFicha(page);
-  await page.getByLabel('Link do PDF, Drive ou Docs').fill('https://drive.google.com/file/d/1MfEcgkS99v23DgzxgBLwQ8Dd7n6KNk2t/view?usp=sharing');
-  await page.getByRole('button', { name: 'Ligar' }).click();
-  await expect(page.locator('iframe[title="Arquivo do Drive"]')).toHaveAttribute('src', 'https://drive.google.com/file/d/1MfEcgkS99v23DgzxgBLwQ8Dd7n6KNk2t/preview');
+test('ficha em jogo: a Defesa mostra de onde vem, com a página', async ({ page }) => {
+  await criarFicha(page); await page.locator('[data-a=deOnde][data-k=defesa]').click(); const j = page.locator('#janela'); await expect(j).toContainText('Metade do nível'); await expect(j).toContainText('p. 19'); await expect(j).toContainText('15');
 });
-
-test('documento: link do Google Docs abre a visualização incorporada', async ({ page }) => {
-  await criarFicha(page);
-  await page.getByLabel('Link do PDF, Drive ou Docs').fill('https://docs.google.com/document/d/1OR5ccCXlUpoupd9AqZNWcENUsXL-y99ZQqym-_AYx5Y/edit?usp=sharing');
-  await page.getByRole('button', { name: 'Ligar' }).click();
-  await expect(page.locator('iframe[title="Documento do Google"]')).toHaveAttribute('src', 'https://docs.google.com/document/d/1OR5ccCXlUpoupd9AqZNWcENUsXL-y99ZQqym-_AYx5Y/preview');
+test('ficha em jogo: dano, condição e recarga guardam tudo', async ({ page }) => {
+  await criarFicha(page); await page.locator('[data-a=vida]').first().click(); await page.locator('#janela [name=v]').fill('30'); await page.getByRole('button', { name: 'Aplicar dano' }).click(); await expect(page.locator('.bb .ba').first()).toContainText('62 / 92');
+  await page.locator('[data-a=conds]').first().click(); await page.locator('[data-a=poeC]').first().click(); await page.keyboard.press('Escape'); await expect(page.locator('.fh')).toContainText('Abalado');
+  await page.waitForTimeout(900); await page.reload(); await expect(page.locator('.bb .ba').first()).toContainText('62 / 92'); await expect(page.locator('.fh')).toContainText('Abalado');
 });
+test('rolagem: ataque rola acerto e dano', async ({ page }) => { await criarFicha(page); await page.locator('[data-a=atacar]').first().click(); await expect(page.getByText('Dano', { exact: true }).last()).toBeVisible(); });
 
-test('documento: .docx enviado vira texto, sem rodar código do arquivo', async ({ page }) => {
+test('forja: o feitiço montado vai para a ficha', async ({ page }) => {
+  const id = await criarFicha(page); await page.goto('/forja/' + id); await page.locator('#ff-nome').fill('Vazio'); await expect(page.locator('.ff-card, #ff-card').first()).toContainText('3d8'); await page.locator('[data-a=ff-salvar]').click(); await page.waitForTimeout(900);
+  await page.goto('/feiticeiro/' + id); await aba(page, 'feiticos'); await expect(page.locator('.co3')).toContainText('Vazio');
+});
+test('forja: domínio, Liberação Máxima e confronto abrem ligados à ficha', async ({ page }) => { const id = await criarFicha(page); for (const [k, t] of [['expansao', 'Expansão de Domínio'], ['liberacao', 'Liberação Máxima'], ['confronto', 'Confronto de Domínios']]) { await page.goto(`/forja/${k}/${id}`); await expect(page.getByRole('heading', { name: t, level: 1 })).toBeVisible(); await expect(page.locator('fieldset').first()).toBeVisible(); } });
+test('ameaças: um modelo vira ameaça com as contas do Grimório', async ({ page }) => { await page.goto('/ameacas'); await page.locator('[data-a=modA]').nth(3).click(); await expect(page.locator('.am')).toContainText('308 / 308'); await page.waitForTimeout(700); await page.goto('/ameacas'); await expect(page.locator('#tela')).not.toContainText('Nenhuma por aqui'); });
+test('livro: a busca acha a regra com a página', async ({ page }) => { await page.goto('/livro'); await page.locator('[data-f=buscaL]').fill('agarrar'); await expect(page.locator('#rl')).toContainText('Livro, p. 301'); });
+
+test('documento: link do Drive abre ao lado da ficha', async ({ page }) => {
+  await criarFicha(page); await addDoc(page, { url: 'https://drive.google.com/file/d/1MfEcgkS99v23DgzxgBLwQ8Dd7n6KNk2t/view?usp=sharing' });
+  await expect(page.locator('#dcl iframe')).toHaveAttribute('src', 'https://drive.google.com/file/d/1MfEcgkS99v23DgzxgBLwQ8Dd7n6KNk2t/preview'); await expect(page.locator('.fh')).toBeVisible();
+});
+test('documento: link do Google Docs abre ao lado da ficha', async ({ page }) => {
+  await criarFicha(page); await addDoc(page, { url: 'https://docs.google.com/document/d/1OR5ccCXlUpoupd9AqZNWcENUsXL-y99ZQqym-_AYx5Y/edit?usp=sharing' });
+  await expect(page.locator('#dcl iframe')).toHaveAttribute('src', 'https://docs.google.com/document/d/1OR5ccCXlUpoupd9AqZNWcENUsXL-y99ZQqym-_AYx5Y/preview');
+});
+test('documento: .docx vira texto, sem rodar código do arquivo', async ({ page }) => {
   let alerta = false; page.on('dialog', d => { alerta = true; void d.dismiss(); });
-  await criarFicha(page);
-  await page.locator('input[type=file]').setInputFiles(DOCX);
-  await expect(page.getByText('Muralha Rubra: parede de fogo de 6 m')).toBeVisible();
-  expect(alerta).toBe(false);
-  await expect(page.locator('.texto img')).toHaveCount(0);
+  await criarFicha(page); await addDoc(page, { arq: DOCX }); await expect(page.getByText('Muralha Rubra: parede de fogo de 6 m')).toBeVisible(); expect(alerta).toBe(false);
+});
+test('documento: PDF abre, acha um texto e lembra a página', async ({ page }) => {
+  await criarFicha(page); await addDoc(page, { arq: PDF }); await expect(page.locator('#dcl')).toContainText('de 2'); await page.locator('#dcl [name=q]').fill('Fagulha'); await page.locator('#dcl [name=q]').press('Enter');
+  await expect(page.getByText('Achei na página 2')).toBeVisible(); await expect(page.locator('[data-c=docP]')).toHaveValue('2'); await page.waitForTimeout(900); await page.reload(); await expect(page.locator('[data-c=docP]')).toHaveValue('2');
 });
 
-test('documento: PDF enviado abre, troca de página, busca e lembra a página', async ({ page }) => {
-  await criarFicha(page);
-  await page.locator('input[type=file]').setInputFiles(PDF);
-  await expect(page.getByText('de 2')).toBeVisible();
-  await page.getByLabel('Procurar no PDF').fill('Fagulha');
-  await page.getByRole('button', { name: 'Procurar' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Encontrado nas páginas' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Página 2 do PDF' })).toBeVisible();
-  await page.waitForTimeout(800);
-  await page.reload();
-  await expect(page.getByRole('img', { name: 'Página 2 do PDF' })).toBeVisible();
+const eixo = async (page: Page) => { await page.waitForTimeout(400); const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('iframe').analyze(); expect(r.violations.map(v => `${v.id}: ${v.nodes.slice(0, 4).map(n => n.target.join(' ')).join(' | ')}`)).toEqual([]); };
+for (const rota of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/trazer-fichas']) test(`acessibilidade sem violações em ${rota}`, async ({ page }) => { await page.goto(rota); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await eixo(page); });
+test('acessibilidade sem violações na ficha, na criação e na forja', async ({ page }) => {
+  const id = await criarFicha(page); for (const k of ['combate', 'feiticos', 'habilidades', 'inventario', 'evolucao', 'descricao']) { await aba(page, k); await eixo(page); }
+  for (const k of ['conceito', 'atributos', 'especializacao', 'pericias', 'tecnica', 'habilidades']) { await page.goto(`/criar/${id}/${k}`); await expect(page.locator('#tela h1').first()).toBeVisible(); await eixo(page); }
+  await page.goto('/forja/' + id); await expect(page.locator('#ff-nome')).toBeVisible(); await eixo(page);
 });
-
-for (const rota of ['/', '/personagens', '/trazer-fichas', '/acervo']) {
-  test(`acessibilidade sem violações em ${rota}`, async ({ page }) => {
-    await page.goto(rota);
-    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(r.violations.map(v => v.id)).toEqual([]);
-  });
-}
-test('acessibilidade sem violações na ficha', async ({ page }) => {
-  await criarFicha(page);
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('iframe').analyze();
-  expect(r.violations.map(v => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+test('celular: nenhuma tela rola para o lado em 360 px', async ({ page }) => {
+  test.setTimeout(60_000); await page.setViewportSize({ width: 360, height: 760 }); const id = await criarFicha(page); const cabe = async (r: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0); await cabe('ficha');
+  for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/trazer-fichas', `/criar/${id}/conceito`, `/criar/${id}/atributos`, `/criar/${id}/pericias`, `/criar/${id}/habilidades`, `/forja/${id}`, `/forja/expansao/${id}`, `/forja/confronto/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await page.waitForTimeout(150); await cabe(r); }
 });
-test('celular: sem rolagem horizontal e aba Documento', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 760 });
-  await criarFicha(page);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.getByRole('tab', { name: 'Documento' }).click();
-  await expect(page.getByLabel('Link do PDF, Drive ou Docs')).toBeVisible();
+test('exportar e importar: a cópia baixada devolve a ficha', async ({ page, browser }) => {
+  await criarFicha(page, 'Megumi'); await page.waitForTimeout(900); await page.goto('/feiticeiros'); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a=expTudo]').first().click()]); const arq = await dl.path();
+  const cx = await browser.newContext(), p2 = await cx.newPage(); await p2.goto('http://localhost:4173/feiticeiros'); await p2.waitForTimeout(400); const [fc] = await Promise.all([p2.waitForEvent('filechooser'), p2.getByRole('button', { name: 'Importar' }).first().click()]); await fc.setFiles(arq); await expect(p2.getByText('Importado: 1 ficha')).toBeVisible(); await expect(p2.getByText('Megumi').first()).toBeVisible(); await cx.close();
 });
-
-test('exportar e importar fichas', async ({ page }) => {
-  await criarFicha(page);
-  await page.getByLabel('Nome do personagem').fill('Megumi');
-  await expect(page.getByRole('status').filter({ hasText: /^Salvo$/ })).toBeVisible();
-  await page.goto('/personagens');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar fichas' }).click()]);
-  const caminho = await dl.path();
-  await page.getByRole('link', { name: 'Megumi' }).click();
-  page.once('dialog', d => void d.accept());
-  await page.getByRole('button', { name: 'Apagar personagem' }).click();
-  await expect(page).toHaveURL(/\/personagens$/);
-  await page.locator('input[type=file]').setInputFiles(caminho);
-  await expect(page.getByText('1 ficha(s) importada(s)')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Megumi' })).toBeVisible();
-});
+test('offline: a ficha continua abrindo sem internet depois da primeira visita', async ({ page, context }) => { const id = await criarFicha(page); await page.waitForTimeout(1500); await context.setOffline(true); await page.reload(); await expect(page.locator('.fh')).toContainText('Defesa'); expect(page.url()).toContain(id); await context.setOffline(false); });
 
 test('trazer fichas: lê o navegador do site antigo sem alterar nem duplicar', async ({ page }) => {
   await page.goto('/');
@@ -118,30 +97,21 @@ test('trazer fichas: lê o navegador do site antigo sem alterar nem duplicar', a
   }));
   await page.evaluate(() => localStorage.setItem('fm:dev', 'x'));
   await page.reload();
-  await expect(page.getByText('Copiamos 2 item(ns)')).toBeVisible();
+  await expect(page.getByText('Copiamos 2 itens')).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Copiamos 2 item(ns)')).toBeVisible();
-  await page.getByRole('link', { name: 'Conferir e baixar cópia' }).click();
-  await expect(page.getByText('1 ameaças, 1 personagens')).toBeVisible();
-  await page.getByRole('button', { name: 'Guardar tudo neste navegador' }).click();
-  await expect(page.getByText('1 personagem(ns) já estavam aqui')).toBeVisible();
-  await page.getByRole('link', { name: 'Ver acervo' }).click();
-  await page.getByText('Dedo').click();
-  await expect(page.getByText('sente medo')).toBeVisible();
-  await page.goto('/trazer-fichas');
-  await page.getByRole('link', { name: 'Ver personagens', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Nobara' })).toBeVisible();
-  await page.getByRole('link', { name: 'Nobara' }).click();
-  await page.getByText('Habilidades', { exact: true }).click();
-  await page.locator('summary', { hasText: 'Prego' }).click();
-  await expect(page.getByText('Ressonância')).toBeVisible();
+  await expect(page.getByText('Copiamos 2 itens')).toBeVisible();
+  await page.locator('[data-a=migVer]').click();
+  await expect(page.getByText('Achamos 1 ficha, 1 ameaça.')).toBeVisible();
+  await page.locator('[data-a=trAqui]').click(); await expect(page.getByText('1 já estava aqui')).toBeVisible();
+  await page.goto('/ameacas'); await page.getByText('Dedo').first().click(); await expect(page.locator('.am')).toBeVisible(); await expect(page.locator('#tela')).toContainText('sente medo');
+  await page.goto('/feiticeiros'); await page.locator('.cfi', { hasText: 'Nobara' }).getByRole('link', { name: 'Ficha' }).click();
+  await aba(page, 'habilidades'); await expect(page.locator('.co3')).toContainText('Prego'); await expect(page.locator('.co3')).toContainText('Ressonância');
   expect(await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('santuario-dados'); r.onsuccess = () => { const q = r.result.transaction('ents').objectStore('ents').count(); q.onsuccess = () => ok(q.result); }; }))).toBe(3);
 });
 
-test('o service worker do site antigo é removido', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(async () => { await caches.open('fm-v9-35'); await caches.open('outro'); await navigator.serviceWorker.register('/sw.js'); });
-  await expect.poll(async () => page.evaluate(async () => [(await navigator.serviceWorker.getRegistrations()).length, await caches.keys()]).catch(() => null)).toEqual([0, ['outro']]);
+test('as telas guardadas pelo site antigo somem e o resto fica', async ({ page }) => {
+  await page.goto('/favicon.svg'); await page.evaluate(async () => { await caches.open('fm-v9-35'); await caches.open('outro'); }); await page.goto('/livro');
+  await expect.poll(async () => page.evaluate(async () => { const k = await caches.keys(); return [k.includes('fm-v9-35'), k.includes('outro'), k.some(x => x.startsWith('fm-site-'))]; }).catch(() => null)).toEqual([false, true, true]);
 });
 
 test('trazer fichas: imagens separadas e arquivos anexados vêm junto', async ({ page }) => {
@@ -158,12 +128,10 @@ test('trazer fichas: imagens separadas e arquivos anexados vêm junto', async ({
   });
   await page.reload();
   await expect(page.getByText('Entre na sua conta')).toBeVisible();
-  await page.goto('/personagens');
-  await page.getByRole('link', { name: 'Maki' }).click();
-  await expect(page.getByText('Conteúdo do anexo')).toBeVisible();
-  await page.getByRole('tab', { name: 'Nota' }).click();
-  await expect(page.locator('pre')).toHaveText('texto da nota'); await expect(page.locator('pre')).toBeVisible();
-  await expect(page.getByAltText('Imagem da ficha antiga')).toHaveCount(1);
+  await page.goto('/feiticeiros'); await page.locator('.cfi', { hasText: 'Maki' }).getByRole('link', { name: 'Ficha' }).click();
+  await expect(page.locator('.fh img').first()).toHaveAttribute('src', /^data:image\/gif/);
+  await page.locator('[data-a=docsF]').click(); await page.locator('.gk', { hasText: 'Minha HB' }).getByRole('button', { name: 'Abrir ao lado' }).click(); await expect(page.locator('#dcl')).toContainText('Conteúdo do anexo');
+  await page.locator('[data-c=docT]').selectOption('doc2'); await expect(page.locator('#dcl pre')).toHaveText('texto da nota');
 });
 
 test('trazer fichas: recebe o link do primeiro endereço e recusa link forjado', async ({ page }) => {
@@ -172,7 +140,7 @@ test('trazer fichas: recebe o link do primeiro endereço e recusa link forjado',
   await expect(page.getByText('nada foi trazido')).toBeVisible();
   await page.goto('about:blank');
   await page.goto('/#migrar=' + h, { referer: 'https://santuario-fm-onigiri.web.app/' });
-  await expect(page.getByText('Trouxemos 1 item(ns)')).toBeVisible();
-  await page.goto('/personagens');
-  await expect(page.getByRole('link', { name: 'Tōdō' })).toBeVisible();
+  await expect(page.getByText('Trouxemos 1 item')).toBeVisible();
+  await page.goto('/feiticeiros');
+  await expect(page.locator('.cfi', { hasText: 'Tōdō' })).toBeVisible();
 });

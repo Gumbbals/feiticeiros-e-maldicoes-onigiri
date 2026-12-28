@@ -44,7 +44,7 @@ Apagar o site antigo de F&M e, no lugar dele, construir do zero um site de ficha
 
 ## 3. Arquitetura alvo: simples, enxuta e automatizada
 - **Um repositório:** `Gumbbals/feiticeiros-e-maldicoes-onigiri`, recriado limpo.
-- **Frontend:** SPA com **Vite + Vue 3 + TypeScript**, a mesma família de stack do C.R.I.S., o que facilita imitar a experiência.
+- **Frontend:** SPA com **Vite**, telas em JavaScript e motor de regras em TypeScript.
   - Componentes pequenos e rotas no formato do C.R.I.S.: `/personagens`, `/personagem/:id`, `/novo-personagem`, `/campanhas`, `/campanha/:id`, `/escudo-do-mestre/:id`, `/mesa/:id`, `/homebrew`, `/grimorio`, `/perfil/:id`.
   - Build com hash e divisão por rota. Meta: menos de 150 KB de JS gzip na abertura.
 - **Dados:** Firestore do projeto que já existe, atrás de uma **camada adaptadora** (`src/dados/`) com a interface `get/query/set/update/add/delete/onSnapshot`, a mesma ideia do `fs-client` do cris-selfhost. Duas implementações:
@@ -136,7 +136,7 @@ O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma
 ## 9. Ordem de execução
 1. **Backup** (seção 6.1) e entrega do arquivo ao dono.
 2. **Esqueleto:**
-   - repositório novo com Vite, Vue e TypeScript;
+   - repositório novo com Vite e TypeScript;
    - CI com lint e testes;
    - deploy automático para um canal de preview;
    - a auditoria (seção 7) rodando desde o primeiro dia.

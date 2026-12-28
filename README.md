@@ -1,36 +1,41 @@
 # Feiticeiros & Maldições · Onigiri
 
-Site de fichas para **Feiticeiros & Maldições 2.5.2**, no formato de uma plataforma de fichas como o C.R.I.S.: personagens, ficha completa com rolagens e, ao lado da ficha, o documento da sua homebrew (PDF, Google Drive ou Docs).
+Site de fichas para **Feiticeiros & Maldições 2.5.2**: criação passo a passo, ficha que faz as contas do livro, rolagens, Forja de Feitiços e de Domínios, ameaças do Grimório, campanhas, escudo do mestre, mesa virtual e a homebrew (PDF, Word, Google Drive ou Docs) aberta ao lado da ficha.
+
+As fichas ficam sempre guardadas no aparelho e abrem sem internet. Com conta, a mesma cópia sincroniza.
 
 ## Rodar no computador
 ```bash
 npm ci
 npm run dev        # http://localhost:5173
 ```
+As artes não estão no repositório. Sem elas o site funciona igual, com os espaços vazios.
 
 ## Testes e qualidade
 ```bash
-npm test           # regras (fidelidade ao livro) e unidade, com cobertura
-npm run e2e        # ponta a ponta com Playwright e acessibilidade com axe
-npm run qualidade  # auditoria de 22 critérios (relatorios/qualidade.md)
+npm test             # regras do livro e unidade, com cobertura
+npm run e2e          # telas, celular, sem internet e acessibilidade
+npm run test:regras  # permissões do Firestore no emulador
+npm run e2e:conta    # duas contas numa campanha, no emulador
+npm run qualidade    # auditoria de 22 critérios
 ```
 
 ## Publicação
-Tudo pelo GitHub Actions, sem Cloud Shell:
-- **CI** a cada envio: lint, tipos, testes, Playwright, axe, gitleaks e auditoria.
-- **Pré-visualização** no canal `novo` do Firebase Hosting quando o CI passa na `main`. Precisa do segredo `FIREBASE_SERVICE_ACCOUNT`.
-- **Produção**: `firebase deploy --only hosting`. As regras do Firestore do site antigo continuam no ar para a tela "Trazer fichas" poder ler as contas antigas.
+- **CI** a cada envio: lint, tipos, todos os testes, busca de segredos e auditoria.
+- **Pré-visualização** no canal `novo` do Firebase Hosting quando o CI passa. Precisa do segredo `FIREBASE_SERVICE_ACCOUNT`.
+- **Produção**: `firebase deploy --only hosting`, com as artes em `dist/img2`.
 
 ## Organização
-- `src/regras/`: motor de regras (tabelas com página do livro e funções testadas).
-- `src/dados/`: camada de dados (no navegador agora; Firestore no corte).
-- `src/documentos/` e `src/componentes/PainelDocumento.vue`: a homebrew ao lado da ficha.
+- `src/site/`: as telas. `app.js` tem as rotas; `regras.js` junta o motor com o inventário, as condições e a exaustão; `nuvem.js` guarda e sincroniza.
+- `src/regras/`: motor de regras, com a página do livro em cada parcela.
+- `src/migracao/`: traz as fichas do site antigo sem alterar a origem.
+- `public/data/livro.json`: textos e tabelas, gerados por `ferramentas/gerar-livro.mjs`.
+- `firebase/firestore.rules`: as regras publicadas.
 - `docs/ambiguidades.md`: pontos que o livro deixa para o Narrador.
 
 ## Direitos
 - O código deste repositório está sob a licença MIT (`LICENSE`).
 - Regras, textos e tabelas de Feiticeiros & Maldições pertencem aos seus autores e não estão cobertos pela licença.
-- A organização das telas se inspira no C.R.I.S. (de Bruno "Soul" Sargi), mas nenhum código, imagem ou texto do C.R.I.S. foi usado.
-- Fontes: Big Shoulders e Source Sans 3, licença SIL OFL (`public/fonts`).
+- Fontes: Baskervville SC, Barlow e Barlow Condensed, licença SIL OFL (`public/fonts`).
 
 Projeto de fã, sem fins lucrativos.

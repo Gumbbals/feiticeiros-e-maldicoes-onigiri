@@ -1,12 +1,12 @@
 /* IndexedDB mínimo (sem dependência): um banco, objetos por "loja". Usado pelo modo local e pelos arquivos de homebrew enviados. */
-const NOME = 'fm-onigiri', VERSAO = 2, LOJAS = ['personagens', 'arquivos', 'campanhas', 'homebrew', 'antigas'] as const;
+const NOME = 'fm-onigiri', VERSAO = 3, LOJAS = ['personagens', 'arquivos', 'campanhas', 'homebrew', 'antigas', 'ameacas'] as const;
 export type Loja = typeof LOJAS[number];
 let aberto: Promise<IDBDatabase> | null = null;
 function banco(): Promise<IDBDatabase> {
   return aberto ??= new Promise((ok, erro) => {
     const r = indexedDB.open(NOME, VERSAO);
     r.onupgradeneeded = () => { for (const l of LOJAS) if (!r.result.objectStoreNames.contains(l)) r.result.createObjectStore(l); };
-    r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); aberto = null; }; ok(r.result); }; r.onerror = () => erro(r.error);
   });
 }
 async function tx<T>(loja: Loja, modo: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest): Promise<T> {

@@ -31,6 +31,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Testes de ponta a ponta (Playwright + axe)
         run: npm run e2e
+      - name: Contas, campanha e mesa virtual com duas pessoas (emulador)
+        run: npm run e2e:conta
       - name: Auditoria de qualidade (22 critérios)
         if: always()
         env: { GITLEAKS_OK: '1' }
