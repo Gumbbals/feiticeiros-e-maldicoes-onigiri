@@ -119,6 +119,8 @@ test('trazer fichas: lê o navegador do site antigo sem alterar nem duplicar', a
   await page.evaluate(() => localStorage.setItem('fm:dev', 'x'));
   await page.reload();
   await expect(page.getByText('Copiamos 2 item(ns)')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Copiamos 2 item(ns)')).toBeVisible();
   await page.getByRole('link', { name: 'Conferir e baixar cópia' }).click();
   await expect(page.getByText('1 ameaças, 1 personagens')).toBeVisible();
   await page.getByRole('button', { name: 'Guardar tudo neste navegador' }).click();
