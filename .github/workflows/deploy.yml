@@ -1,0 +1,31 @@
+name: Pré-visualização
+# Depois do CI verde na main, publica no canal "novo" do Firebase Hosting (o site antigo continua no endereço principal até o corte).
+# Precisa do segredo FIREBASE_SERVICE_ACCOUNT (JSON de uma conta de serviço com papel "Administrador do Firebase Hosting").
+on:
+  workflow_run: { workflows: [CI], types: [completed], branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, checks: write, pull-requests: write }
+jobs:
+  previa:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir segredo
+        id: seg
+        env: { SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
+        run: if [ -n "$SA" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::Segredo FIREBASE_SERVICE_ACCOUNT ausente: pré-visualização não publicada."; fi
+      - uses: actions/checkout@v4
+        if: steps.seg.outputs.ok == '1'
+      - uses: actions/setup-node@v4
+        if: steps.seg.outputs.ok == '1'
+        with: { node-version: 22, cache: npm }
+      - if: steps.seg.outputs.ok == '1'
+        run: npm ci && npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.seg.outputs.ok == '1'
+        with:
+          repoToken: '${{ secrets.GITHUB_TOKEN }}'
+          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'
+          projectId: santuario-fm-onigiri
+          channelId: novo
+          expires: 30d

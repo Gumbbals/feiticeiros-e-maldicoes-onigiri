@@ -1,0 +1,174 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    // conta de verdade (Google, e-mail ou Discord); o login anônimo dos jogadores sem conta não conta
+    function conta() { return signed() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    // UID do dono do site: Firebase Console > Authentication > Usuários > coluna "UID do usuário".
+    // Trocar PREENCHER_UID_DO_DONO pelo UID (o mesmo valor de DONO_UID em wave8.js) antes de publicar.
+    function donoSite() { return conta() && request.auth.uid == 'PREENCHER_UID_DO_DONO'; }
+
+    // Fichas sincronizadas da conta: só a própria pessoa e só conta de verdade (T-22: o login anônimo não grava aqui).
+    // { json, updated, rev, at, dev }: rev = revisão anterior + 1 (gravação velha é recusada); at = hora do servidor.
+    match /users/{uid}/fichas/{doc} {
+      function mine() { return conta() && request.auth.uid == uid; }
+      function d() { return request.resource.data; }
+      function revOk() {
+        return !('rev' in d())
+          || (d().rev is int && d().rev >= 1
+              && (resource == null || !('rev' in resource.data) || d().rev == resource.data.rev + 1));
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine() && doc.size() <= 200
+        && d().keys().hasOnly(['json', 'updated', 'rev', 'at', 'dev'])
+        && d().json is string && d().json.size() <= 1000000
+        && d().updated is number
+        && revOk()
+        && (!('at' in d()) || d().at == request.time)
+        && (!('dev' in d()) || (d().dev is string && d().dev.size() <= 40));
+    }
+    // Imagens grandes das fichas da conta, em pedaços: users/{uid}/img/{hash}-{i} = { d, i, n }. Só criação (o conteúdo é o próprio hash).
+    match /users/{uid}/img/{doc} {
+      function mine() { return conta() && request.auth.uid == uid; }
+      allow read, delete: if mine();
+      allow create: if mine() && doc.matches('^[0-9a-f]{16,64}-[0-9]{1,3}$')
+        && request.resource.data.keys().hasOnly(['d', 'i', 'n'])
+        && request.resource.data.d is string && request.resource.data.d.size() <= 900000
+        && request.resource.data.i is int && request.resource.data.n is int && request.resource.data.n <= 200;
+    }
+
+    // Laboratório de HB (Frente B): contador diário de pedidos à IA (Firebase AI Logic). users/{uid}/lab/{dia} = { n, at }
+    // dia = início do dia UTC em ms (o mesmo valor de request.time.date()); n sobe de 1 em 1 até 20 (LAB_CFG.dia em laboratorio.js);
+    // só conta de verdade, nada de apagar ou zerar. O site incrementa ANTES de chamar a IA.
+    match /users/{uid}/lab/{dia} {
+      function mine() { return conta() && request.auth.uid == uid; }
+      function d() { return request.resource.data; }
+      function forma() { return dia == string(request.time.date().toMillis()) && d().keys().hasOnly(['n', 'at']) && d().n is int && d().at == request.time; }
+      allow read: if mine();
+      allow create: if mine() && forma() && d().n == 1;
+      allow update: if mine() && forma() && d().n == resource.data.n + 1 && d().n <= 20;
+    }
+
+    // Interruptores remotos do site (config/flags): todos leem, só o dono escreve
+    match /config/{doc} {
+      allow read: if true;
+      allow create, update: if doc == 'flags' && donoSite() && request.resource.data.keys().size() <= 60;
+      allow delete: if doc == 'flags' && donoSite();
+    }
+
+    // Fichas, ameaças, mapas e Mesas compartilhadas por link
+    // shared/{sid} = { owner, kind, nome, mode, edit, mestre, json, resumo, updated }
+    match /shared/{sid} {
+      function d() { return request.resource.data; }
+      function isOwner() { return signed() && request.auth.uid == resource.data.owner; }
+      function isMestre() { return signed() && resource.data.edit == 'mestre' && request.auth.uid == resource.data.mestre; }
+      // D-07: mesa antiga (v1) com "todos editam": só conta de verdade (não anônima) e membro da mesa (quem entrou nela: tem presença em efem/)
+      function membro() { return exists(/databases/$(database)/documents/shared/$(sid)/efem/$(request.auth.uid)); }
+      function anyone() { return conta() && resource.data.edit == 'todos' && resource.data.mode != 'privado' && membro(); }
+      function validBody() {
+        return d().keys().hasAll(['owner', 'kind', 'mode', 'edit', 'json', 'updated'])
+          && d().keys().hasOnly(['owner', 'kind', 'nome', 'mode', 'edit', 'mestre', 'json', 'resumo', 'updated'])
+          && d().owner is string && d().owner.size() <= 128
+          && d().kind is string && d().kind.matches('^[a-z]{1,24}$')
+          && d().mode in ['privado', 'link', 'publico']
+          && d().edit in ['dono', 'mestre', 'todos']
+          && (!('mestre' in d()) || (d().mestre is string && d().mestre.size() <= 128))
+          && (!('nome' in d()) || (d().nome is string && d().nome.size() <= 2000))
+          && (!('resumo' in d()) || (d().resumo is string && d().resumo.size() <= 100000))
+          && d().json is string && d().json.size() < 900000
+          && d().updated is number && d().updated <= request.time.toMillis() + 86400000;
+      }
+      // quem não é o dono só muda o conteúdo; dono e tipo nunca mudam
+      function soConteudo() { return d().diff(resource.data).affectedKeys().hasOnly(['json', 'nome', 'resumo', 'updated']); }
+      function mesmoDonoTipo() { return d().owner == resource.data.owner && d().kind == resource.data.kind; }
+
+      allow get: if resource == null || resource.data.mode in ['link', 'publico'] || isOwner() || isMestre();
+      allow list: if resource.data.mode == 'publico' && request.query.limit <= 200;
+      allow create: if conta() && d().owner == request.auth.uid && validBody();
+      // Mesa ao vivo v2 (vtt-sync2.js): a raiz guarda só a marca '{"v":2}' e deixa de aceitar gravação de quem não é o dono
+      function v2() { return resource.data.json == '{"v":2}'; }
+      allow update: if validBody() && mesmoDonoTipo() && (isOwner() || ((isMestre() || anyone()) && soConteudo() && !v2()));
+      allow delete: if isOwner();
+
+      // ---------- Mesa ao vivo v2: um documento por coisa (ADR: analise/adr_mesa_aovivo.md) ----------
+      function raiz() { return get(/databases/$(database)/documents/shared/$(sid)).data; }
+      function gmv() { return signed() && (request.auth.uid == raiz().owner || (raiz().edit == 'mestre' && request.auth.uid == raiz().mestre)); }
+      function aberta() { return raiz().kind == 'mapa' && raiz().mode in ['link', 'publico']; }
+      function joga() { return signed() && aberta() && raiz().edit == 'todos'; }
+      function nd() { return request.resource.data; }
+      // corpo comum: { j (texto), r (revisão), by (quem gravou), at (hora do servidor) } + campos extras permitidos
+      function corpo(extras, maxj) {
+        return nd().keys().hasAll(['j', 'r', 'by', 'at']) && nd().keys().hasOnly(['j', 'r', 'by', 'at'].concat(extras))
+          && nd().j is string && nd().j.size() <= maxj && nd().r is string && nd().r.size() <= 64
+          && nd().by == request.auth.uid && nd().at == request.time;
+      }
+      function ordemOk() { return !('o' in nd()) || nd().o is number; }
+      // tokens: o jogador cria e move só o próprio (dono == login) ou um token livre e destravado, sem mudar dono/livre/trava
+      match /tokens/{id} {
+        function forma() { return id.size() <= 64 && corpo(['dono', 'livre', 'trava', 'o'], 200000) && nd().dono is string && nd().dono.size() <= 128
+          && nd().livre is bool && nd().trava is bool && ordemOk(); }
+        allow read: if aberta() || gmv();
+        allow create: if forma() && (gmv() || (joga() && nd().dono == request.auth.uid && nd().trava == false));
+        allow update: if forma() && (gmv() || (joga()
+          && (resource.data.dono == request.auth.uid || (resource.data.livre == true && resource.data.trava != true))
+          && nd().dono == resource.data.dono && nd().livre == resource.data.livre && nd().trava == resource.data.trava));
+        allow delete: if gmv() || (joga() && resource.data.dono == request.auth.uid);
+      }
+      // objetos, textos e o estado da cena (grade, luz, paredes, desenhos, névoa): só o mestre grava
+      match /props/{id} { allow read: if aberta() || gmv(); allow create, update: if gmv() && id.size() <= 64 && corpo(['o'], 200000) && ordemOk(); allow delete: if gmv(); }
+      match /textos/{id} { allow read: if aberta() || gmv(); allow create, update: if gmv() && id.size() <= 64 && corpo(['o'], 200000) && ordemOk(); allow delete: if gmv(); }
+      match /estado/{doc} { allow read: if aberta() || gmv(); allow create, update: if gmv() && doc in ['cena', 'fog'] && corpo([], 880000); allow delete: if gmv(); }
+      // ramo só do mestre: ocultos, segredos de inimigo, outras cenas, alfinetes e ordem completa
+      match /gm/{doc} { allow read: if gmv(); allow create, update: if gmv() && doc.size() <= 80 && corpo(['o'], 880000) && ordemOk(); allow delete: if gmv(); }
+      // D-07: cota por jogador (o mestre não usa): cota/{uid}_img (pedaços e manifestos de imagem, até 80 documentos)
+      // e cota/{uid}_log (entradas do registro, até 20000, no máximo 1 por segundo). Cada documento que o jogador cria vai
+      // junto (no mesmo lote ou transação) com a cota dele: n sobe exatamente 1 e ult = id do documento criado (um por lote).
+      function cotaP(t) { return /databases/$(database)/documents/shared/$(sid)/cota/$(request.auth.uid + '_' + t); }
+      function cotaN(t) { return exists(cotaP(t)) ? get(cotaP(t)).data.n : 0; }
+      function cotaUsa(t, id) { return existsAfter(cotaP(t)) && getAfter(cotaP(t)).data.n == cotaN(t) + 1 && getAfter(cotaP(t)).data.ult == id; }
+      match /cota/{c} {
+        function minha() { return signed() && (c == request.auth.uid + '_img' || c == request.auth.uid + '_log'); }
+        function passo() { return (resource == null && nd().n == 1) || (resource != null && nd().n == resource.data.n + 1); }
+        allow read: if minha() || gmv();
+        allow create, update: if minha() && (aberta() || gmv()) && nd().keys().hasOnly(['n', 'ult', 'at'])
+          && nd().n is int && passo() && nd().ult is string && nd().ult.size() <= 64 && nd().at == request.time
+          && ((c == request.auth.uid + '_img' && nd().n <= 80)
+              || (c == request.auth.uid + '_log' && nd().n <= 20000 && (resource == null || request.time > resource.data.at + duration.value(1, 's'))));
+        allow delete: if gmv();
+      }
+      // registro: cada entrada é um documento; ninguém regrava, o mestre apaga as antigas; o jogador gasta a cota _log
+      match /log/{h} { allow read: if aberta() || gmv(); allow create: if (gmv() || (joga() && cotaUsa('log', h))) && h.size() <= 40 && corpo([], 4000); allow delete: if gmv(); }
+      // imagens por hash, em pedaços de até 700 mil caracteres: só criação; o jogador gasta a cota _img (D-07)
+      match /img/{doc} {
+        allow read: if aberta() || gmv();
+        allow create: if (gmv() || (joga() && cotaUsa('img', doc))) && nd().by == request.auth.uid && nd().at == request.time && doc.size() <= 64 && (
+          (doc.matches('^h[0-9a-z]+_[0-9]{1,2}$') && nd().keys().hasOnly(['c', 'by', 'at']) && nd().c is string && nd().c.size() <= 700000)
+          || (doc.matches('^h[0-9a-z]+$') && nd().keys().hasOnly(['n', 'tam', 'by', 'at']) && nd().n is int && nd().n > 0 && nd().n <= 40 && nd().tam is int));
+        allow delete: if gmv();
+      }
+      // efêmeros (laser, sinal, régua, presença): um documento por pessoa, no máximo 1 gravação por segundo
+      match /efem/{u} {
+        allow read: if aberta() || gmv();
+        allow create, update: if signed() && request.auth.uid == u && (aberta() || gmv())
+          && nd().keys().hasOnly(['j', 'nome', 'at']) && nd().j is string && nd().j.size() <= 20000
+          && (!('nome' in nd()) || (nd().nome is string && nd().nome.size() <= 60))
+          && nd().at == request.time && (resource == null || request.time > resource.data.at + duration.value(1, 's'));
+        allow delete: if (signed() && request.auth.uid == u) || gmv();
+      }
+      // pedidos do jogador (porta, desenho, dano em inimigo, fim do próprio turno): o mestre lê, confere, aplica e apaga
+      match /pedidos/{id} {
+        allow read, delete: if gmv();
+        allow create: if joga() && id.size() <= 64 && nd().keys().hasOnly(['j', 'by', 'at', 'nome']) && nd().by == request.auth.uid
+          && nd().at == request.time && nd().j is string && nd().j.size() <= 20000 && (!('nome' in nd()) || (nd().nome is string && nd().nome.size() <= 60));
+      }
+    }
+    // Frente D (site/uso.js, painel do dono): medir com count() e amostras e fazer a triagem pela API REST com o login do dono.
+    // O dono já vê tudo no Console; pelo site ele só lê e apaga, nunca grava conteúdo de ninguém. Estas regras somam (OU) às de cima.
+    // As fichas da conta das pessoas (users/{uid}/fichas) nunca são apagadas por aqui; links e mesas só depois da confirmação na tela.
+    match /{tudo=**} { allow read: if donoSite(); }
+    match /users/{uid}/img/{doc} { allow delete: if donoSite(); }
+    match /shared/{sid} { allow delete: if donoSite(); }
+    match /shared/{sid}/{sub}/{doc} { allow delete: if donoSite() && sub in ['tokens', 'props', 'textos', 'estado', 'gm', 'log', 'img', 'efem', 'pedidos', 'cota']; }
+  }
+}
