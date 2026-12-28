@@ -163,3 +163,14 @@ test('trazer fichas: imagens separadas e arquivos anexados vêm junto', async ({
   await expect(page.locator('pre')).toHaveText('texto da nota'); await expect(page.locator('pre')).toBeVisible();
   await expect(page.getByAltText('Imagem da ficha antiga')).toHaveCount(1);
 });
+
+test('trazer fichas: recebe o link do primeiro endereço e recusa link forjado', async ({ page }) => {
+  const h = Buffer.from(JSON.stringify({ velha001: { id: 'velha001', kind: 'char', nome: 'Tōdō', niveis: ['lutador'], updated: 1 } })).toString('base64url');
+  await page.goto('/#migrar=' + h, { referer: 'https://exemplo.com/' });
+  await expect(page.getByText('nada foi trazido')).toBeVisible();
+  await page.goto('about:blank');
+  await page.goto('/#migrar=' + h, { referer: 'https://santuario-fm-onigiri.web.app/' });
+  await expect(page.getByText('Trouxemos 1 item(ns)')).toBeVisible();
+  await page.goto('/personagens');
+  await expect(page.getByRole('link', { name: 'Tōdō' })).toBeVisible();
+});

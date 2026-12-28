@@ -5,6 +5,12 @@ const aviso = ref('');
 /* quem usou o site antigo neste navegador: copia tudo para cá uma vez, sem apagar nada, e avisa */
 onMounted(async () => {
   try {
+    if (location.hash.startsWith('#migrar=')) {
+      const m = await import('./migracao/importar'), r = await m.importarDoLink(location.hash.slice(8), document.referrer);
+      history.replaceState(history.state, '', location.pathname);
+      aviso.value = r ? `Trouxemos ${r.guardadas} item(ns) do endereço antigo para este navegador. Baixe uma cópia para não depender só dele.` : 'Este link não veio do endereço antigo do site, então nada foi trazido.';
+      return;
+    }
     if (localStorage.getItem('fm-trazido') || !(localStorage.getItem('fm:dev') || localStorage.getItem('fm:ns') || localStorage.getItem('santuario:v1'))) return;
     const { importarDoNavegador } = await import('./migracao/importar');
     const r = await importarDoNavegador();

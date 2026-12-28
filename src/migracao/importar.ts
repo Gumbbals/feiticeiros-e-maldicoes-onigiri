@@ -5,7 +5,7 @@ import { adaptadorLocal } from '../dados/local';
 import { reconhecerLink, tipoDoArquivo } from '../documentos/fontes';
 import type { Documento } from '../regras/personagem';
 import { converterFicha } from './legado';
-import { anexosDoNavegador, fichasDoNavegador } from './navegador';
+import { anexosDoNavegador, fichasDoNavegador, maisNovas } from './navegador';
 
 type Obj = Record<string, unknown>;
 export interface Importacao { guardadas: number; personagens: number; repetidos: number }
@@ -43,3 +43,14 @@ export async function importar(lista: Obj[]): Promise<Importacao> {
   return r;
 }
 export const importarDoNavegador = async () => importar(await fichasDoNavegador());
+
+const ENDERECO_ANTIGO = 'https://santuario-fm-onigiri.web.app/';
+/** O primeiro endereço do site redireciona com as fichas no link (#migrar=). Só vale vindo de lá: outro site poderia forjar o link. */
+export async function importarDoLink(dados: string, origem: string): Promise<Importacao | null> {
+  if (!origem.startsWith(ENDERECO_ANTIGO)) return null;
+  const bytes = Uint8Array.from(atob(dados.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const o = JSON.parse(new TextDecoder().decode(bytes)) as Record<string, Obj>;
+  const lista = Object.entries(o).filter(([k, e]) => /^[\w-]{1,80}$/.test(k) && e && typeof e === 'object' && typeof e.kind === 'string')
+    .map(([k, e]) => ({ ...e, id: e.kind === 'meta' ? 'meta-endereco-antigo' : k }));
+  return importar(maisNovas([...await idb.todos<Obj>('antigas'), ...lista]));
+}
