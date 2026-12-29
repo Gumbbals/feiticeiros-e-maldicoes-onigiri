@@ -17,9 +17,9 @@ export function arrumaK(k) {
   return k;
 }
 export function ndRange(p) { const ks = Object.keys(S.gm[p].vida).map(Number); return [Math.min(...ks), Math.max(...ks)]; }
-/** ficha pronta do Grimório: os números são os do documento original e valem no lugar da conta */
+/** ficha pronta do Grimório: os números são os da ficha original e valem no lugar da conta */
 function fixa(t, q) {
-  const x = t.fixo, v = (n, d) => ({ ...d, total: n, parts: [], parcelas: [['Valor da ficha original', n]] }), o = { ...q, simple: true };
+  const x = t.fixo, v = (n, d) => ({ ...d, total: n, parts: [], parcelas: [['Valor da ficha original', n]] }), o = { ...q, nd: +t.nd || q.nd, simple: true };
   for (const [k, c] of [['pv', 'pv'], ['def', 'def'], ['cd', 'cd'], ['acerto', 'acerto'], ['aten', 'aten'], ['ini', 'ini']]) if (x[k] != null) o[c] = v(+x[k] || 0, q[c]);
   if (x.tr) o.tr = Object.fromEntries(Object.entries(x.tr).map(([n, b]) => [n, v(+b || 0, {})]));
   for (const k of ['pe', 'rd', 'rdIrr', 'ign', 'guarda']) o[k] = +x[k] || 0; o.pvtAtk = +x.pvt || 0; if (x.ac) o.ac = x.ac; if (x.desl != null) o.desl = +x.desl; o.dn = null; return o;

@@ -80,7 +80,7 @@ A.iniN=t=>{const c=cbAtual();c.ini[+t.dataset.i].ini=+t.value||0;ordem(c);salvaM
 A.iniVez=()=>{const c=cbAtual();if(!c.ini.length)return;c.andou=true;c.vez++;if(c.vez>=c.ini.length){c.vez=0;c.rodada++}salvaM()};
 A.iniL=()=>{const c=cbAtual();for(const x of c.ini){if(x.k)x.k.rec=null;const F=x.fid&&Q.FC.find(y=>y.id==x.fid);x.ini=R.d(20)+(x.k?iniDe(x.k):F?.ini||0)}c.rodada=1;c.andou=false;ordem(c);salvaM();aviso('Iniciativa rolada de novo, ameaças com a vida cheia')};
 A.iniF=()=>{const c=cbAtual();let n=0;for(const x of Q.FC)if(!c.ini.some(y=>y.fid==x.id)){c.ini.push({id:N.nid(8),fid:x.id,nome:x.nome,ini:R.d(20)+x.ini});n++}ordem(c);salvaM();aviso(n?`${n} ficha${n>1?'s':''} na iniciativa`:'As fichas já estão todas aí')};
-export function fazAm(q){const k=q[0]=='A'?structuredClone(S.d.ameacas[q.slice(1)]):q[0]=='G'?copiaGM(q.slice(1)):modelo(q.slice(1),nG()||1);k.rec=null;if(k.foto?.[0]!='/')delete k.foto;return k}
+export function fazAm(q){const k=q[0]=='A'?structuredClone(S.d.ameacas[q.slice(1)]):q[0]=='G'?copiaGM(q.slice(1)):modelo(q.slice(1),nG()||1);k.rec=null;if(k.foto?.[0]!='/'&&!k.gm)delete k.foto;return k}
 /** nível do grupo no combate aberto: o que o Narrador escreveu, ou a média das fichas */
 const nG=()=>{const c=cbAtual(),F=Q.FC;return+c?.nivelG||(F.length?Math.round(F.reduce((a,x)=>a+x.nivel,0)/F.length):0)};
 A.iniP=t=>{const c=cbAtual(),k=fazAm(t.dataset.k);const n=c.ini.filter(x=>x.nome.replace(/ \d+$/,'')==k.nome).length,x={id:N.nid(8),nome:k.nome+(n?' '+(n+1):''),ini:R.d(20)+iniDe(k),k};k.id=x.id;c.ini.push(x);ordem(c);salvaM();aviso(`${e(x.nome)}: iniciativa ${x.ini}`)};

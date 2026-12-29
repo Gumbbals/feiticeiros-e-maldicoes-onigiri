@@ -9,3 +9,5 @@ playwright-report/
 .env
 # artes do mangá: só entram na publicação
 public/img2/
+# fichas do fichafm.com.br: são do autor delas e só entram na publicação
+public/data/criaturas.json
