@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Auditoria de qualidade: 21 critérios de 0 a 100, mínimo 95 em cada (docs/PROMPT.md, seção 7).
+/* Auditoria de qualidade: 23 critérios de 0 a 100, mínimo 95 em cada (docs/PROMPT.md, seção 7).
    Lê os relatórios do CI (cobertura, Playwright, build) e mede o que dá para medir sem pessoa.
    Critério sem medição ainda fica "pendente" com nota 0: nada é dado como bom sem prova.
    QUALIDADE_BLOQUEIA=1 faz o comando falhar se algum critério bloqueante ficar abaixo de 95. */
@@ -57,6 +57,7 @@ const C = [
   ['Desempenho', 1, P(desempenho, `JS na abertura: ${(jsAbertura / 1024).toFixed(1)} KB gzip (meta 150 KB)`)],
   ['Celular', 1, P(passa(/celular/), 'rotas a 360 px sem rolagem horizontal')],
   ['Design próprio e consistente', 1, P(100 - coresCruas.length * 10, `${coresCruas.length} cores cruas fora dos tokens`)],
+  ['Leitura no celular', 2, P(passa(/leitura/) === 100 && (unitOk?.testResults ?? []).some(t => /texto\.test/.test(t.name) && t.status === 'passed') ? 100 : 0, 'todo texto do livro dividido em tópicos, botões com 44 px e nada em cima do próximo passo')],
   ['Clareza do texto', 1, P(tx ? 100 - tx.achados.length * 5 : 0, tx ? `${tx.textos} textos pela lista de checagem, ${tx.achados.length} fora` : 'npm run textos não rodou')],
   ['Robustez offline', 1, P(passa(/offline|antigo somem/), 'a ficha abre sem internet depois da primeira visita')],
   ['Qualidade de código', 1, P((lint ? 35 : 0) + (tipos ? 35 : 0) + (cobMedia >= 85 ? 30 : cobMedia / 85 * 30), `lint ${lint ? 'ok' : 'falhou'}, tipos ${tipos ? 'ok' : 'falhou'}, cobertura ${cobMedia.toFixed(1)}%`)],

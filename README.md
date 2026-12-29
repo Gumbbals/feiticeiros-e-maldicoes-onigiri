@@ -18,7 +18,7 @@ npm run e2e          # telas, celular, sem internet e acessibilidade
 npm run test:regras  # permissões do Firestore no emulador
 npm run e2e:conta    # duas contas numa campanha, no emulador
 npm run textos       # lista de checagem dos textos das telas
-npm run qualidade    # auditoria de 21 critérios
+npm run qualidade    # auditoria de 23 critérios
 ```
 
 ## Publicação

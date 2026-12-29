@@ -88,6 +88,16 @@ test('celular: nenhuma tela rola para o lado em 360 px', async ({ page }) => {
   test.setTimeout(60_000); await page.setViewportSize({ width: 360, height: 760 }); const id = await criarFicha(page); const cabe = async (r: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0); await cabe('ficha');
   for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/trazer-fichas', `/criar/${id}/conceito`, `/criar/${id}/atributos`, `/criar/${id}/pericias`, `/criar/${id}/habilidades`, `/forja/${id}`, `/forja/expansao/${id}`, `/forja/confronto/${id}`, `/forja/equipamento/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await page.waitForTimeout(150); await cabe(r); }
 });
+test('leitura: no celular nenhum texto fica amontoado, todo botão tem 44 px e nada cobre o próximo passo', async ({ page }) => {
+  test.setTimeout(90_000); await page.setViewportSize({ width: 393, height: 851 }); const id = await criarFicha(page); const ruins: string[] = [];
+  for (const r of ['/livro', '/feiticeiros', `/criar/${id}/conceito`, `/criar/${id}/habilidades`, `/criar/${id}/pericias`, `/feiticeiro/${id}`, `/forja/${id}`, `/forja/equipamento/${id}`]) {
+    await page.goto(r); await expect(page.locator('#tela h1, #tela h2').first()).toBeAttached(); await page.waitForTimeout(250);
+    ruins.push(...await page.evaluate(rota => { document.querySelectorAll<HTMLDetailsElement>('#tela details').forEach(d => { d.open = true; }); const visto = (x: Element) => { const q = x.getBoundingClientRect(); return q.width > 0 && q.height > 0; }, L: string[] = [];
+      document.querySelectorAll('#tela p,#tela li').forEach(x => { if (visto(x) && !x.querySelector('p,li,label,button') && (x.textContent ?? '').trim().length > 420) L.push(`${rota} texto longo: ${x.textContent!.trim().slice(0, 50)}`); });
+      document.querySelectorAll('#tela button,#tela a.bt,#tela select').forEach(x => { if (visto(x) && x.getBoundingClientRect().height < 43.5) L.push(`${rota} botão baixo: ${x.getAttribute('aria-label') ?? x.textContent!.trim()}`); }); return L; }, r)); }
+  expect(ruins).toEqual([]);
+  await page.goto(`/criar/${id}/conceito`); await expect(page.locator('ul.top li').first()).toContainText('Bônus em Atributo'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.getByRole('button', { name: 'Próximo: Atributos' }).click(); await expect(page).toHaveURL(/atributos$/);
+});
 test('exportar e importar: a cópia baixada devolve a ficha', async ({ page, browser }) => {
   await criarFicha(page, 'Megumi'); await page.waitForTimeout(900); await page.goto('/feiticeiros'); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a=expTudo]').first().click()]); const arq = await dl.path();
   const cx = await browser.newContext(), p2 = await cx.newPage(); await p2.goto('http://localhost:4173/feiticeiros'); await p2.waitForTimeout(400); const [fc] = await Promise.all([p2.waitForEvent('filechooser'), p2.getByRole('button', { name: 'Importar' }).first().click()]); await fc.setFiles(arq); await expect(p2.getByText('Importado: 1 ficha')).toBeVisible(); await expect(p2.getByText('Megumi').first()).toBeVisible(); await cx.close();

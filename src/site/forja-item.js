@@ -1,12 +1,12 @@
 /* Forja de Equipamentos: /forja/equipamento[/{ficha}] */
-import { $, e, bt, A, N, R, aviso } from './ui.js'; import { S, vai } from './app.js'; import { ENC, calcArma, calcArmadura, item, normaliza, novoEq } from './forja-equip.js';
+import { $, e, bt, A, N, R, aviso, corrido } from './ui.js'; import { S, vai } from './app.js'; import { ENC, calcArma, calcArmadura, item, normaliza, novoEq } from './forja-equip.js';
 const LS = 'fm:forjaEq', GRAUS = ['4º Grau', '3º Grau', '2º Grau', '1º Grau', 'Grau Especial'], ABAS = [['arma', 'Arma'], ['armadura', 'Revestimento'], ['escudo', 'Escudo'], ['item', 'Item de custo'], ['enc', 'Encantamento']];
 let F = null, fid = '';
 const le = () => { try { return normaliza(JSON.parse(localStorage.getItem(LS) || 'null')); } catch { return novoEq(); } }, guarda = () => { try { localStorage.setItem(LS, JSON.stringify(F)); } catch { /* sem espaço: segue sem rascunho */ } };
 const T = () => R.L.forja, ficha = () => S.d.feiticeiros[fid], mods = () => ficha() ? R.calc(ficha()).M : {};
 const sel = (k, l, O) => `<label class="campo"><span>${l}</span><select data-eq="${k}">${O.map(([v, n]) => `<option value="${e(v)}" ${String(F[k]) === String(v) ? 'selected' : ''}>${e(n)}</option>`).join('')}</select></label>`;
 const num = (k, l, a, b) => `<label class="campo"><span>${l}</span><input type="number" inputmode="numeric" min="${a}" max="${b}" data-eq="${k}" value="${F[k]}"></label>`, txt = (k, l, pl = '') => `<label class="campo"><span>${l}</span><input type="text" maxlength="120" data-eq="${k}" value="${e(F[k])}" placeholder="${e(pl)}"></label>`;
-const mais = (n, v) => v ? `${n} (${R.sin(v)})` : n, seg = (L, v, a) => `<div class="seg" style="flex-wrap:wrap">${L.map(([k, n]) => `<button type="button" data-a="${a}" data-k="${k}" aria-pressed="${String(v) === String(k)}">${n}</button>`).join('')}</div>`;
+const mais = (n, v) => v ? `${n} (${R.sin(v)})` : n, seg = (L, v, a) => `<div class="seg${L.length === 5 ? ' cinco' : ''}">${L.map(([k, n]) => `<button type="button" data-a="${a}" data-k="${k}" aria-pressed="${String(v) === String(k)}">${n}</button>`).join('')}</div>`;
 const metros = v => String(1.5 * v).replace('.', ',') + ' m';
 const FORM = {
   arma: () => `${txt('nome', 'Nome da arma')}<fieldset><legend>Propriedades</legend><div class="lin" style="gap:8px">${T().props.map(([n, v]) => `<button type="button" class="bt mi ${F.props.includes(n) ? 'pr' : ''}" data-a="eqProp" data-k="${n}" aria-pressed="${F.props.includes(n)}">${mais(n, v)}</button>`).join('')}</div><p class="mu">O número é quantos níveis de dano a propriedade dá ou gasta.</p></fieldset>
@@ -23,8 +23,8 @@ function resultado() {
   if (F.aba === 'enc') { const m = Math.floor(F.ac / 2); return `<h3>Com modificador ${R.sin(F.ac)}</h3><ul class="ff-cl">${[...ENC.map(([a, d]) => [a, R.sin(Math.floor(F.ac / d))]), ['Deslocamento', metros(m)], ['Alcance', metros(m)]].map(([a, v]) => `<li class="lin"><span class="cres">${a}</span><b>${v}</b></li>`).join('')}</ul>`; }
   let h = '';
   if (F.aba === 'arma') { const k = calcArma(F, T()); h = `<p class="num">${F.des ? `+${k.niveis} no desarmado` : k.dano}</p><p>Crítico ${F.crit}, alcance ${k.alc} m, ${k.peso} ${k.peso > 1 ? 'espaços' : 'espaço'}</p><p class="mu">${F.des ? '' : `Dado do custo: ${k.base}. `}Propriedades gastam ${k.gasto} e dão ${k.ganho}: ${k.red ? `o dano desce ${k.red} ${k.red > 1 ? 'níveis' : 'nível'}` : 'o dano fica igual'}.</p><p>${k.lista.join(', ') || 'Sem propriedades'}</p>${k.w.map(w => `<p class="${w[0] === 'bloqueio' ? 'ff-bad' : 'mu'}">${e(w[1])}</p>`).join('')}`; }
-  else if (F.aba === 'armadura') h = `<p class="num">Defesa ${R.sin(calcArmadura(F, T()).def)}</p><p>${i.pen ? `${i.pen} em perícias de Destreza` : 'Sem penalidade'}</p><p>${e(i.desc)}</p>`;
-  else if (F.aba === 'escudo') h = `<p class="num">RD ${i.rd}</p><p>${i.pen} em perícias de Destreza</p>`; else h = i.erro ? `<p class="ff-bad">${e(i.erro)}</p>` : `<p>${e(i.desc)}</p>`;
+  else if (F.aba === 'armadura') h = `<p class="num">Defesa ${R.sin(calcArmadura(F, T()).def)}</p><p>${i.pen ? `${i.pen} em perícias de Destreza` : 'Sem penalidade'}</p>${corrido(i.desc)}`;
+  else if (F.aba === 'escudo') h = `<p class="num">RD ${i.rd}</p><p>${i.pen} em perícias de Destreza</p>`; else h = i.erro ? `<p class="ff-bad">${e(i.erro)}</p>` : `${corrido(i.desc)}`;
   const L = Object.values(S.d.feiticeiros);
   return `<h3>${n}</h3>${h}<div class="pil esp">${L.length ? `<label class="campo"><span>Ficha que recebe</span><select id="eq-ficha"><option value="">Escolha</option>${L.map(f => `<option value="${f.id}" ${f.id === fid ? 'selected' : ''}>${e(f.nome || 'Sem nome')}</option>`).join('')}</select></label>${bt('eqPoe', 'Pôr no inventário', { c: 'pr' })}` : ''}${bt('eqHb', 'Guardar na homebrew')}${bt('eqZera', 'Começar de novo', { c: 'li' })}</div>`;
 }

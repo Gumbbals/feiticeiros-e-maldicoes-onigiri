@@ -20,6 +20,8 @@ export async function rota(){
 A.recarrega=()=>location.reload();
 A.vai=t=>vai(t.dataset.u);
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="/"]');if(!a||a.dataset.a||ev.ctrlKey||ev.metaKey||ev.shiftKey||a.target)return;ev.preventDefault();vai(a.getAttribute('href'))});
+/* no celular o botão de dados sai da frente enquanto a pessoa desce lendo e volta quando ela sobe */
+let yAntes=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-yAntes)<12)return;document.body.classList.toggle('desce',y>yAntes&&y>120);yAntes=y},{passive:true});
 $('.pula').addEventListener('click',ev=>{ev.preventDefault();T.focus()});addEventListener('popstate',rota);
 const DE={criar:'feiticeiros',feiticeiro:'feiticeiros',personagens:'feiticeiros',personagem:'feiticeiros','trazer-fichas':'feiticeiros',campanha:'campanhas',escudo:'campanhas',mesa:'campanhas',convite:'campanhas',ameaca:'ameacas',hb:'homebrew',forja:'homebrew',acervo:'homebrew'};
 const prontas=()=>Object.values(S.d.feiticeiros).filter(f=>f.extras?.pronta||f.extras?.done);

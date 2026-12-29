@@ -86,7 +86,7 @@ Apagar o site antigo de F&M e, no lugar dele, construir do zero um site de ficha
 3. Importar para o formato novo. As fichas antigas continuam abríveis até a conferência terminar.
 4. Só depois da conferência e da autorização do dono, apagar as coleções antigas.
 
-## 7. Auditoria de qualidade contínua: 21 critérios, de 0 a 100, mínimo de 95 em cada
+## 7. Auditoria de qualidade contínua: 23 critérios, de 0 a 100, mínimo de 95 em cada
 O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma rodada semanal agendada. Um critério abaixo de 95 **bloqueia o deploy**, exceto o 21, que só gera alerta.
 
 | # | Critério | Como medir (automático sempre que possível) |
@@ -141,7 +141,7 @@ O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma
 8. **Auditoria contínua:** corrigir tudo o que ficar abaixo de 95, em blocos, sem esperar "continue".
 
 ## 10. Definição de pronto
-- Todos os 21 critérios em 95 ou mais em duas rodadas seguidas.
+- Todos os 23 critérios em 95 ou mais em duas rodadas seguidas.
 - Backup entregue e fichas migradas, sem perda.
 - Site novo no endereço atual.
 - Cloud Shell do projeto vazio.

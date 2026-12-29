@@ -144,7 +144,7 @@ export function avisos(c: Personagem, k = calcular(c)): Array<[NivelAviso, strin
   if (!rs) { const esp = Math.floor(k.n / 2) + (k.n >= 10 ? 1 : 0) + (k.n >= 20 ? 1 : 0);
     const tot = (Object.keys(APTIDOES) as Aptidao[]).reduce((s, a) => s + (+c.apt[a] || 0), 0);
     if (tot > esp) w.push(['conf', `Níveis de aptidão: ${tot} distribuídos, mas o nível ${k.n} dá ${esp} (LR p.173).`]);
-    else if (tot < esp) w.push(['info', `Você tem ${esp - tot} nível(is) de aptidão para distribuir (LR p.173).`]);
+    else if (tot < esp) w.push(['info', `Você tem ${esp - tot} ${esp - tot === 1 ? 'nível' : 'níveis'} de aptidão para distribuir (LR p.173).`]);
     for (const a of Object.keys(APTIDOES) as Aptidao[]) if ((+c.apt[a] || 0) > 5) w.push(['aviso', `${APTIDOES[a]} ${c.apt[a]}: os níveis de aptidão vão até 5 (LR p.173).`]); }
   if (!c.nome) w.push(['info', 'A ficha ainda não tem nome.']);
   return w;
