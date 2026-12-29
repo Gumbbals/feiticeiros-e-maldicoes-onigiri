@@ -147,3 +147,35 @@ O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma
 - Cloud Shell do projeto vazio.
 - Deploy só pelo GitHub.
 - README em português, curto, dizendo como rodar, como publicar e de quem são os direitos.
+
+## 11. Carregamento e prévia do link
+
+### 11.1 Relógio vitoriano
+**Objetivo:** nenhuma espera do site é uma tela vazia ou um texto solto. Toda espera mostra o mesmo relógio, desenhado para este projeto.
+
+**Desenho** (referência escolhida pelo dono: relógio em espiral infinita, em preto e branco)
+- Algarismos romanos claros sobre preto, em uma espiral que cresce 1,95 vez por volta e some no centro e na borda.
+- Trilho de 60 minutos com triângulos nas horas, ramo de folhas gravado entre dois filetes e um ponteiro de espada por volta.
+- Movimento: a espiral gira 360° enquanto cresce 1,95 vez em 7 s. O fim é igual ao começo, então o laço não tem emenda.
+- Uma volta desenhada em vetor e repetida em escala: nítida em qualquer tela. É um desenho novo; a foto de referência não entra no site.
+
+**Onde**
+- Já vem pronto no HTML: aparece antes de o JavaScript baixar e sem internet.
+- Telas inteiras usam `relogio(texto)`; painéis e janelas usam `relogioMini(texto)`; botões que esperam a internet usam `gira(botão)`.
+- O texto diz o que está abrindo ("Abrindo a Forja…").
+
+**Regras**
+- O relógio nunca atrasa a tela: some assim que o conteúdo chega.
+- Só `transform` é animado. Com "reduzir movimento" ligado, ele fica parado e o texto avisa.
+- Leitor de tela anuncia o texto uma vez (`role="status"`).
+
+### 11.2 Prévia do link
+**Objetivo:** colar um link do site no Discord, WhatsApp ou X mostra um cartão com título, texto e imagem grande daquela página.
+
+- Uma entrada por grupo de rotas em `ferramentas/previas.mjs`; `npm run previas` refaz as imagens (1200x630) e as rotas do `firebase.json`.
+- Título com até 70 letras, texto com até 160, imagem com menos de 300 KB.
+- A imagem se entende no tamanho de um celular: uma frase grande, o relógio e um print real do site.
+- Link de convite fala com quem foi convidado.
+- Nome de ficha, de jogador ou de campanha nunca aparece na prévia: ela é pública.
+
+**Pronto quando:** `tests/unit/previas.test.ts` e o teste "carregamento" passam, e o cartão aparece certo no Discord.

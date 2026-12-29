@@ -1,5 +1,5 @@
 /* Homebrew e consulta ao livro. */
-import{guarda,$,e,ic,bt,A,X,R,N,vazio,cab,campo,escolha,janela,fecha,confirma,aviso,baixa,corrido,tabelas,neg}from'./ui.js';
+import{relogio}from'./relogio.js';import{guarda,$,e,ic,bt,A,X,R,N,vazio,cab,campo,escolha,janela,fecha,confirma,aviso,baixa,corrido,tabelas,neg}from'./ui.js';
 import{S,G,vai,rota}from'./app.js';import{formDoc,leitor,deOnde}from'./doc.js';import{formFeitico,cartaoFeitico,catalogo}from'./partes.js';
 const chave=t=>neg(t).replace(/\n/g,'<br>');
 const TI={tecnica:['Técnica','Técnicas'],feitico:['Feitiço','Feitiços'],habilidade:['Habilidade','Habilidades'],item:['Item','Itens'],documento:['Documento','Documentos']};
@@ -13,7 +13,7 @@ A.buscaH=t=>{qh=t.value;$('#lh').innerHTML=listaH()};A.compH=t=>{const h=S.d.hom
 A.tipoH=t=>{th=t.dataset.k;rota()};
 A.novoH=()=>janela(()=>({t:'Criar homebrew',c:`<div class="pil">${Object.entries(TI).map(([k,v])=>bt('novoH2',v[0],{d:{k}})).join('')}</div>`}),{cl:'peq'});
 A.novoH2=t=>{const k=t.dataset.k;fecha();if(k=='documento')return formDoc(null,h=>vai('/hb/'+h.id));if(k=='feitico')return formFeitico(null,v=>{const h=N.salvar('homebrew',{...v,tipo:'feitico'},true);vai('/hb/'+h.id)});const h=N.salvar('homebrew',k=='tecnica'?{tipo:k,nome:'',atr:'INT',func:'',f:[]}:k=='item'?{tipo:k,nome:'',ti:'especial',custo:1,esp:1,tx:''}:{tipo:k,nome:'',onde:'habs',tx:''},true);vai('/hb/'+h.id)};
-export async function hb(t,p){let h=S.d.homebrew[p[0]];const meu=!!h;if(!h){if(!S.pronto){t.innerHTML='<p class="espera">Buscando…</p>';t.dataset.espera=1;return}return t.innerHTML=vazio('Esta homebrew não está neste aparelho.','<a class="bt" href="/homebrew"><span>Ver homebrew</span></a>')}
+export async function hb(t,p){let h=S.d.homebrew[p[0]];const meu=!!h;if(!h){if(!S.pronto){t.innerHTML=relogio('Buscando…');t.dataset.espera=1;return}return t.innerHTML=vazio('Esta homebrew não está neste aparelho.','<a class="bt" href="/homebrew"><span>Ver homebrew</span></a>')}
   X.o=h;X.mudou=()=>{if(meu)N.salvar('homebrew',h);ver()};X.digita=()=>meu&&N.salvar('homebrew',h);
   const F=()=>`<div class="lin esp"><h2 class="cres">Feitiços</h2>${meu?bt('hF','Escrever feitiço',{i:'plus',c:'mi pr'}):''}</div><div class="esp" style="margin-top:10px">${(h.f||[]).map((s,i)=>`<details><summary><h3>${e(s.nome)}</h3><span class="tag">${R.nvTxt(s)}</span></summary><div class="de">${cartaoFeitico(s)}${meu?`<div class="lin">${bt('hF','Editar',{i:'pencil',c:'mi',d:{i}})}${bt('hX','Apagar',{i:'trash-2',c:'mi',d:{i}})}</div>`:''}</div></details>`).join('')||'<p class="mu">No primeiro nível, uma técnica tem dois feitiços.</p>'}</div>`;
   const fichas=()=>Object.values(S.d.feiticeiros).filter(f=>f.extras?.pronta||f.extras?.done);

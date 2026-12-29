@@ -1,5 +1,5 @@
 /* Trazer as fichas do site antigo: deste navegador, da conta ou do link do endereço antigo. Nada é apagado na origem. */
-import { $, e, ic, bt, A, Fm, R, N, cab, aviso, vazio } from './ui.js';
+import{relogio}from'./relogio.js';import { $, e, ic, bt, A, Fm, R, N, cab, aviso, vazio } from './ui.js';
 import { S, vai, rota } from './app.js'; import { idb } from '../dados/idb';
 import { importar, importarDoNavegador, importarDoLink } from '../migracao/importar'; import { fichasDoNavegador, maisNovas, imagensFaltando } from '../migracao/navegador';
 const NOMES = { char: ['ficha', 'fichas'], threat: ['ameaça', 'ameaças'], summon: ['invocação', 'invocações'], campaign: ['campanha', 'campanhas'], mapa: ['mapa', 'mapas'], item: ['item', 'itens'] }, le = k => { try { return localStorage.getItem(k); } catch { return null; } }, poe = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* sem localStorage */ } };
@@ -9,8 +9,8 @@ const conta = L => { const c = {}; for (const x of L) { const k = NOMES[x.kind] 
 async function procura() { achadas = maisNovas([...await idb.todos('antigas'), ...await fichasDoNavegador()]); }
 async function guarda(L) { const r = await importar(L); poe('fm-trazido', String(Date.now())); await N.recarrega(); return r; }
 export async function trazer(t) {
-  if (!S.pronto) { t.dataset.espera = 1; t.innerHTML = '<p class="espera">Abrindo…</p>'; return; }
-  if (!achadas) { t.innerHTML = '<p class="espera">Procurando as fichas antigas neste navegador…</p>'; try { await procura(); } catch (x) { console.error('[trazer]', x); achadas = []; erro = 'Não deu para ler as fichas antigas deste navegador.'; } }
+  if (!S.pronto) { t.dataset.espera = 1; t.innerHTML = relogio('Abrindo…'); return; }
+  if (!achadas) { t.innerHTML = relogio('Procurando as fichas antigas neste navegador…'); try { await procura(); } catch (x) { console.error('[trazer]', x); achadas = []; erro = 'Não deu para ler as fichas antigas deste navegador.'; } }
   const F = achadas, si = imagensFaltando(F), fora = F.filter(x => ['campaign', 'mapa'].includes(x.kind));
   t.innerHTML = cab('cab-feiticeiros.webp', 'Trazer do site antigo', 'As suas fichas, ameaças e invocações vêm inteiras. O que estava lá continua lá.', `<a class="bt" href="/feiticeiros"><span>Ver minhas fichas</span></a>`) + `<div class="cx esp pil" style="max-width:760px">${erro ? `<p class="caixa" role="alert">${e(erro)}</p>` : ''}${msg ? `<p class="caixa" role="status">${e(msg)}</p>` : ''}
   <div class="pai"><h3>Neste navegador</h3>${F.length ? `<p>Achamos ${conta(F)}.</p>${si ? `<p class="mu">${si} ${si > 1 ? 'imagens estão' : 'imagem está'} só na conta. Entre abaixo para completar.</p>` : ''}<div class="lin">${bt('trAqui', 'Trazer tudo', { i: 'download', c: 'pr' })}${bt('expTudo', 'Baixar cópia de tudo', { i: 'upload' })}</div>` : '<p class="mu">Nenhuma ficha antiga neste navegador. Se você usava a conta, entre abaixo.</p>'}</div>

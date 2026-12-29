@@ -8,6 +8,82 @@
     ],
     "rewrites": [
       {
+        "source": "/feiticeiros",
+        "destination": "/p/feiticeiros.html"
+      },
+      {
+        "source": "/feiticeiro/**",
+        "destination": "/p/feiticeiros.html"
+      },
+      {
+        "source": "/criar/**",
+        "destination": "/p/feiticeiros.html"
+      },
+      {
+        "source": "/campanhas",
+        "destination": "/p/campanhas.html"
+      },
+      {
+        "source": "/campanha/**",
+        "destination": "/p/campanhas.html"
+      },
+      {
+        "source": "/escudo/**",
+        "destination": "/p/campanhas.html"
+      },
+      {
+        "source": "/mesa/**",
+        "destination": "/p/campanhas.html"
+      },
+      {
+        "source": "/convite/**",
+        "destination": "/p/convite.html"
+      },
+      {
+        "source": "/ameacas",
+        "destination": "/p/ameacas.html"
+      },
+      {
+        "source": "/ameaca/**",
+        "destination": "/p/ameacas.html"
+      },
+      {
+        "source": "/forja",
+        "destination": "/p/forja.html"
+      },
+      {
+        "source": "/forja/**",
+        "destination": "/p/forja.html"
+      },
+      {
+        "source": "/livro",
+        "destination": "/p/livro.html"
+      },
+      {
+        "source": "/livro/**",
+        "destination": "/p/livro.html"
+      },
+      {
+        "source": "/homebrew",
+        "destination": "/p/homebrew.html"
+      },
+      {
+        "source": "/homebrew/**",
+        "destination": "/p/homebrew.html"
+      },
+      {
+        "source": "/hb/**",
+        "destination": "/p/homebrew.html"
+      },
+      {
+        "source": "/acervo",
+        "destination": "/p/homebrew.html"
+      },
+      {
+        "source": "/acervo/**",
+        "destination": "/p/homebrew.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

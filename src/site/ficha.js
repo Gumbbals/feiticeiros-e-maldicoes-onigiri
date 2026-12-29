@@ -1,5 +1,5 @@
 /* A ficha em jogo. */
-import { guarda, $, $$, e, ic, bt, A, X, Fm, D, R, N, foto, vazio, campo, escolha, marca, janela, redesenha, fecha, confirma, aviso, copia, rola20, rolaExpr, mostra, parteD20, parteDado, corrido } from './ui.js';
+import{relogio}from'./relogio.js';import { guarda, $, $$, e, ic, bt, A, X, Fm, D, R, N, foto, vazio, campo, escolha, marca, janela, redesenha, fecha, confirma, aviso, copia, rola20, rolaExpr, mostra, parteD20, parteDado, corrido } from './ui.js';
 import { S, G, vai, salvo } from './app.js'; import { abreTrilha, trilhas, trilhasDe, cartaoHab, doLivro, origemTextos, listaFeiticos, botoesFeitico, blocoTec, cartaoFeitico, listaInv, tabelaAtr, tabelaNiveis, avisosHtml, aptidoes, passo, src } from './partes.js';
 import { janelaDocs, reabre, fechaDoc } from './doc.js'; import { blocoInv, editorInv, novaInv, Acha, calcInv } from './criatura.js';
 let f = null, aba = 'combate', ed = '', aba0 = '';
@@ -8,7 +8,7 @@ export const resumo = x => { const c = R.calc(x); return { nome: x.nome || '', f
 const ABAS = [['combate', 'Combate'], ['feiticos', 'Feitiços'], ['habilidades', 'Habilidades'], ['inventario', 'Inventário'], ['invocacoes', 'Invocações'], ['evolucao', 'Evolução'], ['descricao', 'Descrição']];
 export function ficha(t, p) {
   const id = p[0]; G.limpa.push(() => fechaDoc(true)); if (aba0 !== id) { aba0 = id; aba = innerWidth <= 800 ? 'ficha' : 'combate'; ed = ''; }
-  const x = S.d.feiticeiros[id]; if (!x) { t.dataset.espera = 1; t.innerHTML = S.pronto ? vazio('Esta ficha não está neste aparelho.', '<a class="bt" href="/feiticeiros"><span>Ver minhas fichas</span></a>') : '<p class="espera">Buscando a ficha…</p>'; return; }
+  const x = S.d.feiticeiros[id]; if (!x) { t.dataset.espera = 1; t.innerHTML = S.pronto ? vazio('Esta ficha não está neste aparelho.', '<a class="bt" href="/feiticeiros"><span>Ver minhas fichas</span></a>') : relogio('Buscando a ficha…'); return; }
   if (location.pathname.startsWith('/personagem')) history.replaceState({}, '', '/feiticeiro/' + id);
   const abre = y => { f = R.arruma(y); X.o = f; D.de = f; pinta(); }; X.mudou = () => { N.salvar('feiticeiros', f); pinta(); }; X.digita = () => N.salvar('feiticeiros', f); Acha.f = k => xs().invocs.find(q => q.id === k); Acha.salva = () => X.mudou();
   abre(x); reabre(f); G.limpa.push(N.ouvir(o => { const n = S.d.feiticeiros[id]; if (o === 'dados' && n && n !== f && !t.contains(document.activeElement?.closest('input,textarea'))) abre(n); }));

@@ -1,5 +1,5 @@
 /* Ameaças: modelos por patamar, as suas, e as invocações soltas. */
-import { guarda, e, ic, bt, A, X, R, N, foto, vazio, cab, confirma, aviso, baixa } from './ui.js';
+import{relogio}from'./relogio.js';import { guarda, e, ic, bt, A, X, R, N, foto, vazio, cab, confirma, aviso, baixa } from './ui.js';
 import { S, vai, rota } from './app.js'; import { Acha, blocoAm, blocoInv, editorAm, editorInv, novaAmeaca, novaInv, distribui, pvAgora, calcThreat, PATAMAR, ndRange } from './criatura.js';
 let ba = '', pA = '';
 const IM = { lacaio: 'nasc-maldicao', capanga: 'via-MD', comum: 'via-CZ', desafio: 'via-LF', calamidade: 'via-DO' }, OQ = { lacaio: 'Cai rápido e vem em grupo.', capanga: 'Aguenta um pouco mais e ameaça em número.', comum: 'Luta de igual para igual com alguém do grupo.', desafio: 'Enfrenta o grupo inteiro.', calamidade: 'O grande confronto de um arco.' };
@@ -16,7 +16,7 @@ A.buscaA = t => { ba = t.value; rota(); }; A.patA = t => { pA = t.dataset.k; rot
 const cria = k => { N.salvar('ameacas', k, true); vai('/ameaca/' + k.id); };
 A.novaA = () => cria(Object.assign(modelo('comum', 1), { nome: '' })); A.modA = t => cria(modelo(t.dataset.k)); A.novaI = () => { const k = novaInv(); delete k.id; delete k.dono; cria(k); };
 export function ameaca(t, p) {
-  const k = S.d.ameacas[p[0]]; if (!k) { t.dataset.espera = 1; t.innerHTML = S.pronto ? vazio('Esta ameaça não está neste aparelho.', '<a class="bt" href="/ameacas"><span>Ver ameaças</span></a>') : '<p class="espera">Buscando…</p>'; return; }
+  const k = S.d.ameacas[p[0]]; if (!k) { t.dataset.espera = 1; t.innerHTML = S.pronto ? vazio('Esta ameaça não está neste aparelho.', '<a class="bt" href="/ameacas"><span>Ver ameaças</span></a>') : relogio('Buscando…'); return; }
   const inv = k.kind === 'summon'; for (const q of ['acoes', 'carac', 'dotes', 'pericias', 'simples', 'complexas']) if ((inv ? ['simples', 'complexas', 'carac'] : ['acoes', 'carac', 'dotes', 'pericias']).includes(q) && !Array.isArray(k[q])) k[q] = [];
   X.o = k; Acha.f = () => k; X.mudou = () => { N.salvar('ameacas', k); ver(); }; Acha.salva = () => X.mudou(); X.digita = () => N.salvar('ameacas', k);
   const ver = () => { const s = scrollY, rp = guarda(t); if (!inv) { const [a, b] = ndRange(k.patamar); k.nd = Math.max(a, Math.min(b, Math.round(+k.nd) || a)); k.dif = +k.dif; } t.innerHTML = cab('cab-ameacas.webp', e(k.nome || (inv ? 'Invocação nova' : 'Ameaça nova')), inv ? R.GRAUS[k.grau] : `${PATAMAR[k.patamar][0]}, ND ${k.nd}`, bt('foto', 'Imagem', { i: 'image' }) + bt('dupA', 'Duplicar', { i: 'copy' }) + bt('expA', 'Baixar cópia', { i: 'download' }) + bt('delA', 'Apagar', { i: 'trash-2' })) + `<div class="cx esp"><div class="duas"><div style="min-width:0">${inv ? blocoInv(k) : blocoAm(k)}</div><div class="${inv ? 'pai' : ''}" style="min-width:0">${inv ? editorInv(k, '') : editorAm(k)}</div></div></div>`; rp(); scrollTo(0, s); };

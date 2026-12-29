@@ -1,12 +1,12 @@
 /* Criação em sete etapas, uma decisão por vez, com o resumo sempre à vista. */
-import { guarda, $, e, ic, bt, A, X, D, R, N, foto, vazio, campo, escolha, marca, aviso, corrido, tabelas } from './ui.js';
+import{relogio}from'./relogio.js';import { guarda, $, e, ic, bt, A, X, D, R, N, foto, vazio, campo, escolha, marca, aviso, corrido, tabelas } from './ui.js';
 import { S, vai } from './app.js'; import { trilhas, blocoTec, listaFeiticos, botoesFeitico, listaInv, tabelaAtr, tabelaNiveis, avisosHtml, aptidoes, passo, origemTextos, src } from './partes.js';
 const ET = [['conceito', 'Conceito'], ['atributos', 'Atributos'], ['especializacao', 'Especialização'], ['pericias', 'Perícias'], ['tecnica', 'Técnica'], ['habilidades', 'Habilidades'], ['fim', 'Final']];
 let f = null;
 const visto = k => f.extras.visto?.[k], feito = { conceito: () => !!f.nome, atributos: c => R.AT.some(a => f.base[a] !== 10) && !c.w.some(x => ['aviso', 'bloqueio'].includes(x[0]) && R.etapaDe(x[1]) === 'atributos'), especializacao: () => visto('especializacao'), pericias: () => Object.values(f.pericias).some(p => p.t), tecnica: c => !c.temTecnica || !!f.extras.tecnica.nome && c.feitTem >= c.cota, habilidades: c => visto('habilidades') && c.habTem >= c.habMax && c.aptTem >= c.aptMax, fim: () => false };
 export function criar(t, p) {
   if (!p[0]) { f = N.salvar('feiticeiros', R.nova(), true); return vai('/criar/' + f.id + '/conceito', true); }
-  f = S.d.feiticeiros[p[0]]; if (!f) { t.dataset.espera = 1; t.innerHTML = S.pronto ? vazio('Esta ficha não está neste aparelho nem na sua conta.', '<a class="bt" href="/feiticeiros"><span>Ver minhas fichas</span></a>') : '<p class="espera">Buscando a ficha…</p>'; return; }
+  f = S.d.feiticeiros[p[0]]; if (!f) { t.dataset.espera = 1; t.innerHTML = S.pronto ? vazio('Esta ficha não está neste aparelho nem na sua conta.', '<a class="bt" href="/feiticeiros"><span>Ver minhas fichas</span></a>') : relogio('Buscando a ficha…'); return; }
   R.arruma(f); const et = ET.find(x => x[0] === p[1]) ? p[1] : 'conceito', i = ET.findIndex(x => x[0] === et); X.o = f; X.mudou = () => { N.salvar('feiticeiros', f); pinta(t, et, i); }; X.digita = () => N.salvar('feiticeiros', f);
   (f.extras.visto ||= {})[et] = 1; pinta(t, et, i);
 }

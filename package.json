@@ -15,6 +15,7 @@
     "qualidade": "node scripts/qualidade.mjs",
     "test:regras": "firebase emulators:exec --only firestore --project demo-fm \"vitest run --config vitest.regras.config.ts\"",
     "e2e:conta": "firebase emulators:exec --only auth,firestore --project demo-fm \"playwright test -c playwright.conta.config.ts\"",
+    "previas": "node ferramentas/gerar-previas.mjs",
     "textos": "node scripts/textos.mjs"
   },
   "dependencies": {

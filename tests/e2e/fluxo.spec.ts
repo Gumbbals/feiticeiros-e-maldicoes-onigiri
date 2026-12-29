@@ -104,6 +104,11 @@ test('apoio: o botão de doação está no fim de toda página, também na cria�
   await ve('ficha'); for (const k of ['pericias', 'combate', 'inventario']) { await page.evaluate(() => scrollTo(0, 0)); await page.locator(`[data-a=aba][data-k=${k}]:visible`).first().click(); await ve(k); }
   for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/erros', `/criar/${id}/conceito`, `/criar/${id}/fim`, `/forja/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1').first()).toBeAttached(); await page.waitForTimeout(200); await ve(r); }
 });
+test('carregamento: o relógio aparece antes do JavaScript, gira e sai quando a tela abre', async ({ page }) => {
+  let solta = () => {}; const trava = new Promise<void>(r => { solta = r; }); await page.route('**/assets/index-*.js', async r => { await trava; await r.continue(); });
+  await page.goto('/feiticeiros', { waitUntil: 'commit' }); const rel = page.locator('#tela .rel'); await expect(rel).toBeVisible(); await expect(rel).toHaveAttribute('role', 'status'); const ang = () => page.locator('#tela .rel .vo').evaluate(x => getComputedStyle(x).transform);
+  await page.waitForTimeout(700); const a = await ang(); await page.waitForTimeout(500); expect(await ang()).not.toBe(a); solta(); await expect(page.locator('#tela h1')).toBeVisible(); await expect(rel).toHaveCount(0);
+});
 test('exportar e importar: a cópia baixada devolve a ficha', async ({ page, browser }) => {
   await criarFicha(page, 'Megumi'); await page.waitForTimeout(900); await page.goto('/feiticeiros'); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a=expTudo]').first().click()]); const arq = await dl.path();
   const cx = await browser.newContext(), p2 = await cx.newPage(); await p2.goto('http://localhost:4173/feiticeiros'); await p2.waitForTimeout(400); const [fc] = await Promise.all([p2.waitForEvent('filechooser'), p2.getByRole('button', { name: 'Importar' }).first().click()]); await fc.setFiles(arq); await expect(p2.getByText('Importado: 1 ficha')).toBeVisible(); await expect(p2.getByText('Megumi').first()).toBeVisible(); await cx.close();

@@ -1,5 +1,5 @@
 /* Documentos de homebrew ao lado da ficha: PDF, Word ou texto do aparelho, e arquivos do Google Drive e do Google Docs. */
-import{$,$$,e,ic,bt,A,Fm,N,janela,fecha,aviso,redesenha}from'./ui.js';
+import{gira,relogio,relogioMini}from'./relogio.js';import{$,$$,e,ic,bt,A,Fm,N,janela,fecha,aviso,redesenha}from'./ui.js';
 import{S}from'./app.js';import{idb}from'../dados/idb';import{reconhecerLink,tipoDoArquivo}from'../documentos/fontes';
 const TETO=60*1048576;
 const mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
@@ -15,7 +15,7 @@ A.docM=t=>{mo=t.dataset.k;redesenha()};
 Fm.doc=async q=>{const b=$('button.pr',q),txt=b.textContent;let doc,arq=null;const id=alvo?.id||N.nid();
   if(mo=='drive'){const r=reconhecerLink(q.u.value);if(!r)return aviso('Este endereço não é válido. Copie pelo botão Compartilhar do arquivo.','erro');if(r.tipo=='link')return aviso(r.motivo,'erro');doc={id,tipo:r.tipo,url:r.url}}
   else{arq=q.f.files[0];if(!arq)return;if(arq.size>TETO)return aviso(`Este arquivo tem ${mb(arq.size)}. O limite é 60 MB; ponha no Drive e use o link.`,'erro');const tipo=tipoDoArquivo(arq.name,arq.type);if(!tipo)return aviso('Use um PDF, um Word (.docx) ou um arquivo de texto.','erro');doc={id,tipo,local:'doc-'+id+'-'+N.nid(6),tam:arq.size}}
-  b.disabled=true;b.textContent='Guardando…';const nome=q.n.value.trim()||arq?.name.replace(/\.\w+$/,'').slice(0,60)||'Documento';doc.titulo=nome;
+  b.disabled=true;b.innerHTML=relogioMini('Guardando…');const nome=q.n.value.trim()||arq?.name.replace(/\.\w+$/,'').slice(0,60)||'Documento';doc.titulo=nome;
   try{if(arq)await idb.put('arquivos',doc.local,{nome:arq.name,tipo:doc.tipo,dados:await arq.arrayBuffer()});const velho=alvo?.doc?.local;let h=alvo;if(h){h.nome=nome;h.doc=doc;N.salvar('homebrew',h,true);for(const f of Object.values(S.d.feiticeiros)){const i=(f.docs||[]).findIndex(d=>d.id==id);if(i>=0){f.docs[i]={...doc};N.salvar('feiticeiros',f)}}}else h=cria(nome,doc);
     if(velho&&velho!=doc.local)await idb.del('arquivos',velho).catch(()=>{});fecha();aviso('Documento guardado');feito?.(h)}
   catch(x){console.warn('documento',x);b.disabled=false;b.textContent=txt;aviso(x.name=='QuotaExceededError'?'Não há espaço neste aparelho para o arquivo. Use o link do Drive.':'Não deu para guardar o arquivo. Tente de novo.','erro')}};
@@ -29,7 +29,7 @@ export function leitor(el,h){let vivo=true,doc=null,ob=null,ro=null,tm=0;const f
   const msg=(t,b='')=>el.innerHTML=`<div class="dmsg"><p>${t}</p>${b}</div>`;
   const inc=reconhecerLink(h.url||'')?.incorporar;if(h.url&&inc){el.innerHTML=`<iframe src="${e(inc)}" title="${e(h.titulo||'Documento')}" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>`;return fim}
   if(!h.local&&!h.url){msg('Este documento não tem endereço nem arquivo.');return fim}
-  msg('Abrindo o documento…');(async()=>{let m,b;
+  el.innerHTML=relogio('Abrindo o documento…');(async()=>{let m,b;
     try{if(h.local){const a=await idb.get('arquivos',h.local);if(!vivo)return;if(!a)return msg('Este arquivo está em outro aparelho. Abra o site por lá, ou troque por um link do Drive.');b=a.dados instanceof Blob?await a.dados.arrayBuffer():a.dados.slice(0)}else{const r=await fetch(h.url);if(!r.ok)throw Error(r.status);b=await r.arrayBuffer()}if(!vivo)return}
     catch(x){console.warn('documento',x);return msg(h.url?'O endereço não deixou abrir aqui dentro.':'O arquivo não abriu.',h.url?`<a class="bt" href="${e(h.url)}" target="_blank" rel="noopener"><span>Abrir em outra aba</span></a>`:'')}
     if(h.tipo=='texto'){el.innerHTML=`<div class="dtxt"><pre></pre></div>`;$('pre',el).textContent=new TextDecoder().decode(b);return}
@@ -51,7 +51,7 @@ export function leitor(el,h){let vivo=true,doc=null,ob=null,ro=null,tm=0;const f
       busca:async q=>{q=lim(q.trim());if(!q)return;for(let k=1;k<=n;k++){const i=(at-1+k)%n+1;textos[i]??=lim((await(await doc.getPage(i)).getTextContent()).items.map(x=>x.str+(x.hasEOL?' ':'')).join('')).replace(/\s+/g,' ');if(!vivo)return;if(textos[i].includes(q)){vaiP(i);return aviso(`Achei na página ${i}`)}}aviso(textos.some(Boolean)?'Não achei isso no documento.':'Este PDF é só imagem, então não dá para procurar texto nele.','erro')}};
     requestAnimationFrame(()=>{vaiP(+le(chP(h))||h.pagina||1);D.forEach(d=>ob.observe(d))})})();return fim}
 const vis=t=>t.closest('.visor')?._v;
-A.docP=t=>vis(t)?.ir(+t.value);A.docZ=t=>vis(t)?.zoom(+t.dataset.n);A.docS=t=>vis(t)?.sumario();Fm.docB=async f=>{const b=$('button',f);b.disabled=true;await vis(f)?.busca(f.q.value);b.disabled=false};
+A.docP=t=>vis(t)?.ir(+t.value);A.docZ=t=>vis(t)?.zoom(+t.dataset.n);A.docS=t=>vis(t)?.sumario();Fm.docB=async f=>{const b=$('button',f);gira(b);await vis(f)?.busca(f.q.value);b.disabled=false};
 
 // ---------- painel ao lado da ficha
 let ab=null;const R=document.documentElement,chA=id=>'fm:doc:'+id,larg=()=>innerWidth>=1000;

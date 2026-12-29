@@ -1,10 +1,10 @@
 /* Forja de Feitiços e de Domínio: /forja, /forja/{ficha}, /forja/{ficha}/{feitiço}, /forja/hb/{homebrew}, /forja/expansao|liberacao|confronto[/{ficha}] */
-import { $, e, ic, cab, bt, A, N } from './ui.js';
+import{relogio}from'./relogio.js';import { $, e, ic, cab, bt, A, N } from './ui.js';
 import { S, G, vai } from './app.js'; import * as M from './forja-motor.js';
 import { equipamento } from './forja-item.js';
 let hb = null;
 export function forja(t, p) {
-  if (!S.pronto) { t.dataset.espera = 1; t.innerHTML = '<p class="espera">Abrindo a Forja…</p>'; return; }
+  if (!S.pronto) { t.dataset.espera = 1; t.innerHTML = relogio('Abrindo a Forja…'); return; }
   if (p[0] === 'equipamento') return equipamento(t, p[1], casca);
   const aba = M.FD_ABAS.some(a => a[0] === p[0]) ? p[0] : 'feiticos'; hb = null; G.limpa.push(() => { hb = null; });
   if (aba !== 'feiticos') return dominio(t, aba, p[1]);
