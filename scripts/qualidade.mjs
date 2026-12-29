@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Auditoria de qualidade: 23 critérios de 0 a 100, mínimo 95 em cada (docs/PROMPT.md, seção 7).
+/* Auditoria de qualidade: 22 critérios de 0 a 100, mínimo 95 em cada (docs/PROMPT.md, seção 7).
    Lê os relatórios do CI (cobertura, Playwright, build) e mede o que dá para medir sem pessoa.
    Critério sem medição ainda fica "pendente" com nota 0: nada é dado como bom sem prova.
    QUALIDADE_BLOQUEIA=1 faz o comando falhar se algum critério bloqueante ficar abaixo de 95. */
