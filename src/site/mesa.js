@@ -5,7 +5,8 @@ const iniDe=k=>k.kind=='summon'?R.mod(k.attrs.DES):calcThreat(k).ini.total,bloco
 const CAPAS=['cab-campanhas.webp','cab-feiticeiros.webp','cab-novo.webp','cab-ameacas.webp','cab-homebrew.webp','cab-livro.webp','cab-conta.webp'];
 const capa=k=>CAPAS.includes(k.capa)?k.capa:CAPAS[0];
 const pedeConta=(t,im,n,s)=>t.innerHTML=cab(im,n,s)+`<div class="cx esp">${S.pronto?vazio('Campanhas ligam fichas de várias pessoas, então pedem uma conta.',`<a class="bt pr" href="/conta">${ic('log-in')}<span>Entrar ou criar conta</span></a>`):relogio('Abrindo as campanhas…')}</div>`;
-export const naoDeu=x=>{console.warn(x);aviso('Não deu certo. Confira a internet e tente de novo.','erro')};
+export const SEMESPACO='O espaço da sua conta acabou. Em Conta, veja o que ocupa mais e abra espaço.';
+export const naoDeu=x=>{console.warn(x);aviso(x?.code=='cheio'?SEMESPACO:'Não deu certo. Confira a internet e tente de novo.','erro')};
 export function campanhas(t){
   if(!S.user){t.dataset.espera=1;return pedeConta(t,'cab-campanhas.webp','Campanhas','Junte as fichas do grupo num lugar só.')}
   const L=Object.values(S.camp).sort((a,b)=>(b.criada||0)-(a.criada||0));

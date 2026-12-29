@@ -220,3 +220,11 @@ test('filtro da aba, e o que chega por link não executa nada', async ({ page })
   await criarFicha(page, 'Nobara', 'lutador', '9'); await aba(page, 'habilidades'); const it = page.locator('#abaC :is(details,.hs>article,.gk):visible'); expect(await it.count()).toBeGreaterThan(2); await page.locator('[data-f=filtF]').fill('zzzz'); await expect(it).toHaveCount(0); await page.locator('[data-f=filtF]').fill('empolga'); await expect(it.filter({ hasText: 'Empolgação' }).first()).toBeVisible();
   await page.goto('/ver/zz-1'); await expect(page.locator('#tela')).toContainText('Este link não vale mais');
 });
+test('pasta do computador: recebe cópia de tudo sozinha e devolve o que falta no aparelho', async ({ page }) => {
+  await page.addInitScript(() => { (window as unknown as { showDirectoryPicker: unknown }).showDirectoryPicker = () => navigator.storage.getDirectory(); });
+  const lista = () => page.evaluate(async () => { const r = await navigator.storage.getDirectory(), L: string[] = []; const d = await r.getDirectoryHandle('Feiticeiros').catch(() => null); if (d) for await (const k of (d as unknown as { keys(): AsyncIterable<string> }).keys()) L.push(k); return L; });
+  const id = await criarFicha(page, 'Maki'); await page.goto('/conta'); await expect(page.locator('#usoA')).toContainText('usados'); await page.locator('[data-a=paE]').click(); await expect(page.locator('#espaco')).toContainText('última cópia'); expect(await lista()).toEqual([`Maki - ${id.slice(0, 8)}.json`]);
+  await page.goto('/feiticeiro/' + id); await page.locator('[data-b=nome]').fill('Maki Zenin'); await page.locator('[data-b=nome]').blur(); await expect.poll(lista, { timeout: 12_000 }).toEqual([`Maki Zenin - ${id.slice(0, 8)}.json`]);
+  await page.goto('/feiticeiros'); await page.locator('[data-a=delF]').click(); await page.locator('[data-f=confN]').fill('Maki Zenin'); await page.locator('#janela').getByRole('button', { name: 'Apagar ficha' }).click(); await expect(page.locator('.cfi')).toHaveCount(0);
+  await page.goto('/conta'); await page.locator('[data-a=paT]').click(); await expect(page.getByText('1 item veio da pasta')).toBeVisible(); await page.goto('/feiticeiros'); await expect(page.locator('.cfi', { hasText: 'Maki Zenin' })).toBeVisible();
+});
