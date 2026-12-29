@@ -23,3 +23,9 @@ describe('ajustes à mão por cima da conta', () => {
     const s = K.newSummon(), b = K.calcInv(s, null); s.aj = { pv: 7, desl: 1.5, custo: 2 }; const z = K.calcInv(s, null); expect([z.pv.total - b.pv.total, z.desl.total - b.desl.total, z.custo - b.custo]).toEqual([7, 1.5, 2]);
   });
 });
+describe('dados com "fica com o maior"', () => {
+  it('3d20k1 soma só o maior e kl1 só o menor', () => {
+    for (let i = 0; i < 40; i++) { const a = R.rolar('3d20k1+2'), d = a.dados[0]; expect(a.total).toBe(Math.max(...d.r) + 2); expect(d.fora).toHaveLength(2); const b = R.rolar('2d20kl1'); expect(b.total).toBe(Math.min(...b.dados[0].r)); }
+    expect(R.rolar('2d6+3').dados[0].fora).toEqual([]); expect(R.rolar('2d6k')).toBeNull();
+  });
+});

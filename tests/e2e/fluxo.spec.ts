@@ -216,3 +216,7 @@ test('editar números: vida, energia, resistência, atributo e criatura mudam no
   await page.locator('[data-a=vida].ba').click(); await j.locator('[data-a=ajuZ]').click(); await page.keyboard.press('Escape'); await expect(page.locator('.bb .ba').first()).toContainText('92 / 92'); await page.locator('[data-a=edNum]').click(); await page.waitForTimeout(900); await page.reload(); await expect(page.locator('.at.FOR')).toContainText('FOR 30');
   await page.goto('/grimorio/vulto'); await page.locator('[data-a=ednK]').first().click(); await page.locator('[data-a=kConta][data-k=def]').first().click(); await poe('25'); await expect(page.locator('[data-a=kConta][data-k=def]').first()).toContainText('25'); await page.locator('[data-t="TR de Vontade"]').first().click(); await poe('9'); await expect(page.locator('[data-t="TR de Vontade"]').first()).toContainText('+9');
 });
+test('filtro da aba, e o que chega por link não executa nada', async ({ page }) => {
+  await criarFicha(page, 'Nobara', 'lutador', '9'); await aba(page, 'habilidades'); const it = page.locator('#abaC :is(details,.hs>article,.gk):visible'); expect(await it.count()).toBeGreaterThan(2); await page.locator('[data-f=filtF]').fill('zzzz'); await expect(it).toHaveCount(0); await page.locator('[data-f=filtF]').fill('empolga'); await expect(it.filter({ hasText: 'Empolgação' }).first()).toBeVisible();
+  await page.goto('/ver/zz-1'); await expect(page.locator('#tela')).toContainText('Este link não vale mais');
+});
