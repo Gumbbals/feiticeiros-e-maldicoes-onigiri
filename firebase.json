@@ -48,6 +48,14 @@
         "destination": "/p/ameacas.html"
       },
       {
+        "source": "/grimorio",
+        "destination": "/p/grimorio.html"
+      },
+      {
+        "source": "/grimorio/**",
+        "destination": "/p/grimorio.html"
+      },
+      {
         "source": "/forja",
         "destination": "/p/forja.html"
       },

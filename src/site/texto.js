@@ -5,7 +5,7 @@ export const TETO = 240;
 const M = "[A-ZÀ-Ý][\\wà-ÿ'’-]*", LIGA = '(?:d[aeo]s?|em|e|a|ao|à|com|para|por|no|na|ou|o|sem|contra|entre|pel[ao])';
 const TITULO = new RegExp(`(?:^|(?<=[.!?:;)] ))(${M}(?: (?:${LIGA}|${M}|\\([^)]{1,40}\\)))*)\\. (?=[A-ZÀ-Ý"“0-9])`, 'g');
 const NAO = /^(Um|Uma|Armas|Testes? de Resistência (?:de|e)|Você|Sim|Não|Ações|Veja|Votos de Restrição|O Dia-a-Dia|Montando|Dano na Alma)\b/;
-const FRASE = /(?<!\b(?:p|pág|ex|máx|mín|cap|vs|obs|etc)\.)(?<=[.!?]["”)]?)\s+(?=["“(]?[A-ZÀ-Ý0-9])|\s+(?=\[Pré-Req)/;
+const FRASE = /(?<!\b(?:p|pág|ex|máx|mín|cap|vs|obs|etc)\.)(?<=[.!?]["”)]?(?:\*\*)?)\s+(?=\*{0,2}["“(]?[A-ZÀ-Ý0-9])|\s+(?=\[Pré-Req)/;
 const SEGUE = /^(Ela?s?|Ess[ea]s?|Est[ea]s?|Isso|Isto|Porém|Entretanto|Contudo|Todavia|Mas|Assim|Dessa|Desse|Desta|Deste|Nesse|Nessa|Sendo|Tal|Com isso|Por isso|Portanto|Logo|Então)\b/;
 /** frases juntas até o teto; regra nova começa em tópico novo */
 function grupos(t, teto = TETO) {
@@ -28,7 +28,9 @@ export function partes(t) {
   for (const y of L.filter(Boolean).map(topico)) { const u = y.sub.at(-1); lista.push(y); if (u && /:$/.test(u) && /recebe/.test(u)) { y.sub.pop(); lista.push({ b: '', x: u, sub: [] }); } }
   return { antes, lista };
 }
+/** **trecho** vira negrito; marca sem par some */
+const forte = h => h.includes('**') ? h.replace(/>([^<]+)(?=<)/g, (_, x) => { const P = x.split('**'); return '>' + P.map((y, i) => i % 2 && i < P.length - 1 ? `<strong>${y}</strong>` : y).join(''); }) : h;
 export function corrido(t) {
   const { antes, lista } = partes(t);
-  return antes.map(p => `<p>${e(p)}</p>`).join('') + (lista.length ? `<ul class="top">${lista.map(({ b, x, sub }) => `<li>${b ? `<b>${e(b)}</b> ` : ''}${e(x)}${sub.length ? `<ul>${sub.map(y => `<li>${e(y)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>` : '');
+  return forte(antes.map(p => `<p>${e(p)}</p>`).join('') + (lista.length ? `<ul class="top">${lista.map(({ b, x, sub }) => `<li>${b ? `<b>${e(b)}</b> ` : ''}${e(x)}${sub.length ? `<ul>${sub.map(y => `<li>${e(y)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>` : ''));
 }

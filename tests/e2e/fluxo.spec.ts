@@ -78,7 +78,7 @@ test('registro de erros: uma falha solta avisa a pessoa e fica guardada', async 
   await page.goto('/livro'); await expect(page.locator('#rl details').first()).toBeVisible(); await page.evaluate(() => { setTimeout(() => { throw new Error('quebrou de propósito'); }); }); await expect(page.getByText('Algo falhou nesta página.')).toBeVisible(); await page.goto('/erros'); await expect(page.locator('#tela')).toContainText('quebrou de propósito'); expect(erros).toEqual(['quebrou de propósito']); erros = [];
 });
 const eixo = async (page: Page) => { await page.waitForTimeout(400); const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('iframe').analyze(); expect(r.violations.map(v => `${v.id}: ${v.nodes.slice(0, 4).map(n => n.target.join(' ')).join(' | ')}`)).toEqual([]); };
-for (const rota of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/erros', '/trazer-fichas']) test(`acessibilidade sem violações em ${rota}`, async ({ page }) => { await page.goto(rota); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await eixo(page); });
+for (const rota of ['/grimorio', '/grimorio/aatrox/1', '/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/erros', '/trazer-fichas']) test(`acessibilidade sem violações em ${rota}`, async ({ page }) => { await page.goto(rota); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await eixo(page); });
 test('acessibilidade sem violações na ficha, na criação e na forja', async ({ page }) => {
   const id = await criarFicha(page); for (const k of ['combate', 'feiticos', 'habilidades', 'inventario', 'evolucao', 'descricao']) { await aba(page, k); await eixo(page); }
   for (const k of ['conceito', 'atributos', 'especializacao', 'pericias', 'tecnica', 'habilidades']) { await page.goto(`/criar/${id}/${k}`); await expect(page.locator('#tela h1').first()).toBeVisible(); await eixo(page); }
@@ -90,7 +90,7 @@ test('celular: nenhuma tela rola para o lado em 360 px', async ({ page }) => {
 });
 test('leitura: no celular nenhum texto fica amontoado, todo botão tem 44 px e nada cobre o próximo passo', async ({ page }) => {
   test.setTimeout(90_000); await page.setViewportSize({ width: 393, height: 851 }); const id = await criarFicha(page); const ruins: string[] = [];
-  for (const r of ['/livro', '/feiticeiros', `/criar/${id}/conceito`, `/criar/${id}/habilidades`, `/criar/${id}/pericias`, `/feiticeiro/${id}`, `/forja/${id}`, `/forja/equipamento/${id}`]) {
+  for (const r of ['/livro', '/grimorio', '/grimorio/leblanc/4', '/feiticeiros', `/criar/${id}/conceito`, `/criar/${id}/habilidades`, `/criar/${id}/pericias`, `/feiticeiro/${id}`, `/forja/${id}`, `/forja/equipamento/${id}`]) {
     await page.goto(r); await expect(page.locator('#tela h1, #tela h2').first()).toBeAttached(); await page.waitForTimeout(250);
     ruins.push(...await page.evaluate(rota => { document.querySelectorAll<HTMLDetailsElement>('#tela details').forEach(d => { d.open = true; }); const visto = (x: Element) => { const q = x.getBoundingClientRect(); return q.width > 0 && q.height > 0; }, L: string[] = [];
       document.querySelectorAll('#tela p,#tela li').forEach(x => { if (visto(x) && !x.querySelector('p,li,label,button') && (x.textContent ?? '').trim().length > 420) L.push(`${rota} texto longo: ${x.textContent!.trim().slice(0, 50)}`); });
@@ -102,12 +102,18 @@ test('apoio: o botão de doação está no fim de toda página, também na cria�
   test.setTimeout(60_000); await page.setViewportSize({ width: 393, height: 851 }); const id = await criarFicha(page), b = page.locator('#pe').getByRole('link', { name: 'Apoiar pelo LivePix' });
   const ve = async (r: string) => { await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(250); await expect(b, r).toBeInViewport(); await expect(b).toHaveAttribute('href', 'https://livepix.gg/luckolucy'); await b.click({ trial: true, timeout: 3000 }); };
   await ve('ficha'); for (const k of ['pericias', 'combate', 'inventario']) { await page.evaluate(() => scrollTo(0, 0)); await page.locator(`[data-a=aba][data-k=${k}]:visible`).first().click(); await ve(k); }
-  for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/erros', `/criar/${id}/conceito`, `/criar/${id}/fim`, `/forja/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1').first()).toBeAttached(); await page.waitForTimeout(200); await ve(r); }
+  for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/erros', '/grimorio', '/grimorio/asta/2', `/criar/${id}/conceito`, `/criar/${id}/fim`, `/forja/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1').first()).toBeAttached(); await page.waitForTimeout(200); await ve(r); }
 });
 test('carregamento: o relógio aparece antes do JavaScript, gira e sai quando a tela abre', async ({ page }) => {
   let solta = () => {}; const trava = new Promise<void>(r => { solta = r; }); await page.route('**/assets/index-*.js', async r => { await trava; await r.continue(); });
   await page.goto('/feiticeiros', { waitUntil: 'commit' }); const rel = page.locator('#tela .rel'); await expect(rel).toBeVisible(); await expect(rel).toHaveAttribute('role', 'status'); const ang = () => page.locator('#tela .rel .vo').evaluate(x => getComputedStyle(x).transform);
   await page.waitForTimeout(700); const a = await ang(); await page.waitForTimeout(500); expect(await ang()).not.toBe(a); solta(); await expect(page.locator('#tela h1')).toBeVisible(); await expect(rel).toHaveCount(0);
+});
+test('grimório: procura, abre a ficha pronta, rola uma ação e guarda nas ameaças', async ({ page }) => {
+  await page.goto('/ameacas'); await page.getByRole('link', { name: 'Fichas prontas do Grimório' }).click(); await expect(page.locator('.gmc')).toHaveCount(22);
+  await page.locator('[data-f=gmQ]').fill('raijin'); await expect(page.locator('.gmc')).toHaveCount(1); await page.locator('.gmc li a').first().click(); await expect(page.locator('h1')).toHaveText('Minato, Aluno de Jiraiya'); await expect(page.locator('.am')).toContainText('498 / 498');
+  await page.locator('.rolagens [data-a=kAtq]').first().click(); await expect(page.locator('#ult')).toContainText('+22'); await expect(page.locator('#ult')).toContainText('2d10+11'); await page.getByRole('button', { name: 'Tirar 5 PV' }).click(); await expect(page.locator('.am')).toContainText('493 / 498');
+  await page.getByRole('button', { name: 'Guardar nas minhas ameaças' }).click(); await expect(page).toHaveURL(/\/ameaca\//); await page.getByText('1. Números da ficha').click(); const d = page.locator('[data-b="fixo/def"]'); await d.fill('30'); await d.blur(); await expect(page.locator('.am')).toContainText('30'); await page.reload(); await expect(page.locator('.am')).toContainText('498 / 498');
 });
 test('exportar e importar: a cópia baixada devolve a ficha', async ({ page, browser }) => {
   await criarFicha(page, 'Megumi'); await page.waitForTimeout(900); await page.goto('/feiticeiros'); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a=expTudo]').first().click()]); const arq = await dl.path();

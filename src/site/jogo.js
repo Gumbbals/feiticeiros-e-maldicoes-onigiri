@@ -1,6 +1,6 @@
 /* Escudo do Narrador, mesa virtual e retrato para transmissão. */
 import{gira,relogioMini}from'./relogio.js';import{guarda,$,$$,e,ic,bt,A,Fm,D,R,N,foto,vazio,janela,fecha,confirma,aviso,rolaExpr}from'./ui.js';
-import{S,G}from'./app.js';import{Q,Cb,carrega,mestre,salvaM,cartao,listaRol,painelCombate,naoDeu}from'./mesa.js';import{listaAm}from'./ameacas.js';import{PATAMAR}from'./criatura.js';
+import{S,G}from'./app.js';import{Q,Cb,carrega,mestre,salvaM,cartao,listaRol,painelCombate,naoDeu}from'./mesa.js';import{listaAm}from'./ameacas.js';import{GM,copiaGM,carregaGM}from'./grimorio.js';import{PATAMAR}from'./criatura.js';
 
 // ---------- escudo
 const LES=[['rol','Resultados'],['fichas','Fichas'],['comb','Combates'],['dados','Dados do Narrador'],['notas','Anotações']];
@@ -72,7 +72,7 @@ function dedos(q){const pt=new Map();let di=0,ini=null;pg=null;
 function anda(x,nx,ny){const c=cena(),H=c.grade*c.a/c.l;x.x=Math.max(0,Math.min(c.grade-x.tam,nx));x.y=Math.max(0,Math.min(Math.max(0,Math.ceil(H)-x.tam),ny));N.camp.mudaPeca(Q.id,x).catch(naoDeu)}
 function toca(id){el=id==el?'':id;pecas();if(mestre()){if(el){pan='pecas';sub='cena'}painel()}else if(el){const x=P.find(y=>y.id==el);if(x)aviso(e(x.nome))}}
 // painel lateral
-A.vPan=t=>{pan=pan==t.dataset.k?'':t.dataset.k;painel()};
+A.vPan=t=>{pan=pan==t.dataset.k?'':t.dataset.k;painel();if(pan=='pecas'&&!GM().length)carregaGM().then(()=>pan=='pecas'&&painel()).catch(()=>{})};
 function painel(so){const c=$('#vpan');if(!c)return;$$('.rail [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==pan));document.body.classList.toggle('comp',!!pan);c.hidden=!pan;if(!pan)return c.innerHTML='';
   if(so&&!({cenas:'cenas',pecas:'pecas',fichas:'fichas pecas comb',rol:'rol',mesa:'comb'}[so]||'').includes(pan))return;const fo=document.activeElement;if(so&&c.contains(fo)&&/INPUT|TEXTAREA/.test(fo.tagName))return;
   const rp=guarda(c),s=$('.vco',c)?.scrollTop||0;c.innerHTML=`<div class="jt"><h2>${RAIL.find(x=>x[0]==pan)[1]}</h2>${bt('vPan','',{i:'x',c:'so',d:{k:pan},t2:'Fechar painel'})}</div><div class="vco">${PV[pan]()}</div>`;rp();$('.vco',c).scrollTop=s}
@@ -91,7 +91,7 @@ A.vTam=t=>{const x=dado(t.dataset.id),c=cena();muda(x,{tam:Math.max(1,Math.min(6
 function livre(){const c=cena(),g=px(c).g,q=$('#pal').getBoundingClientRect(),H=Math.floor(c.grade*c.a/c.l)||1,lm=(n,m)=>Math.max(0,Math.min(m-1,n)),cx=lm(Math.floor((q.width/2-v.x)/v.z/g),c.grade),cy=lm(Math.floor((q.height/2-v.y)/v.z/g),H);for(let r=0;r<c.grade;r++)for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(x>=0&&y>=0&&x<c.grade&&y<H&&!P.some(p=>x>=p.x&&x<p.x+p.tam&&y>=p.y&&y<p.y+p.tam))return[x,y];return[cx,cy]}
 const poePeca=async o=>{const[x,y]=livre(),k={id:'p-'+N.nid(12),t:'peca',cena:cid,nome:'Peça',img:'',tam:1,cor:'#a92127',uid:'',fid:'',oculto:false,x,y,...o};P.push(k);pecas();try{await N.camp.salvaPeca(Q.id,k)}catch(z){P=P.filter(p=>p!=k);naoDeu(z)}};
 A.vPoe=t=>{const k=t.dataset.k;if(k[0]=='F'){const x=Q.FC.find(y=>y.id==k.slice(1));return poePeca({nome:x.nome||'Sem nome',img:x.foto||'',uid:x.dono,fid:x.id,cor:'#8fc79a'}).then(()=>painel())}
-  const n=P.filter(p=>p.nome.replace(/ \d+$/,'')==t.dataset.n).length,a=k[0]=='A'?S.d.ameacas[k.slice(1)]:null;poePeca({nome:t.dataset.n+(n?' '+(n+1):''),img:a?.foto||'',tam:{Grande:2,Enorme:3,Colossal:4}[a?.tam]||1,oculto:true}).then(()=>aviso('Entrou escondida. Toque no olho para mostrar.'))};
+  const n=P.filter(p=>p.nome.replace(/ \d+$/,'')==t.dataset.n).length,a=k[0]=='A'?S.d.ameacas[k.slice(1)]:k[0]=='G'?copiaGM(k.slice(1)):null;poePeca({nome:t.dataset.n+(n?' '+(n+1):''),img:a?.foto||'',tam:{Grande:2,Enorme:3,Colossal:4}[a?.tam]||1,oculto:true}).then(()=>aviso('Entrou escondida. Toque no olho para mostrar.'))};
 async function encolhe(f,lado,teto,quad){const b=await createImageBitmap(f),k=Math.min(1,lado/Math.max(b.width,b.height)),c=document.createElement('canvas'),x=c.getContext('2d');if(quad){const q=Math.min(b.width,b.height);c.width=c.height=Math.min(lado,q);x.drawImage(b,(b.width-q)/2,(b.height-q)/2,q,q,0,0,c.width,c.width)}else{c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);x.drawImage(b,0,0,c.width,c.height)}
   for(let e=0;e<5;e++){for(const q of[.84,.7,.55,.4]){let u=c.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',q);if(u.length<teto)return{u,l:b.width,a:b.height}}const d=document.createElement('canvas');d.width=c.width*.75|0;d.height=c.height*.75|0;d.getContext('2d').drawImage(c,0,0,d.width,d.height);c.width=d.width;c.height=d.height;c.getContext('2d').drawImage(d,0,0)}throw Error('imagem grande demais')}
 Fm.vPeca=async f=>{const b=$('button',f);gira(b);try{const a=f.f.files[0],i=a?(await encolhe(a,256,90000,true)).u:'';await poePeca({nome:f.n.value.trim(),img:i});document.activeElement.blur();painel()}catch(x){console.warn(x);aviso('Esta imagem não abriu. Tente outra.','erro')}b.disabled=false};

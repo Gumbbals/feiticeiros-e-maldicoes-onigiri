@@ -1,5 +1,5 @@
 /* Rotas, páginas de entrada, listas e conta. */
-import{gira,relogio}from'./relogio.js';import{$,$$,e,ic,bt,A,X,Fm,D,R,N,foto,vazio,cab,janela,fecha,confirma,aviso,baixa,desenhaDados}from'./ui.js';
+import{gira,relogio}from'./relogio.js';import{grimorio}from'./grimorio.js';import{$,$$,e,ic,bt,A,X,Fm,D,R,N,foto,vazio,cab,janela,fecha,confirma,aviso,baixa,desenhaDados}from'./ui.js';
 import{vigia}from'./registro.js';import{erros}from'./erros.js';import{criar}from'./criar.js';import{ficha,resumo}from'./ficha.js';import{campanhas,campanha,convite,Q}from'./mesa.js';import{escudo,mesaV,retrato}from'./jogo.js';import{ameacas,ameaca}from'./ameacas.js';import{homebrew,hb,livro}from'./livro.js';import{trazer,trazSozinho,faixaMigra}from'./trazer.js';
 vigia(aviso);
 export const S=N.S;const T=$('#tela');
@@ -8,7 +8,7 @@ const NAV=[['feiticeiros','Feiticeiros','user'],['campanhas','Campanhas','users'
 export const vai=(u,troca)=>{history[troca?'replaceState':'pushState']({},'',u);rota()};
 // a Forja é grande: chega só quando alguém abre
 let FJ=null;const forja=(t,p)=>{if(FJ)return FJ(t,p);t.innerHTML=relogio('Abrindo a Forja…');import('./forja.js').then(m=>{FJ=m.forja;if(location.pathname.startsWith('/forja'))rota()}).catch(x=>{console.warn('forja',x);t.innerHTML='<p class="espera">A Forja não carregou. Confira a internet e abra de novo.</p>'})};
-const ROT={'':inicio,feiticeiros:lista,personagens:lista,personagem:ficha,criar,feiticeiro:ficha,campanhas,campanha,convite,escudo,mesa:mesaV,retrato,ameacas,ameaca,homebrew,acervo:homebrew,hb,livro,forja,conta:contaP,grau:grauP,creditos,erros,'trazer-fichas':trazer};
+const ROT={'':inicio,feiticeiros:lista,personagens:lista,personagem:ficha,criar,feiticeiro:ficha,campanhas,campanha,convite,escudo,mesa:mesaV,retrato,ameacas,ameaca,homebrew,acervo:homebrew,hb,livro,grimorio,forja,conta:contaP,grau:grauP,creditos,erros,'trazer-fichas':trazer};
 let antes='';
 export async function rota(){
   const p=location.pathname.split('/').filter(Boolean).map(decodeURIComponent),f=ROT[p[0]||'']||perdida;
@@ -23,7 +23,7 @@ document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="/"]')
 /* no celular o botão de dados sai da frente enquanto a pessoa desce lendo e volta quando ela sobe */
 let yAntes=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-yAntes)<12)return;document.body.classList.toggle('desce',y>yAntes&&y>120);yAntes=y},{passive:true});
 $('.pula').addEventListener('click',ev=>{ev.preventDefault();T.focus()});addEventListener('popstate',rota);
-const DE={criar:'feiticeiros',feiticeiro:'feiticeiros',personagens:'feiticeiros',personagem:'feiticeiros','trazer-fichas':'feiticeiros',campanha:'campanhas',escudo:'campanhas',mesa:'campanhas',convite:'campanhas',ameaca:'ameacas',hb:'homebrew',forja:'homebrew',acervo:'homebrew'};
+const DE={criar:'feiticeiros',feiticeiro:'feiticeiros',personagens:'feiticeiros',personagem:'feiticeiros','trazer-fichas':'feiticeiros',campanha:'campanhas',escudo:'campanhas',mesa:'campanhas',convite:'campanhas',ameaca:'ameacas',hb:'homebrew',forja:'homebrew',acervo:'homebrew',grimorio:'ameacas'};
 const prontas=()=>Object.values(S.d.feiticeiros).filter(f=>f.extras?.pronta||f.extras?.done);
 /** o grau da conta é o do feiticeiro mais avançado */
 const grauDe=()=>{const F=prontas().sort((a,b)=>b.niveis.length-a.niveis.length)[0];return F?{f:F,g:R.calc(F).grau}:null};

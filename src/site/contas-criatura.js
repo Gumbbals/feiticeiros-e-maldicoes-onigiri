@@ -17,7 +17,15 @@ export function arrumaK(k) {
   return k;
 }
 export function ndRange(p) { const ks = Object.keys(S.gm[p].vida).map(Number); return [Math.min(...ks), Math.max(...ks)]; }
-export function calcThreat(t) {
+/** ficha pronta do Grimório: os números são os do documento original e valem no lugar da conta */
+function fixa(t, q) {
+  const x = t.fixo, v = (n, d) => ({ ...d, total: n, parts: [], parcelas: [['Valor da ficha original', n]] }), o = { ...q, simple: true };
+  for (const [k, c] of [['pv', 'pv'], ['def', 'def'], ['cd', 'cd'], ['acerto', 'acerto'], ['aten', 'aten'], ['ini', 'ini']]) if (x[k] != null) o[c] = v(+x[k] || 0, q[c]);
+  if (x.tr) o.tr = Object.fromEntries(Object.entries(x.tr).map(([n, b]) => [n, v(+b || 0, {})]));
+  for (const k of ['pe', 'rd', 'rdIrr', 'ign', 'guarda']) o[k] = +x[k] || 0; o.pvtAtk = +x.pvt || 0; if (x.ac) o.ac = x.ac; if (x.desl != null) o.desl = +x.desl; o.dn = null; return o;
+}
+export const calcThreat = t => t.fixo ? fixa(t, contaDe(t)) : contaDe(t);
+function contaDe(t) {
   const G = S.gm[t.patamar], [lo, hi] = ndRange(t.patamar), nd = clamp(+t.nd || 1, lo, hi), d = clamp(+t.dif || 0, 0, 2), simple = t.patamar === 'lacaio' || t.patamar === 'capanga';
   const bt = nd <= 4 ? 2 : nd <= 8 ? 3 : nd <= 12 ? 4 : nd <= 16 ? 5 : 6;
   const M = {}; ATTRS.forEach(([a]) => M[a] = mod(t.attrs[a])); const mt = M[t.attrTec];
