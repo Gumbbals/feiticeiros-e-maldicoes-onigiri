@@ -15,7 +15,7 @@ export interface Personagem {
   id: string; dono?: string; nome: string; jogador: string; metodo: 'fixos' | 'compra' | 'rolagem';
   base: Record<Atributo, number>; bonusOrigem: Partial<Record<Atributo, number>>; incr: Partial<Record<Atributo, number>>;
   origem: keyof typeof ORIGENS | 'homebrew'; cla: string; tipoMaldicao: string;
-  niveis: Especializacao[]; pvModo: 'max' | 'fixo'; attrTec: Atributo; attrEsp: Atributo;
+  niveis: Especializacao[]; pvModo: 'max' | 'fixo' | 'rolado'; attrTec: Atributo; attrEsp: Atributo;
   pericias: Record<string, { t?: 0 | 1 | 2; b?: number }>; trs: Record<string, 0 | 1 | 2>;
   apt: Record<Aptidao, number>; feiticos: Feitico[]; bonus: { def: number; pv: number; pe: number; desl: number; ini: number; aten: number };
   peModMulti: boolean; grauN: string; atual: { pv: number | null; pe: number | null; pvTemp: number }; conds: string[]; docs: Documento[]; notas: string;
@@ -35,6 +35,12 @@ export function novoPersonagem(dono?: string): Personagem {
 
 export const nivelEm = (c: Pick<Personagem, 'niveis'>, s: Especializacao) => c.niveis.filter(x => x === s).length;
 
+/** o dado de vida que saiu em cada nível a partir do segundo; null enquanto não rolou ou se o dado mudou de tamanho */
+export function pvRolados(c: Pick<Personagem, 'niveis' | 'extras'>): (number | null)[] {
+  const r = Array.isArray(c.extras?.pvRol) ? c.extras.pvRol as unknown[] : [];
+  return c.niveis.slice(1).map((s, i) => { const v = Number(r[i]); return Number.isInteger(v) && v >= 1 && v <= ESPECIALIZACOES[s].dado ? v : null; });
+}
+
 export function calcular(c: Personagem) {
   const n = c.niveis.length, metade = Math.floor(n / 2), bt = 2 + Math.floor((n - 1) / 4);
   const A = {} as Record<Atributo, number>, M = {} as Record<Atributo, number>;
@@ -45,7 +51,11 @@ export function calcular(c: Personagem) {
   const pvP: Parcela[] = [[`${s0.n} no 1º nível`, s0.pv1, 'LR p.20']];
   const porEsp = new Map<Especializacao, number>();
   c.niveis.slice(1).forEach(s => porEsp.set(s, (porEsp.get(s) ?? 0) + 1));
-  for (const [s, q] of porEsp) { const e = ESPECIALIZACOES[s];
+  const rolado = c.pvModo === 'rolado', rol = rolado ? pvRolados(c) : [];
+  if (rolado) { const tem = rol.filter(x => x != null) as number[], sem = c.niveis.slice(1).filter((_, i) => rol[i] == null);
+    if (tem.length) pvP.push([`${tem.length} ${tem.length > 1 ? 'níveis rolados' : 'nível rolado'} (${tem.join(' + ')})`, tem.reduce((a, b) => a + b, 0), 'LR p.46']);
+    if (sem.length) pvP.push([`${sem.length} ${sem.length > 1 ? 'níveis' : 'nível'} por rolar, contando o valor fixo`, sem.reduce((a, s) => a + ESPECIALIZACOES[s].fixo, 0), 'LR p.46']); }
+  else for (const [s, q] of porEsp) { const e = ESPECIALIZACOES[s];
     pvP.push([`${q} ${q > 1 ? 'níveis' : 'nível'} de ${e.n} (${c.pvModo === 'max' ? 'máximo do d' + e.dado : 'valor fixo ' + e.fixo})`, q * (c.pvModo === 'max' ? e.dado : e.fixo), 'LR p.' + e.pagina]); }
   pvP.push([`Constituição × ${n} níveis`, M.CON * n, 'LR p.20'], ['Outros bônus', +c.bonus.pv || 0]);
   // PE: PE por nível de cada especialização; mod. do atributo de técnica uma vez se o 1º nível for Técnica/Controlador/Suporte (LR p.21 e p.44)

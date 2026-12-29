@@ -30,7 +30,7 @@ export function converterFicha(bruto: unknown): Resultado | null {
   const nv = Array.isArray(bruto.niveis) ? bruto.niveis.filter((s): s is Especializacao => typeof s === 'string' && s in ESPECIALIZACOES) : [];
   if (Array.isArray(bruto.niveis) && nv.length !== bruto.niveis.length) av.push('Algum nível tinha especialização desconhecida e ficou de fora (o original está em extras.niveisOriginais).');
   p.niveis = nv.length ? nv.slice(0, 20) : ['lutador'];
-  p.pvModo = bruto.pvModo === 'fixo' ? 'fixo' : 'max';
+  p.pvModo = bruto.pvModo === 'fixo' || bruto.pvModo === 'rolado' ? bruto.pvModo : 'max';
   if (typeof bruto.attrTec === 'string' && (ATRS as string[]).includes(bruto.attrTec)) p.attrTec = bruto.attrTec as Atributo;
   if (typeof bruto.attrEsp === 'string' && (ATRS as string[]).includes(bruto.attrEsp)) p.attrEsp = bruto.attrEsp as Atributo;
   if (ehObj(bruto.pericias)) for (const [k, v] of Object.entries(bruto.pericias)) if (ehObj(v)) p.pericias[k] = { t: ([0, 1, 2].includes(num(v.t)) ? num(v.t) : 0) as 0 | 1 | 2, b: num(v.b ?? v.o) };

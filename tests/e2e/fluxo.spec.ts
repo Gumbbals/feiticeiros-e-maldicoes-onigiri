@@ -189,3 +189,16 @@ test('trazer fichas: recebe o link do primeiro endereço e recusa link forjado',
   await page.goto('/feiticeiros');
   await expect(page.locator('.cfi', { hasText: 'Tōdō' })).toBeVisible();
 });
+test('dados de vida: rolam na ficha e a vida por nível pode ser rolada', async ({ page }) => {
+  await criarFicha(page); await page.locator('[data-a=mexe][data-k=pv][data-n="-5"]').click(); await page.locator('.dv [data-a=dadoV]').click(); await expect(page.locator('.dv [data-a=dadoV]')).toContainText('8 de 9'); await expect(page.locator('#ult')).toContainText('Dado de vida');
+  await aba(page, 'evolucao'); await page.locator('[data-b=pvModo]').selectOption('rolado'); await page.locator('[data-a=rolaPvs]').click(); await expect(page.locator('[data-a=rolaPvs]')).toHaveCount(0); await page.waitForTimeout(900); await page.reload(); await aba(page, 'evolucao'); await expect(page.locator('[data-c=pvR]').first()).not.toHaveValue('');
+});
+test('dano na alma: teste, vida máxima, estado e cura na ficha', async ({ page }) => {
+  await criarFicha(page); await page.locator('[data-a=alma].ba').click(); const j = page.locator('#janela'); await j.locator('[name=v]').fill('30'); await j.locator('[name=g]').selectOption('0'); await j.getByRole('button', { name: 'Aplicar na alma' }).click();
+  await expect(page.locator('.bb .ba').first()).toContainText('62 / 62'); await expect(page.locator('[data-a=alma].ba')).toContainText('62 / 92'); await expect(page.locator('.co1')).toContainText('Danificada');
+  await page.locator('[data-a=alma].ba').click(); await j.locator('[name=v]').fill('10'); await j.locator('[name=cd]').fill('1'); await j.getByRole('button', { name: 'Aplicar na alma' }).click(); await expect(page.locator('#ult')).toContainText('TR de Integridade');
+});
+test('dano na alma: a criatura também tem a barra', async ({ page }) => {
+  await page.goto('/grimorio/vulto'); await expect(page.locator('[data-a=kAlma]').first()).toContainText('200 / 200'); await page.locator('[data-a=kAlma]').first().click(); const j = page.locator('#janela'); await j.locator('[name=v]').fill('120'); await j.locator('[name=g]').selectOption('0'); await j.getByRole('button', { name: 'Aplicar na alma' }).click();
+  await expect(page.locator('[data-a=kAlma]').first()).toContainText('80 / 200'); await expect(page.locator('[data-a=kDano]').first()).toContainText('80 / 80'); await expect(page.locator('.am').first()).toContainText('Instável');
+});
