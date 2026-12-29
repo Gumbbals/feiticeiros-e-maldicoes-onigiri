@@ -30,7 +30,8 @@ test('conta: excluir pede a senha, apaga na nuvem e deixa as fichas no aparelho'
 });
 test('campanha: convite, ficha do jogador, vida e rolagens chegam ao Narrador', async ({ browser }) => {
   const { ana, bia, id, f } = await abreCampanha(browser); await bia.p.goto('/feiticeiro/' + f); const v = await bia.p.locator('.bb .ba').first().innerText(), max = +v.split('/')[1];
-  await bia.p.locator('[data-a=vida]').first().click(); await bia.p.locator('#janela [name=v]').fill('7'); await bia.p.getByRole('button', { name: 'Aplicar dano' }).click(); await expect(ana.p.locator('.cfi', { hasText: 'Yuta' })).toContainText(`${max - 7}/${max}`, { timeout: 15_000 });
+  // Lutador nível 5: 7 de dano menos 2 do Reflexo Evasivo
+  await bia.p.locator('[data-a=vida]').first().click(); await bia.p.locator('#janela [name=v]').fill('7'); await bia.p.getByRole('button', { name: 'Aplicar dano' }).click(); await expect(ana.p.locator('.cfi', { hasText: 'Yuta' })).toContainText(`${max - 5}/${max}`, { timeout: 15_000 });
   await bia.p.locator('[data-a=atacar]').first().click(); await ana.p.locator('[data-a=abC][data-k=rol]').click(); await expect(ana.p.locator('.res').first()).toContainText('Desarmado', { timeout: 15_000 });
   await ana.p.goto('/escudo/' + id); await expect(ana.p.locator('#tela')).toContainText('Yuta', { timeout: 15_000 }); await bia.p.goto('/campanha/' + id); await expect(bia.p.locator(`a[href="/escudo/${id}"]`)).toHaveCount(0);
 });

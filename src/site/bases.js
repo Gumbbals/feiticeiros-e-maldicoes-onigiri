@@ -88,7 +88,7 @@ export function contadores(f, c) {
   const poe = (k, n, max, rec, x = {}) => { if (max > 0 && !livres.includes(norma(n))) o.push({ k, n, max, cur: Math.max(0, max - Math.min(max, +U[k] || 0)), rec, ...x }); };
   if (L && !livres.includes('NIVEL DE EMPOLGACAO')) { const ini = L >= 20 ? 2 : 1, cur = Math.max(1, Math.min(5, +U.emp || ini)); o.push({ k: 'emp', n: 'Nível de Empolgação', max: 5, cur, rec: 'comb', dado: empolga(L, cur) }); }
   if (E) poe('prep', 'Pontos de Preparo', E + M.SAB, 'preparo');
-  if (S) { const a = ['PRE', 'SAB'].includes(f.attrEsp) ? f.attrEsp : M.SAB > M.PRE ? 'SAB' : 'PRE'; poe('sup', 'Cura do Suporte em Combate', M[a] * (S >= 20 ? 2 : 1), 'curto', { dado: curaS(S, M[a], c.bt) }); if (S >= 5) poe('ver', 'Versatilidade', M.SAB, 'curto'); if (S >= 10) poe('med', 'Medicina Infalível', Math.floor(S / 2) + c.bt, 'curto'); }
+  if (S) { const a = ['PRE', 'SAB'].includes(f.attrEsp) ? f.attrEsp : M.SAB > M.PRE ? 'SAB' : 'PRE'; poe('sup', 'Curas do Suporte', M[a] * (S >= 20 ? 2 : 1), 'curto', { dado: curaS(S, M[a], c.bt) }); if (S >= 5) poe('ver', 'Versatilidade', M.SAB, 'curto'); if (S >= 10) poe('med', 'Medicina Infalível', Math.floor(S / 2) + c.bt, 'curto'); }
   if (C >= 10) poe('res', 'Reserva para Invocação', 1, 'curto'); return o;
 }
 const curaS = (S, m, bt) => { const v = m + (S >= 10 ? bt : 0) + (S >= 20 ? m : 0); return ['2d6', '2d12', '3d12', '6d8', '6d10'][conta(S, 4, 8, 12, 16)] + (v ? (v < 0 ? '-' : '+') + Math.abs(v) : ''); };

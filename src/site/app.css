@@ -177,3 +177,4 @@ ul.top,ul.top ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:9px}u
 
 /* habilidades base da especialização */
 .bes summary{flex-wrap:wrap}.bes .agr{flex:1 0 100%;padding-left:26px;font-size:.93rem;line-height:1.4;color:var(--mu)}.seg.qb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.seg.qb button{min-height:44px;white-space:normal}
+@media(max-width:560px){.gk>.cres+.lin:has(.stp):has(.bt){flex-basis:100%;justify-content:space-between}.gk:has(>.lin>.stp+.bt){flex-wrap:wrap}}
