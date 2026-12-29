@@ -91,6 +91,7 @@ export function cotaFeiticos(c: Personagem, n: number) {
   let q = 2;
   for (let L = 2; L <= n; L++) if (L % 2 === 0 || c.niveis[L - 1] === 'tecnica') q++;
   if (n >= 10) q++; if (n >= 20) q++; if (c.origem === 'inato') q++;
+  const esp = c.extras?.esp as { foco?: string[]; refino?: string } | undefined; if (nivelEm(c, 'tecnica') >= 10 && esp?.foco?.includes('Refino') && esp.refino !== 'aptidao') q++; // LR p.80
   if (c.origem === 'herdado' && c.cla === 'Clã Gojo') q += 1 + [5, 10, 15, 20].filter(x => n >= x).length;
   return q;
 }

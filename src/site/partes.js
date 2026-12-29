@@ -3,6 +3,20 @@ import { $, e, ic, bt, A, X, Fm, D, R, N, campo, escolha, marca, janela, redesen
 import { S, vai } from './app.js';
 const f_ = () => X.o, m = () => { X.mudou(); redesenha(); };
 const poeHb = t => Object.values(S.d.homebrew).filter(h => h.tipo === t);
+/** habilidades base da especialização: já na ficha, com o que valem agora e as escolhas que pedem */
+export function baseEsp(f, c) {
+  if (!c.base.length) return ''; const B = R.B, E = B.esc(f), falta = B.faltam(f, R.L.cat), multi = new Set(f.niveis).size > 1;
+  return `<section id="base"><div class="lin"><h3 class="cres">Base da especialização</h3><span class="tag">${c.base.length} pelo nível</span>${falta ? `<span class="tag v">Falta escolher ${falta}</span>` : ''}</div><p class="mu esp">Entram sozinhas quando o nível chega e não gastam escolha. ${E.off ? 'As contas estão desligadas.' : 'O que é número fixo já está somado na ficha.'}</p>
+  <div class="bes">${c.base.map(b => { const q = B.ESCOLHAS[b.n], n = R.nivelEm(f, b.s), t = b.apt ? R.L.cat.find(x => x.c === 'aptidao' && B.norma(x.n) === B.norma(b.n)) : null, L = q ? E[q.k] || [] : [], tr = b.n === 'Teste de Resistência Mestre' ? B.trMestre(f, b.s) : null, ag = B.agora(b, f, c);
+    return `<details><summary><h3>${e(b.n)}</h3><span class="tag">${multi ? e(R.ESPECIALIZACOES[b.s].n.replace('Especialista em ', '')) : 'Nível'} ${b.nv}</span>${q ? `<span class="tag ${L.length < q.q(n) ? 'v' : 'o'}">${L.length} de ${q.q(n)}</span>` : ''}${tr && !(tr.um && tr.dois) ? '<span class="tag v">Escolher</span>' : ''}${b.apt ? '<span class="tag o">Aptidão</span>' : ''}${ag.length ? `<span class="agr">${ag.map(e).join('. ')}</span>` : ''}</summary><div class="de pil">
+    ${q ? `<div class="seg qb" role="group" aria-label="${e(b.n)}: escolha ${q.q(n)}">${q.o.map(o => `<button type="button" data-a="espE" data-k="${q.k}" data-o="${e(o)}" data-q="${q.q(n)}" aria-pressed="${L.includes(o)}">${e(o)}</button>`).join('')}</div>${b.n === 'Foco Amaldiçoado' && L.includes('Refino') ? escolha('extras/esp/refino', 'O que o Refino deu a mais', [['', 'Um Feitiço'], ['aptidao', 'Uma aptidão']]) : ''}` : ''}
+    ${tr && !tr.fixo ? `<div class="g2"><label class="campo"><span>Mestre, da especialização</span><select data-f="espT" data-s="${b.s}" data-k="um">${['', ...tr.P].map(x => `<option value="${x}" ${x === tr.um ? 'selected' : ''}>${x || 'Escolha'}</option>`).join('')}</select></label><label class="campo"><span>Segundo, treinado</span><select data-f="espT" data-s="${b.s}" data-k="dois">${['', ...tr.outros].map(x => `<option value="${x}" ${x === tr.dois ? 'selected' : ''}>${x || 'Escolha'}</option>`).join('')}</select></label></div>` : ''}
+    ${b.n === 'Restrito pelos Céus' ? escolha('extras/esp/defR', 'Atributo a mais na Defesa', [['', 'O maior dos dois'], ['FOR', 'Força'], ['CON', 'Constituição']]) : ''}
+    ${b.tab ? tabelas(b) : ''}<div class="lt">${corrido(t ? t.t : b.t)}</div>${src('Livro, p. ' + (t?.p ?? b.p))}</div></details>`; }).join('')}</div>
+  <div class="esp">${marca('extras/esp/off', 'Não somar as habilidades base (a minha mesa soma à mão)')}</div></section>`;
+}
+A.espE = t => { const f = f_(), E = f.extras.esp ??= {}, k = t.dataset.k, o = t.dataset.o, q = +t.dataset.q, L = E[k] || []; if (L.includes(o)) E[k] = L.filter(x => x !== o); else if (q === 1) E[k] = [o]; else if (L.length >= q) return aviso(`Você já escolheu ${q}. Toque numa para trocar.`, 'erro'); else E[k] = [...L, o]; m(); };
+A.espT = t => { const E = f_().extras.esp ??= {}; ((E.tr ??= {})[t.dataset.s] ??= {})[t.dataset.k] = t.value; m(); };
 export const src = t => `<span class="src">${e(t)}</span>`;
 
 // ---------- de onde vem cada número

@@ -2,6 +2,8 @@
    inventário, carga, condições, exaustão, ataques, vida e descanso. Nada aqui mexe na tela. */
 import { ATRIBUTOS, NOME_ATRIBUTO, ORIGENS, ESPECIALIZACOES, PERICIAS, RESISTENCIAS, CONDICOES, GRAUS, CUSTO_FEITICO, APTIDOES, COMPRA, COMPRA_PONTOS, VALORES_FIXOS, mod } from '../regras/base';
 import { novoPersonagem, calcular, avisos, acessoFeitico, cotaFeiticos, nivelEm, pontosAtributoDeNivel } from '../regras/personagem';
+import * as B from './bases.js';
+export { B };
 export { ORIGENS, ESPECIALIZACOES, CONDICOES, GRAUS, CUSTO_FEITICO, APTIDOES, COMPRA, COMPRA_PONTOS, VALORES_FIXOS, mod, avisos, acessoFeitico, cotaFeiticos, nivelEm, pontosAtributoDeNivel };
 export let L = null;
 export const AT = ATRIBUTOS.map(x => x[0]), ATN = NOME_ATRIBUTO, PER = Object.fromEntries(PERICIAS), TRS = Object.fromEntries(RESISTENCIAS);
@@ -45,7 +47,7 @@ export function req(f, c, t, x) {
 
 // ---------- ficha
 export const ex = f => f.extras;
-const PADRAO = () => ({ avatar: '', aspectos: { tracos: '', ideais: '', ligacoes: '', complicacoes: '', dominio: '' }, habs: [], talentos: [], aptidoes: [], estilo: [], tecnica: { nome: '', func: '' }, ataques: [], inv: [], votos: [], invocs: [], oficio: '', rec: { exa: 0, ds: 0, df: 0 }, aj: {}, pronta: false });
+const PADRAO = () => ({ avatar: '', aspectos: { tracos: '', ideais: '', ligacoes: '', complicacoes: '', dominio: '' }, habs: [], talentos: [], aptidoes: [], estilo: [], tecnica: { nome: '', func: '' }, esp: {}, ataques: [], inv: [], votos: [], invocs: [], oficio: '', rec: { exa: 0, ds: 0, df: 0 }, aj: {}, pronta: false });
 export function arruma(f) {
   // ficha feita no site antigo ou na versão anterior: já estava em jogo, a não ser que tenha parado no meio da criação de lá
   if (f.extras?.pronta === undefined) { const x = f.extras ?? {}; f.extras = { ...x, pronta: !!x.done || x.modo === 'jogo' || x.step == null || +x.step >= 9 }; }
@@ -78,13 +80,13 @@ export function textoCond(n) { for (const x of cat('condicao')) { const m = new 
 const soma = (d, r, v, p) => { if (v) { d.total += v; d.parcelas.push([r, v, p]); } };
 const DADOU = ['1d4', '1d8', '1d10', '1d12', '2d8', '2d12'];
 /** custo de um Feitiço para esta ficha: Marca Registrada do Inato (−1, mínimo 1) e Condenado (+1) */
-export function custoFeitico(s, f, c) { const v = +s.pe || 0; let r = v; if (s.marca && f.origem === 'inato' && v > 0) r = Math.max(1, v - 1); if (v > 0 && c?.pen.custo) r++; return r; }
+export function custoFeitico(s, f, c) { const v = +s.pe || 0; let r = B.custoBase(f, s.nivel, v); if (s.marca && f.origem === 'inato' && r > 0) r = Math.max(1, r - 1); if (v > 0 && c?.pen.custo) r++; return r; }
 export const nvTxt = s => { const n = s.nivel ?? s.forja?.nivel; return n === 'Máx' || n === 'TM' ? 'Técnica Máxima' : n === 'Dom' ? 'Domínio' : n === 'Pas' ? 'Passivo' : n == null || n === '' ? 'Sem nível' : 'Nível ' + n; };
 
 const falta = (n, um, varios) => n === 1 ? `Falta 1 ${um}` : `Faltam ${n} ${varios}`;
 export function calc(f) {
   arruma(f); const X = ex(f), k = calcular(f), c = { ...k, avisos: [] }; c.nivel = k.n; c.sigE = k.estamina ? 'EST' : 'PE'; c.nomeE = k.estamina ? 'Estamina' : 'Energia'; c.temTecnica = temTecnica(f); c.temEnergia = temEnergia(f);
-  c.rd = { total: 0, parcelas: [] };
+  c.rd = { total: 0, parcelas: [] }; B.somaBases(f, c, soma);
   // inventário (p. 129, 140 e 141)
   const I = X.inv.map(i => ({ tipo: 'outro', qtd: 1, peso: 1, ...i }));
   for (const i of I) if (i.eq) {
@@ -114,13 +116,14 @@ export function calc(f) {
   // ataques: desarmado, armas equipadas e os escritos à mão
   const lut = nivelEm(f, 'lutador'), G = [];
   const arma = (o, tr) => { const b = k.M[o.attr] + k.metade + (tr ? k.bt : 0) + (+o.bonus || 0) + c.penAtq; return { ...o, atq: b, somaD: k.M[o.attr] + (+o.bdano || 0), crit: Math.min(20, parseInt(o.crit, 10) || 20) }; };
-  G.push(arma({ id: 'des', nome: 'Desarmado', attr: lut && k.M.DES > k.M.FOR ? 'DES' : 'FOR', dano: lut ? DADOU[1 + [5, 9, 13, 17].filter(x => lut >= x).length] : DADOU[0], tipo: 'Impacto', prop: lut ? 'Corpo Treinado' : '' }, true));
+  const poe = (g, q) => G.push(B.noGolpe(f, c, arma(g, q.tr), q));
+  poe({ id: 'des', nome: 'Desarmado', attr: lut && k.M.DES > k.M.FOR ? 'DES' : 'FOR', dano: lut ? DADOU[1 + [5, 9, 13, 17].filter(x => lut >= x).length] : DADOU[0], tipo: 'Impacto', prop: lut ? 'Corpo Treinado' : '' }, { tr: true, des: true });
   I.forEach((i, n) => { if (i.tipo !== 'arma' || !i.eq) return; const dist = /dist|fogo|arco|besta/i.test((i.desc || '') + (i.grupo || '')) && !/arremess/i.test(i.prop || ''), fin = /fineza/i.test(i.prop || '');
-    const a = AT.includes(i.attr) ? i.attr : dist ? 'DES' : fin && k.M.DES > k.M.FOR ? 'DES' : 'FOR', m = /^\s*([\dd+ ]+)\s*(.*)$/.exec(i.dano || ''); G.push(arma({ id: 'i' + n, nome: i.nome, attr: a, dano: (m ? m[1] : i.dano || '').replace(/ /g, ''), tipo: m ? m[2] : '', crit: i.crit, prop: i.prop, bonus: i.batq, bdano: i.bdano }, i.tr !== false)); });
+    const a = AT.includes(i.attr) ? i.attr : dist ? 'DES' : fin && k.M.DES > k.M.FOR ? 'DES' : 'FOR', m = /^\s*([\dd+ ]+)\s*(.*)$/.exec(i.dano || ''); poe({ id: 'i' + n, nome: i.nome, attr: a, dano: (m ? m[1] : i.dano || '').replace(/ /g, ''), tipo: m ? m[2] : '', crit: i.crit, prop: i.prop, bonus: i.batq, bdano: i.bdano }, { tr: i.tr !== false, dist, marcial: /\bmarcial\b/i.test(i.prop || ''), arremesso: /arremess/i.test(i.prop || ''), pesada: /pesad/i.test(i.prop || '') }); });
   X.ataques.forEach((a, n) => G.push(arma({ id: 'a' + n, nome: a.nome || 'Ataque', attr: AT.includes(a.attr) ? a.attr : 'FOR', dano: a.dano, tipo: a.tipo, crit: a.crit, bonus: a.bonus, prop: '' }, !!a.tr))); c.golpes = G;
   // o que falta escolher
   const w = avisos(f, k); c.w = w; c.acesso = acessoFeitico(f, k.n); c.cota = cotaFeiticos(f, k.n); c.feitTem = f.feiticos.filter(s => typeof s.nivel === 'number' && !s.forja?.varDe).length;
-  c.habTem = X.habs.length + X.talentos.length; c.habMax = k.n - 1; c.aptTem = X.aptidoes.length; c.aptMax = c.temEnergia ? k.n - 1 : 0; c.ptsAtr = pontosAtributoDeNivel(f, k.n);
+  const base = B.doNivel(f, L.cat), nb = new Set(base.map(b => B.norma(b.n))), livre = q => q.filter(h => !nb.has(B.norma(h.n))).length; c.base = base; c.habTem = livre(X.habs) + X.talentos.length; c.habMax = k.n - 1; c.aptTem = livre(X.aptidoes); c.aptMax = c.temEnergia ? k.n - 1 + (B.refino(f) === 'aptidao' ? 1 : 0) : 0; c.ptsAtr = pontosAtributoDeNivel(f, k.n);
   if (c.habTem < c.habMax) w.push(['info', `${falta(c.habMax - c.habTem, 'habilidade ou talento', 'habilidades ou talentos')}: um por nível, a partir do segundo (Livro, p. 46).`]);
   if (c.aptTem < c.aptMax) w.push(['info', `${falta(c.aptMax - c.aptTem, 'aptidão amaldiçoada', 'aptidões amaldiçoadas')}: uma por nível, a partir do segundo (Livro, p. 46).`]);
   return c;
@@ -139,8 +142,8 @@ export function sofrer(f, c, v, { rd = false, metade = false } = {}) {
 }
 export function curar(f, c, v) { const a = c.pvA; f.atual.pv = Math.min(c.pvMax, a + Math.max(0, Math.floor(+v || 0))); if (a <= 0 && f.atual.pv > 0) ex(f).rec.ds = 0; }
 export function gastar(f, c, v) { v = Math.max(0, Math.floor(+v || 0)); if (v > c.peA) return false; f.atual.pe = c.peA - v; return true; }
-export function descansoCurto(f, c) { const g = Math.max(0, Math.min(c.peMax, c.peA + Math.floor(c.peMax / 2)) - c.peA); f.atual.pe = c.peA + g; for (const r of ex(f).recursos || []) if (r.rec === 'curto') r.cur = r.max; return g; }
-export function descansoLongo(f, c) { const r = ex(f).rec; r.exa = Math.max(0, r.exa - 1); r.ds = r.df = 0; r.dvg = {}; f.atual = { pv: null, pe: null, pvTemp: 0 }; for (const x of ex(f).recursos || []) x.cur = x.max; }
+export function descansoCurto(f, c) { const g = Math.max(0, Math.min(c.peMax, c.peA + Math.floor(c.peMax / 2)) - c.peA); f.atual.pe = c.peA + g; for (const r of ex(f).recursos || []) if (r.rec === 'curto') r.cur = r.max; else if (r.rec === 'preparo') r.cur = Math.min(+r.max || 0, (+r.cur || 0) + Math.floor((+r.max || 0) / 2)); B.descansaBases(f, c, false); return g; }
+export function descansoLongo(f, c) { const r = ex(f).rec; r.exa = Math.max(0, r.exa - 1); r.ds = r.df = 0; r.dvg = {}; B.descansaBases(f, c, true); f.atual = { pv: null, pe: null, pvTemp: 0 }; for (const x of ex(f).recursos || []) x.cur = x.max; }
 /** dados de vida que ainda dá para gastar, por especialização */
 export function dadosVida(f) { const g = ex(f).rec.dvg ||= {}, m = {}; f.niveis.forEach(s => m[s] = (m[s] || 0) + 1); return Object.entries(m).map(([s, q]) => ({ s, d: ESPECIALIZACOES[s].dado, tem: Math.max(0, q - (+g[s] || 0)), q })); }
 
