@@ -98,6 +98,12 @@ test('leitura: no celular nenhum texto fica amontoado, todo botão tem 44 px e n
   expect(ruins).toEqual([]);
   await page.goto(`/criar/${id}/conceito`); await expect(page.locator('ul.top li').first()).toContainText('Bônus em Atributo'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.getByRole('button', { name: 'Próximo: Atributos' }).click(); await expect(page).toHaveURL(/atributos$/);
 });
+test('apoio: o botão de doação está no fim de toda página, também na criação e em cada aba da ficha', async ({ page }) => {
+  test.setTimeout(60_000); await page.setViewportSize({ width: 393, height: 851 }); const id = await criarFicha(page), b = page.locator('#pe').getByRole('link', { name: 'Apoiar pelo LivePix' });
+  const ve = async (r: string) => { await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(250); await expect(b, r).toBeInViewport(); await expect(b).toHaveAttribute('href', 'https://livepix.gg/luckolucy'); await b.click({ trial: true, timeout: 3000 }); };
+  await ve('ficha'); for (const k of ['pericias', 'combate', 'inventario']) { await page.evaluate(() => scrollTo(0, 0)); await page.locator(`[data-a=aba][data-k=${k}]:visible`).first().click(); await ve(k); }
+  for (const r of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/erros', `/criar/${id}/conceito`, `/criar/${id}/fim`, `/forja/${id}`]) { await page.goto(r); await expect(page.locator('#tela h1').first()).toBeAttached(); await page.waitForTimeout(200); await ve(r); }
+});
 test('exportar e importar: a cópia baixada devolve a ficha', async ({ page, browser }) => {
   await criarFicha(page, 'Megumi'); await page.waitForTimeout(900); await page.goto('/feiticeiros'); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a=expTudo]').first().click()]); const arq = await dl.path();
   const cx = await browser.newContext(), p2 = await cx.newPage(); await p2.goto('http://localhost:4173/feiticeiros'); await p2.waitForTimeout(400); const [fc] = await Promise.all([p2.waitForEvent('filechooser'), p2.getByRole('button', { name: 'Importar' }).first().click()]); await fc.setFiles(arq); await expect(p2.getByText('Importado: 1 ficha')).toBeVisible(); await expect(p2.getByText('Megumi').first()).toBeVisible(); await cx.close();
