@@ -47,7 +47,7 @@ export function req(f, c, t, x) {
 
 // ---------- ficha
 export const ex = f => f.extras;
-const PADRAO = () => ({ avatar: '', aspectos: { tracos: '', ideais: '', ligacoes: '', complicacoes: '', dominio: '' }, habs: [], talentos: [], aptidoes: [], estilo: [], tecnica: { nome: '', func: '' }, esp: {}, ataques: [], inv: [], votos: [], invocs: [], oficio: '', rec: { exa: 0, ds: 0, df: 0, almaP: 0 }, aj: {}, pronta: false });
+const PADRAO = () => ({ avatar: '', aspectos: { tracos: '', ideais: '', ligacoes: '', complicacoes: '', dominio: '' }, habs: [], talentos: [], aptidoes: [], estilo: [], tecnica: { nome: '', func: '' }, esp: {}, ataques: [], inv: [], votos: [], invocs: [], oficio: '', rec: { exa: 0, ds: 0, df: 0, almaP: 0, pvX: 0 }, aj: {}, pronta: false });
 export function arruma(f) {
   // ficha feita no site antigo ou na versão anterior: já estava em jogo, a não ser que tenha parado no meio da criação de lá
   if (f.extras?.pronta === undefined) { const x = f.extras ?? {}; f.extras = { ...x, pronta: !!x.done || x.modo === 'jogo' || x.step == null || +x.step >= 9 }; }
@@ -102,7 +102,7 @@ export function calc(f) {
   const exa = lim(0, 10, +X.rec.exa || 0), nomes = new Set(f.conds); if (exa >= 2) nomes.add('Desprevenido'); if (exa >= 3) nomes.add('Exposto'); if (exa >= 4) { nomes.add('Condenado'); nomes.add('Desorientado'); }
   if (exa >= 5) soma(c.pv, 'Exaustão', -Math.max(50, Math.ceil(c.pv.total / 2)), 'Livro p. 324'); else if (exa >= 3) soma(c.pv, 'Exaustão', -Math.max(20, Math.ceil(c.pv.total / 4)), 'Livro p. 324');
   // a alma (p. 311 e 312): a Integridade é o máximo de PV, e o que ela perde sai também da vida máxima
-  c.almaMax = Math.max(1, c.pv.total); const perda = lim(0, c.almaMax, +X.rec.almaP || 0); c.almaA = c.almaMax - perda; c.alma = AL.estado(c.almaA, c.almaMax); soma(c.pv, 'Dano na alma', -perda, 'Livro p. 311');
+  c.almaMax = Math.max(1, c.pv.total); const perda = Math.min(c.almaMax, +X.rec.almaP || 0); c.almaA = c.almaMax - perda; c.alma = AL.estado(c.almaA, c.almaMax); soma(c.pv, perda > 0 ? 'Dano na alma' : 'Alma acima do máximo', -perda, 'Livro p. 311');
   const nE = new Set(nomes); for (const n of c.alma.conds) nomes.add(n); c.condsDe = Object.fromEntries([...nomes].map(n => [n, nE.has(n) ? 'da exaustão' : 'da alma']));
   if (X.talentos.some(h => B.norma(h.n) === 'ALMA INQUEBRAVEL')) { const t = c.treinoTR?.Integridade ?? (+f.trs.Integridade || 0); if (!t) { soma(c.resistencias.Integridade, 'Alma Inquebrável (BT)', c.bt, 'Livro p. 166'); c.treinoTR = { ...c.treinoTR, Integridade: 1 }; } c.rdAlma = Math.floor(k.n / 4); } else c.rdAlma = 0;
   if (X.aptidoes.some(h => B.norma(h.n) === 'ALMA MALDITA')) { const max = 2 + [6, 12, 18].filter(x => k.n >= x).length; c.almaMaldita = { max, tem: Math.max(0, max - (+X.rec.am || 0)), anula: k.n >= 15 }; }
@@ -118,7 +118,7 @@ export function calc(f) {
   c.atencao.total = 10 + c.pericias['Percepção'].total + (+f.bonus.aten || 0);
   let d = c.deslocamento.total - (m3 ? 3 : 0); if (ml) d /= 2; if (mx) d = Math.min(d, mx); if (z) d = 0; c.desl = Math.max(0, Math.round(d * 10) / 10);
   // vida e energia de agora
-  c.pvMax = c.almaA; c.peMax = Math.max(0, c.pe.total); c.pvA = f.atual.pv == null ? c.pvMax : Math.min(f.atual.pv, c.pvMax); c.peA = f.atual.pe == null ? c.peMax : Math.min(f.atual.pe, Math.max(c.peMax, f.atual.pe)); c.temp = +f.atual.pvTemp || 0;
+  c.pvMax = c.almaA; c.peMax = Math.max(0, c.pe.total); c.pvA = (f.atual.pv == null ? c.pvMax : Math.min(f.atual.pv, c.pvMax)) + Math.max(0, +X.rec.pvX || 0); c.peA = f.atual.pe == null ? c.peMax : Math.min(f.atual.pe, Math.max(c.peMax, f.atual.pe)); c.temp = +f.atual.pvTemp || 0;
   c.penAtq = P.atq - exa + c.alma.v; c.atq = a => k.M[a] + k.metade + k.bt + c.penAtq; c.atqTec = k.ataqueTecnica.total + c.penAtq;
   // ataques: desarmado, armas equipadas e os escritos à mão
   const lut = nivelEm(f, 'lutador'), G = [];
@@ -140,31 +140,33 @@ export function calc(f) {
 export const etapaDe = t => /habilidade\(s\)|aptid|Aura |Domínio |Barreira /i.test(t) ? 'habilidades' : /Feitiço|cota/.test(t) ? 'tecnica' : /Multiclasse|especialização|Especialista|Grau no|modificador/i.test(t) ? 'especializacao' : /nome/.test(t) ? 'conceito' : /ponto|atributo|Valores|limite|aumente|distribua/i.test(t) ? 'atributos' : 'conceito';
 
 // ---------- vida, energia e tempo (p. 313, 324 e 335)
+/** guarda a vida de agora; o que passa do máximo fica à parte, para não se confundir com um máximo que baixou depois */
+export function poeVida(f, v, max) { const r = ex(f).rec; r.pvX = Math.max(0, v - max); f.atual.pv = v >= max ? null : v; return v; }
 export function sofrer(f, c, v, { rd = false, metade = false } = {}) {
-  v = Math.max(0, Math.floor(+v || 0)); if (metade) v = Math.floor(v / 2); if (rd) v = Math.max(0, v - c.rd.total); const M = [], r = ex(f).rec, antes = c.pvA, t = Math.min(c.temp, v), liq = v - t; f.atual.pvTemp = c.temp - t; f.atual.pv = antes - liq; if (liq <= 0) return { dano: v, M };
+  v = Math.max(0, Math.floor(+v || 0)); if (metade) v = Math.floor(v / 2); if (rd) v = Math.max(0, v - c.rd.total); const M = [], r = ex(f).rec, antes = c.pvA, t = Math.min(c.temp, v), liq = v - t; f.atual.pvTemp = c.temp - t; const pv = poeVida(f, antes - liq, c.pvMax); if (liq <= 0) return { dano: v, M };
   if (antes <= 0) { r.df = Math.min(3, r.df + 1); M.push('Dano nas Portas da Morte: uma falha.'); }
-  else if (f.atual.pv <= 0) { if (c.exa >= 4) { r.df = Math.max(2, r.df); M.push('Portas da Morte, já com duas falhas pela Exaustão 4.'); } else M.push('Portas da Morte: role o teste no começo do turno.'); }
-  if (f.atual.pv < 0 && -f.atual.pv > c.pvMax) { r.df = 3; M.push('Dano massivo: morre sem passar pelas Portas da Morte.'); }
+  else if (pv <= 0) { if (c.exa >= 4) { r.df = Math.max(2, r.df); M.push('Portas da Morte, já com duas falhas pela Exaustão 4.'); } else M.push('Portas da Morte: role o teste no começo do turno.'); }
+  if (pv < 0 && -pv > c.pvMax) { r.df = 3; M.push('Dano massivo: morre sem passar pelas Portas da Morte.'); }
   if (v >= Math.max(50, Math.ceil(c.pvMax / 2))) M.push('Ferimento Complexo: metade da vida máxima ou mais num golpe.');
   return { dano: v, M };
 }
-export function curar(f, c, v) { const a = c.pvA; f.atual.pv = Math.min(c.pvMax, a + Math.max(0, Math.floor(+v || 0))); if (a <= 0 && f.atual.pv > 0) ex(f).rec.ds = 0; }
+export function curar(f, c, v, livre = false) { const a = c.pvA, n = a + Math.max(0, Math.floor(+v || 0)), pv = poeVida(f, livre ? n : Math.max(a, Math.min(c.pvMax, n)), c.pvMax); if (a <= 0 && pv > 0) ex(f).rec.ds = 0; }
 export function gastar(f, c, v) { v = Math.max(0, Math.floor(+v || 0)); if (v > c.peA) return false; f.atual.pe = c.peA - v; return true; }
 export function descansoCurto(f, c) { const g = Math.max(0, Math.min(c.peMax, c.peA + Math.floor(c.peMax / 2)) - c.peA); f.atual.pe = c.peA + g; for (const r of ex(f).recursos || []) if (r.rec === 'curto') r.cur = r.max; else if (r.rec === 'preparo') r.cur = Math.min(+r.max || 0, (+r.cur || 0) + Math.floor((+r.max || 0) / 2)); B.descansaBases(f, c, false); return g; }
 /** dano na alma, já reduzido: passa por RD e PV temporários e tira igual da vida, da vida máxima e da Integridade (p. 311) */
 export function sofrerAlma(f, c, v) {
   v = Math.min(c.almaA, Math.max(0, Math.floor(+v || 0))); const M = [], r = ex(f).rec, antes = c.pvA; if (!v) return { dano: 0, M };
-  r.almaP = c.almaMax - c.almaA + v; const max = c.almaA - v, s = AL.estado(max, c.almaMax); f.atual.pv = antes - v;
+  r.almaP = c.almaMax - c.almaA + v; const max = c.almaA - v, s = AL.estado(max, c.almaMax), pv = poeVida(f, antes - v, max);
   if (s.morto) { r.df = 3; M.push(AL.efeito(s)); return { dano: v, M }; }
   if (s.n !== c.alma.n) M.push(`Alma ${s.n.toLowerCase()}.`);
-  if (antes <= 0) { r.df = Math.min(3, r.df + 1); M.push('Dano nas Portas da Morte: uma falha.'); } else if (f.atual.pv <= 0) { if (c.exa >= 4) r.df = Math.max(2, r.df); M.push('Portas da Morte: role o teste no começo do turno.'); }
-  if (f.atual.pv < 0 && -f.atual.pv > max) { r.df = 3; M.push('Dano massivo: morre sem passar pelas Portas da Morte.'); }
+  if (antes <= 0) { r.df = Math.min(3, r.df + 1); M.push('Dano nas Portas da Morte: uma falha.'); } else if (pv <= 0) { if (c.exa >= 4) r.df = Math.max(2, r.df); M.push('Portas da Morte: role o teste no começo do turno.'); }
+  if (pv < 0 && -pv > max) { r.df = 3; M.push('Dano massivo: morre sem passar pelas Portas da Morte.'); }
   if (v >= Math.max(50, Math.ceil(c.pvMax / 2))) M.push('Ferimento Complexo: metade da vida máxima ou mais num golpe.');
   return { dano: v, M };
 }
 /** devolve Integridade e vida máxima, e a vida junto */
-export function curarAlma(f, c, v) { v = Math.min(c.almaMax - c.almaA, Math.max(0, Math.floor(+v || 0))); if (!v) return 0; ex(f).rec.almaP = c.almaMax - c.almaA - v; f.atual.pv = c.pvA + v; if (c.pvA <= 0 && f.atual.pv > 0) ex(f).rec.ds = 0; return v; }
-export function descansoLongo(f, c) { const r = ex(f).rec; if (c && !c.almaA) return false; r.almaP = Math.floor((+r.almaP || 0) / 2); r.am = 0; r.exa = Math.max(0, r.exa - 1); r.ds = r.df = 0; r.dvg = {}; B.descansaBases(f, c, true); f.atual = { pv: null, pe: null, pvTemp: 0 }; for (const x of ex(f).recursos || []) x.cur = x.max; return true; }
+export function curarAlma(f, c, v, livre = false) { v = Math.max(0, Math.floor(+v || 0)); if (!livre) v = Math.min(Math.max(0, c.almaMax - c.almaA), v); if (!v) return 0; ex(f).rec.almaP = c.almaMax - c.almaA - v; const pv = poeVida(f, c.pvA + v, c.almaA + v); if (c.pvA <= 0 && pv > 0) ex(f).rec.ds = 0; return v; }
+export function descansoLongo(f, c) { const r = ex(f).rec; if (c && !c.almaA) return false; if (r.almaP > 0) r.almaP = Math.floor(r.almaP / 2); r.am = 0; r.exa = Math.max(0, r.exa - 1); r.ds = r.df = 0; r.dvg = {}; B.descansaBases(f, c, true); f.atual = { pv: null, pe: null, pvTemp: 0 }; for (const x of ex(f).recursos || []) x.cur = x.max; return true; }
 /** dados de vida que ainda dá para gastar, por especialização */
 export function dadosVida(f) { const g = ex(f).rec.dvg ||= {}, m = {}; f.niveis.forEach(s => m[s] = (m[s] || 0) + 1); return Object.entries(m).map(([s, q]) => ({ s, d: ESPECIALIZACOES[s].dado, tem: Math.max(0, q - (+g[s] || 0)), q })); }
 

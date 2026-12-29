@@ -202,3 +202,7 @@ test('dano na alma: a criatura também tem a barra', async ({ page }) => {
   await page.goto('/grimorio/vulto'); await expect(page.locator('[data-a=kAlma]').first()).toContainText('200 / 200'); await page.locator('[data-a=kAlma]').first().click(); const j = page.locator('#janela'); await j.locator('[name=v]').fill('120'); await j.locator('[name=g]').selectOption('0'); await j.getByRole('button', { name: 'Aplicar na alma' }).click();
   await expect(page.locator('[data-a=kAlma]').first()).toContainText('80 / 200'); await expect(page.locator('[data-a=kDano]').first()).toContainText('80 / 80'); await expect(page.locator('.am').first()).toContainText('Instável');
 });
+test('vida e alma passam do máximo na ficha e na criatura', async ({ page }) => {
+  await criarFicha(page); const v = page.locator('.bb .ba').first(); await page.locator('[data-a=mexe][data-k=pv][data-n="5"]').click(); await expect(v).toContainText('97 / 92'); await page.locator('[data-a=mexe][data-k=alma][data-n="5"]').click(); await expect(page.locator('[data-a=alma].ba')).toContainText('97 / 92'); await expect(v).toContainText('102 / 97');
+  await page.goto('/grimorio/vulto'); await page.locator('[data-a=kPv][data-n="5"]').first().click(); await expect(page.locator('[data-a=kDano]').first()).toContainText('205 / 200'); await page.locator('[data-a=kAl][data-n="5"]').first().click(); await expect(page.locator('[data-a=kAlma]').first()).toContainText('205 / 200');
+});

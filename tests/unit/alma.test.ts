@@ -40,6 +40,17 @@ describe('alma (Livro p. 311 e 312)', () => {
     expect(c.rdAlma).toBe(3); expect(c.resistencias.Integridade.total - a.resistencias.Integridade.total).toBe(c.bt); expect(c.almaMaldita).toEqual({ max: 4, tem: 4, anula: false });
   });
 });
+describe('vida e alma acima do máximo', () => {
+  it('a vida passa do máximo só quando se pede, e o dano gasta o excesso primeiro', () => {
+    const f = faz(); R.curar(f, R.calc(f), 20); expect(R.calc(f).pvA).toBe(100); R.curar(f, R.calc(f), 50, true); expect([R.calc(f).pvA, R.calc(f).pvMax]).toEqual([150, 100]);
+    R.curar(f, R.calc(f), 5); expect(R.calc(f).pvA).toBe(150); R.sofrer(f, R.calc(f), 60); expect(R.calc(f).pvA).toBe(90);
+  });
+  it('a alma passa do máximo e leva a vida junto; o descanso não tira', () => {
+    const f = faz(); R.curarAlma(f, R.calc(f), 30, true); let c = R.calc(f); expect([c.almaA, c.almaMax, c.pvMax, c.pvA, c.alma.n]).toEqual([130, 100, 130, 130, 'Estável']); R.descansoLongo(f, c); c = R.calc(f); expect([c.almaA, c.pvA]).toEqual([130, 130]);
+    R.sofrerAlma(f, c, 40); c = R.calc(f); expect([c.almaA, c.pvA]).toEqual([90, 90]);
+  });
+  it('baixar o máximo depois não vira excesso', () => { const f = faz(); f.atual.pv = 95; f.bonus.pv -= 20; expect(R.calc(f).pvA).toBe(80); });
+});
 describe('dados de vida (Livro p. 46)', () => {
   it('a vida rolada soma o dado de cada nível, e o que falta vale o fixo', () => {
     const f = R.rapida(R.nova(), 'lutador', 4); f.pvModo = 'fixo'; const fixo = R.calc(f).pvMax; f.pvModo = 'rolado'; expect(R.calc(f).pvMax).toBe(fixo); expect(R.calc(f).w.some((x: string[]) => /dados de vida por rolar/.test(x[1]))).toBe(true);
