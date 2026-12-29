@@ -81,6 +81,7 @@ const DADOU = ['1d4', '1d8', '1d10', '1d12', '2d8', '2d12'];
 export function custoFeitico(s, f, c) { const v = +s.pe || 0; let r = v; if (s.marca && f.origem === 'inato' && v > 0) r = Math.max(1, v - 1); if (v > 0 && c?.pen.custo) r++; return r; }
 export const nvTxt = s => { const n = s.nivel ?? s.forja?.nivel; return n === 'Máx' || n === 'TM' ? 'Técnica Máxima' : n === 'Dom' ? 'Domínio' : n === 'Pas' ? 'Passivo' : n == null || n === '' ? 'Sem nível' : 'Nível ' + n; };
 
+const falta = (n, um, varios) => n === 1 ? `Falta 1 ${um}` : `Faltam ${n} ${varios}`;
 export function calc(f) {
   arruma(f); const X = ex(f), k = calcular(f), c = { ...k, avisos: [] }; c.nivel = k.n; c.sigE = k.estamina ? 'EST' : 'PE'; c.nomeE = k.estamina ? 'Estamina' : 'Energia'; c.temTecnica = temTecnica(f); c.temEnergia = temEnergia(f);
   c.rd = { total: 0, parcelas: [] };
@@ -120,8 +121,8 @@ export function calc(f) {
   // o que falta escolher
   const w = avisos(f, k); c.w = w; c.acesso = acessoFeitico(f, k.n); c.cota = cotaFeiticos(f, k.n); c.feitTem = f.feiticos.filter(s => typeof s.nivel === 'number' && !s.forja?.varDe).length;
   c.habTem = X.habs.length + X.talentos.length; c.habMax = k.n - 1; c.aptTem = X.aptidoes.length; c.aptMax = c.temEnergia ? k.n - 1 : 0; c.ptsAtr = pontosAtributoDeNivel(f, k.n);
-  if (c.habTem < c.habMax) w.push(['info', `Faltam ${c.habMax - c.habTem} habilidade(s) ou talento(s): uma por nível, a partir do segundo (LR p.46).`]);
-  if (c.aptTem < c.aptMax) w.push(['info', `Faltam ${c.aptMax - c.aptTem} aptidão(ões) amaldiçoada(s): uma por nível, a partir do segundo (LR p.46).`]);
+  if (c.habTem < c.habMax) w.push(['info', `${falta(c.habMax - c.habTem, 'habilidade ou talento', 'habilidades ou talentos')}: um por nível, a partir do segundo (Livro, p. 46).`]);
+  if (c.aptTem < c.aptMax) w.push(['info', `${falta(c.aptMax - c.aptTem, 'aptidão amaldiçoada', 'aptidões amaldiçoadas')}: uma por nível, a partir do segundo (Livro, p. 46).`]);
   return c;
 }
 /** a etapa da criação em que cada aviso se resolve */

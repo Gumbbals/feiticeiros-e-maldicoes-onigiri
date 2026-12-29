@@ -150,3 +150,4 @@ dialog.larga{width:min(1180px,100vw)}
 .dtxt{overflow:auto;height:100%;padding:18px 20px;background:var(--f1);font-size:1rem}.dtxt pre{white-space:pre-wrap;font:inherit;margin:0}.ver{margin:0}.ver>div{border-bottom:1px solid var(--li);padding:6px 0}.ver dt{font-weight:600;color:var(--mu);font-size:.9rem}.ver dd{margin:0 0 0 10px;white-space:pre-line;overflow-wrap:anywhere}
 .visor{min-height:0}.cds .tag{white-space:normal}
 .ff-grade fieldset{border:1px solid var(--li);padding:12px 14px;margin:0;min-width:0}.ff-grade legend{padding:0 6px;font-weight:600}.ff-res .num{font:600 2.2rem/1.1 Titulo,serif;margin:6px 0}#eq-res{background:var(--f1);border:1px solid var(--li);padding:18px;align-self:start}
+.vazio .lin{margin-top:12px}.res h3,.erl h3{overflow-wrap:anywhere}

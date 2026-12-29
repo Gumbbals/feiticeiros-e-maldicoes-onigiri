@@ -1,0 +1,15 @@
+name: Vigia do site
+on:
+  schedule: [{ cron: '23 9 * * *' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  no-ar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.vivo.config.ts

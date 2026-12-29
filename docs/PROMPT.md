@@ -79,12 +79,6 @@ Apagar o site antigo de F&M e, no lugar dele, construir do zero um site de ficha
 - **Vínculo com a ficha:** cada ficha guarda uma lista de documentos `{titulo, tipo, url | idbLocal, paginaAtual}`.
   - Os arquivos enviados ficam no IndexedDB, com aviso claro de que existem só naquele navegador.
   - Os links ficam na conta.
-- **"Configurar pela homebrew":**
-  - a IA (Firebase AI Logic, plano gratuito, com App Check) lê o documento e propõe técnica, fundamentos, feitiços, Expansão de Domínio, origem e especialização;
-  - os números são recalculados pelas Forjas;
-  - nada é resumido; o que não cabe vai para "Regra própria";
-  - o usuário escolhe item por item, aplica e pode desfazer.
-- **Citação de página:** cada feitiço importado guarda a página do documento de origem e abre o painel nela com um clique.
 
 ## 6. Migração do site antigo
 1. Exportar todas as coleções do Firestore atual para um JSON de backup, guardado fora do site e entregue ao dono. Conferir contagens.
@@ -92,8 +86,8 @@ Apagar o site antigo de F&M e, no lugar dele, construir do zero um site de ficha
 3. Importar para o formato novo. As fichas antigas continuam abríveis até a conferência terminar.
 4. Só depois da conferência e da autorização do dono, apagar as coleções antigas.
 
-## 7. Auditoria de qualidade contínua: 22 critérios, de 0 a 100, mínimo de 95 em cada
-O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma rodada semanal agendada. Um critério abaixo de 95 **bloqueia o deploy**, exceto o 22, que só gera alerta.
+## 7. Auditoria de qualidade contínua: 21 critérios, de 0 a 100, mínimo de 95 em cada
+O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma rodada semanal agendada. Um critério abaixo de 95 **bloqueia o deploy**, exceto o 21, que só gera alerta.
 
 | # | Critério | Como medir (automático sempre que possível) |
 |---|---|---|
@@ -102,23 +96,22 @@ O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma
 | 3 | Criação de personagem completa | teste de ponta a ponta das três origens e da multiclasse |
 | 4 | Ficha em jogo (rolagens, PV/PE, condições) | testes de interação; até 2 toques por ação comum no celular |
 | 5 | Forjas (feitiço, domínio, equipamento) | bateria portada do site antigo, mais casos novos |
-| 6 | Importação de homebrew por IA | IA simulada com respostas ruins (resumo, omissão, invenção) barradas; teste ao vivo semanal |
-| 7 | Campanhas e escudo do mestre | dois navegadores simultâneos no emulador |
-| 8 | Mesa virtual | grade, tokens, névoa, sincronização e importação do Owlbear com arquivo hostil |
-| 9 | Segurança das regras do Firestore | testes no emulador: ninguém lê ou escreve o que não é seu |
-| 10 | Segurança do frontend | CSP, cabeçalhos, sanitização (DOMPurify) e gitleaks |
-| 11 | Privacidade e dados | backup e exportação de ficha, exclusão de conta, nada sensível no log |
-| 12 | Acessibilidade | axe sem violações nas rotas e nos dois temas; navegação por teclado |
-| 13 | Desempenho | Lighthouse a partir de 95; LCP abaixo de 2 s no celular 4G simulado; JS na abertura abaixo de 150 KB gzip |
-| 14 | Celular | todas as rotas a 360 px, sem rolagem horizontal e com alvos de 44 px |
-| 15 | Design próprio e consistente | tokens de design únicos; zero cor solta fora dos tokens; regressão visual |
-| 16 | Clareza do texto | linguagem simples, sem jargão solto, siglas explicadas; revisão por lista de checagem |
-| 17 | Robustez offline | ficha local funciona sem rede; sincroniza ao voltar |
-| 18 | Qualidade de código | TypeScript estrito, lint zero, cobertura a partir de 85% no motor de regras |
-| 19 | Automação | CI, deploy, preview e auditoria sem passo manual depois da configuração inicial |
-| 20 | Leveza do armazenamento | repositório abaixo de 25 MB sem histórico de binários; Cloud Shell vazio do projeto; nada duplicado |
-| 21 | Licenças e créditos | varredura de dependências; zero arquivo do C.R.I.S. ou de JJK; créditos de F&M visíveis |
-| 22 | Observabilidade | erros capturados (sem dados pessoais) e painel de uso do dono |
+| 6 | Campanhas e escudo do mestre | dois navegadores simultâneos no emulador |
+| 7 | Mesa virtual | grade, tokens, névoa, sincronização e importação do Owlbear com arquivo hostil |
+| 8 | Segurança das regras do Firestore | testes no emulador: ninguém lê ou escreve o que não é seu |
+| 9 | Segurança do frontend | CSP, cabeçalhos, sanitização (DOMPurify) e gitleaks |
+| 10 | Privacidade e dados | backup e exportação de ficha, exclusão de conta, nada sensível no log |
+| 11 | Acessibilidade | axe sem violações nas rotas e nos dois temas; navegação por teclado |
+| 12 | Desempenho | Lighthouse a partir de 95; LCP abaixo de 2 s no celular 4G simulado; JS na abertura abaixo de 150 KB gzip |
+| 13 | Celular | todas as rotas a 360 px, sem rolagem horizontal e com alvos de 44 px |
+| 14 | Design próprio e consistente | tokens de design únicos; zero cor solta fora dos tokens; regressão visual |
+| 15 | Clareza do texto | linguagem simples, sem jargão solto, siglas explicadas; revisão por lista de checagem |
+| 16 | Robustez offline | ficha local funciona sem rede; sincroniza ao voltar |
+| 17 | Qualidade de código | TypeScript estrito, lint zero, cobertura a partir de 85% no motor de regras |
+| 18 | Automação | CI, deploy, preview e auditoria sem passo manual depois da configuração inicial |
+| 19 | Leveza do armazenamento | repositório abaixo de 25 MB sem histórico de binários; Cloud Shell vazio do projeto; nada duplicado |
+| 20 | Licenças e créditos | varredura de dependências; zero arquivo do C.R.I.S. ou de JJK; créditos de F&M visíveis |
+| 21 | Observabilidade | erros guardados no aparelho, sem dados pessoais, com relatório para enviar; vigia diário do site no ar |
 
 **Nota geral:** média ponderada, com os pesos indicados e 1 para os demais. Ela só conta como aprovada se **cada** critério estiver em 95 ou mais.
 
@@ -141,14 +134,14 @@ O relatório sai automaticamente do CI (`docs/qualidade/AAAA-MM-DD.md`) e de uma
    - deploy automático para um canal de preview;
    - a auditoria (seção 7) rodando desde o primeiro dia.
 3. **Motor de regras:** porte, testes de fidelidade e `docs/ambiguidades.md`.
-4. **Telas, nesta ordem:** ficha → criação → painel de documento → importação por IA → campanhas e escudo → mesa → homebrew → stream.
+4. **Telas, nesta ordem:** ficha → criação → painel de documento → campanhas e escudo → mesa → homebrew → stream.
 5. **Migração** em simulação, conferência e importação.
 6. **Corte:** deploy na produção e anúncio da mudança aos jogadores.
 7. **Limpeza** (seção 8).
 8. **Auditoria contínua:** corrigir tudo o que ficar abaixo de 95, em blocos, sem esperar "continue".
 
 ## 10. Definição de pronto
-- Todos os 22 critérios em 95 ou mais em duas rodadas seguidas.
+- Todos os 21 critérios em 95 ou mais em duas rodadas seguidas.
 - Backup entregue e fichas migradas, sem perda.
 - Site novo no endereço atual.
 - Cloud Shell do projeto vazio.

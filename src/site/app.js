@@ -1,20 +1,21 @@
 /* Rotas, páginas de entrada, listas e conta. */
 import{$,$$,e,ic,bt,A,X,Fm,D,R,N,foto,vazio,cab,janela,fecha,confirma,aviso,baixa,desenhaDados}from'./ui.js';
-import{criar}from'./criar.js';import{ficha,resumo}from'./ficha.js';import{campanhas,campanha,convite,Q}from'./mesa.js';import{escudo,mesaV,retrato}from'./jogo.js';import{ameacas,ameaca}from'./ameacas.js';import{homebrew,hb,livro}from'./livro.js';import{trazer,trazSozinho,faixaMigra}from'./trazer.js';
+import{vigia}from'./registro.js';import{erros}from'./erros.js';import{criar}from'./criar.js';import{ficha,resumo}from'./ficha.js';import{campanhas,campanha,convite,Q}from'./mesa.js';import{escudo,mesaV,retrato}from'./jogo.js';import{ameacas,ameaca}from'./ameacas.js';import{homebrew,hb,livro}from'./livro.js';import{trazer,trazSozinho,faixaMigra}from'./trazer.js';
+vigia(aviso);
 export const S=N.S;const T=$('#tela');
 export const G={artes:null,limpa:[]};
 const NAV=[['feiticeiros','Feiticeiros','user'],['campanhas','Campanhas','users'],['ameacas','Ameaças','skull'],['homebrew','Homebrew','sparkles'],['livro','Livro','book-open'],['grau','Grau','chevrons-right']];
 export const vai=(u,troca)=>{history[troca?'replaceState':'pushState']({},'',u);rota()};
 // a Forja é grande: chega só quando alguém abre
 let FJ=null;const forja=(t,p)=>{if(FJ)return FJ(t,p);t.innerHTML='<p class="espera">Abrindo a Forja…</p>';import('./forja.js').then(m=>{FJ=m.forja;if(location.pathname.startsWith('/forja'))rota()}).catch(x=>{console.warn('forja',x);t.innerHTML='<p class="espera">A Forja não carregou. Confira a internet e abra de novo.</p>'})};
-const ROT={'':inicio,feiticeiros:lista,personagens:lista,personagem:ficha,criar,feiticeiro:ficha,campanhas,campanha,convite,escudo,mesa:mesaV,retrato,ameacas,ameaca,homebrew,acervo:homebrew,hb,livro,forja,conta:contaP,grau:grauP,creditos,'trazer-fichas':trazer};
+const ROT={'':inicio,feiticeiros:lista,personagens:lista,personagem:ficha,criar,feiticeiro:ficha,campanhas,campanha,convite,escudo,mesa:mesaV,retrato,ameacas,ameaca,homebrew,acervo:homebrew,hb,livro,forja,conta:contaP,grau:grauP,creditos,erros,'trazer-fichas':trazer};
 let antes='';
 export async function rota(){
   const p=location.pathname.split('/').filter(Boolean).map(decodeURIComponent),f=ROT[p[0]||'']||perdida;
   const nova=location.pathname!=antes;antes=location.pathname;
   G.limpa.forEach(x=>x());G.limpa=[];X.o=null;X.mudou=X.digita=()=>{};if(nova){fecha();D.de=null;D.aberto=false}
   document.body.className='';topo(p[0]||'');faixaMigra();
-  try{await f(T,p.slice(1))}catch(er){console.error(er);T.innerHTML=vazio('Esta página não abriu. Recarregue; se continuar, baixe uma cópia das fichas e avise quem cuida do site.',bt('recarrega','Recarregar'))}
+  try{await f(T,p.slice(1))}catch(er){console.error(er);T.innerHTML=vazio('Esta página não abriu. Recarregue; se continuar, envie o relatório para quem cuida do site. As suas fichas não foram mexidas.',`<div class="lin" style="justify-content:center">${bt('recarrega','Recarregar',{c:'pr'})}<a class="bt" href="/erros"><span>Ver o relatório</span></a></div>`)}
   desenhaDados();if(nova){scrollTo({top:0,behavior:'instant'});const h=$('h1',T);document.title=(p.length&&h?h.textContent+' · ':'')+'Feiticeiros & Maldições';T.focus({preventScroll:true})}}
 A.recarrega=()=>location.reload();
 A.vai=t=>vai(t.dataset.u);
@@ -35,7 +36,7 @@ const faixa=(h,p,u,b,im)=>`<section class="faixa"><div><h2>${h}</h2><p>${p}</p><
 function inicio(t){t.innerHTML=`<section class="cab hero" style="--im:url(/img2/hero.webp)"><div class="cx"><h1>Feiticeiros<br><b>&amp;</b> Maldições</h1><p>Fichas digitais que fazem as contas do livro 2.5.2. Crie o seu feiticeiro passo a passo, role com um clique e jogue com a homebrew aberta ao lado.</p><div class="ac"><a class="bt pr" href="/criar">${ic('plus')}<span>Criar feiticeiro</span></a><a class="bt" href="/feiticeiros"><span>Ver minhas fichas</span></a></div></div></section>
 <div class="cx fxs">${faixa('A ficha faz a conta','Vida, energia, Defesa, CD, perícias e ataques mudam sozinhos quando você sobe de nível, equipa uma arma ou sofre uma condição. Toque num número para ver de onde ele vem, com a página do livro.','/criar','Criar feiticeiro','ficha')}${faixa('A homebrew do lado da ficha','PDF, Word, Google Drive e Google Docs abrem na mesma tela. O documento volta na página em que você parou.','/homebrew','Guardar um documento','documento')}${faixa('Forja de Feitiços','Escolha tipo, nível, alcance e condições: a Forja calcula dados e custo pelo livro e avisa o que passa das regras. O que o livro não prevê vai em Regra própria.','/forja','Montar um feitiço','forja')}${faixa('Ameaças pelo Grimório','Do Lacaio à Calamidade: escolha o patamar e a ND, e as tabelas preenchem vida, defesa, acerto, dano e CD.','/ameacas','Criar ameaça','ameaca')}${faixa('Leve a ficha para uma campanha','Quem narra manda o convite, e as fichas do grupo aparecem juntas, com vida, energia e condições na hora. O Escudo do Narrador e a mesa virtual vêm junto.','/campanhas','Abrir campanhas','lista')}${faixa('O livro inteiro, com busca','Habilidades, talentos, aptidões, condições, equipamentos e regras de combate, cada um com a página.','/livro','Procurar no livro','livro')}</div>`}
 const perdida=t=>t.innerHTML=vazio('Esta página não existe.','<a class="bt" href="/"><span>Voltar ao início</span></a>');
-function creditos(t){t.innerHTML=cab('cab-livro.webp','Créditos','De onde vem o que você vê aqui.')+`<div class="cx esp pil" style="max-width:760px"><p><b>Regras.</b> Feiticeiros &amp; Maldições 2.5.2, Livro de Regras e Grimório das Maldições, dos seus autores. Mecânicas extras: Origem de Maldição, Novo Estilo das Sombras e Mecânicas para Invocações.</p><p><b>Artes.</b> Painéis do mangá Jujutsu Kaisen, de Gege Akutami. © Gege Akutami / Shueisha.</p><p><b>Ícones.</b> Lucide, licença ISC. <b>Letras.</b> Baskervville SC e Barlow, licença OFL.</p><p><b>Código.</b> Aberto, com licença MIT, no <a href="https://github.com/Gumbbals/feiticeiros-e-maldicoes-onigiri" target="_blank" rel="noopener">GitHub</a>.</p></div>`}
+function creditos(t){t.innerHTML=cab('cab-livro.webp','Créditos','De onde vem o que você vê aqui.')+`<div class="cx esp pil" style="max-width:760px"><p><b>Regras.</b> Feiticeiros &amp; Maldições 2.5.2, Livro de Regras e Grimório das Maldições, dos seus autores. Mecânicas extras: Origem de Maldição, Novo Estilo das Sombras e Mecânicas para Invocações.</p><p><b>Artes.</b> Painéis do mangá Jujutsu Kaisen, de Gege Akutami. © Gege Akutami / Shueisha.</p><p><b>Ícones.</b> Lucide, licença ISC. <b>Letras.</b> Baskervville SC e Barlow, licença OFL.</p><p><b>Código.</b> Aberto, com licença MIT, no <a href="https://github.com/Gumbbals/feiticeiros-e-maldicoes-onigiri" target="_blank" rel="noopener">GitHub</a>.</p><p><b>Algo falhou?</b> O site guarda os erros neste aparelho. <a href="/erros">Ver o registro de erros</a>.</p></div>`}
 
 // ---------- lista de feiticeiros
 let busca='';
@@ -86,4 +87,4 @@ N.ouvir(o=>{const r=location.pathname.split('/')[1]||'';
   else if(o=='dados'&&['feiticeiros','ameacas','homebrew','grau'].includes(r)&&!$('#tela input:focus')&&!$('#janela').open)rota();
   else if(o=='dados'&&S.pronto&&T.dataset.espera){delete T.dataset.espera;rota()}
   const s=$('#salvo');if(s)s.innerHTML=salvo()});
-try{await R.carregar();await N.iniciar();rota();trazSozinho();if(import.meta.env.PROD)navigator.serviceWorker?.register('/sw.js').catch(x=>console.warn('sem cópia para usar sem internet',x))}catch(x){console.error(x);T.innerHTML='<p class="espera">O site não carregou os dados. Veja a internet e recarregue a página.</p>'}
+try{await R.carregar();await N.iniciar();rota();trazSozinho();if(import.meta.env.PROD)navigator.serviceWorker?.register('/sw.js').catch(x=>console.warn('sem cópia para usar sem internet',x))}catch(x){console.error(x);T.innerHTML='<p class="espera">O site não carregou os dados. Confira a internet e recarregue a página.</p>'}

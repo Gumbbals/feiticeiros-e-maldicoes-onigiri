@@ -1,5 +1,5 @@
 import ts from 'typescript-eslint';
-const G = Object.fromEntries('window document location history navigator localStorage indexedDB crypto fetch console setTimeout clearTimeout requestAnimationFrame cancelAnimationFrame innerWidth innerHeight devicePixelRatio scrollX scrollY scrollTo addEventListener URL Blob File TextDecoder TextEncoder FormData CSS Option BroadcastChannel IntersectionObserver ResizeObserver MutationObserver structuredClone createImageBitmap Uint8Array Uint32Array globalThis process HTMLElement'.split(' ').map(x => [x, 'readonly']));
+const G = Object.fromEntries('window document location history navigator localStorage indexedDB crypto fetch console setTimeout clearTimeout requestAnimationFrame cancelAnimationFrame innerWidth innerHeight devicePixelRatio scrollX scrollY scrollTo addEventListener URL Blob File TextDecoder TextEncoder FormData CSS Option BroadcastChannel IntersectionObserver ResizeObserver MutationObserver structuredClone createImageBitmap Uint8Array Uint32Array globalThis __VERSAO_SITE__ process HTMLElement'.split(' ').map(x => [x, 'readonly']));
 export default ts.config(
   { ignores: ['dist', 'node_modules', 'coverage', 'relatorios', 'test-results', 'playwright-report', 'public', 'src/site/icones.js'] },
   ...ts.configs.recommended.map(c => ({ ...c, files: ['**/*.ts'] })),

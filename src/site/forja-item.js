@@ -26,7 +26,7 @@ function resultado() {
   else if (F.aba === 'armadura') h = `<p class="num">Defesa ${R.sin(calcArmadura(F, T()).def)}</p><p>${i.pen ? `${i.pen} em perícias de Destreza` : 'Sem penalidade'}</p><p>${e(i.desc)}</p>`;
   else if (F.aba === 'escudo') h = `<p class="num">RD ${i.rd}</p><p>${i.pen} em perícias de Destreza</p>`; else h = i.erro ? `<p class="ff-bad">${e(i.erro)}</p>` : `<p>${e(i.desc)}</p>`;
   const L = Object.values(S.d.feiticeiros);
-  return `<h3>${n}</h3>${h}<div class="pil esp">${L.length ? `<label class="campo"><span>Ficha que recebe</span><select id="eq-ficha"><option value="">Escolha</option>${L.map(f => `<option value="${f.id}" ${f.id === fid ? 'selected' : ''}>${e(f.nome || 'Sem nome')}</option>`).join('')}</select></label>${bt('eqPoe', 'Pôr no inventário', { c: 'pr' })}` : ''}${bt('eqHb', 'Guardar no homebrew')}${bt('eqZera', 'Começar de novo', { c: 'li' })}</div>`;
+  return `<h3>${n}</h3>${h}<div class="pil esp">${L.length ? `<label class="campo"><span>Ficha que recebe</span><select id="eq-ficha"><option value="">Escolha</option>${L.map(f => `<option value="${f.id}" ${f.id === fid ? 'selected' : ''}>${e(f.nome || 'Sem nome')}</option>`).join('')}</select></label>${bt('eqPoe', 'Pôr no inventário', { c: 'pr' })}` : ''}${bt('eqHb', 'Guardar na homebrew')}${bt('eqZera', 'Começar de novo', { c: 'li' })}</div>`;
 }
 const pinta = so => { if (!so) $('#eq-form').innerHTML = `${seg(ABAS, F.aba, 'eqAba')}${F.aba === 'enc' ? '' : `<div class="esp">${seg([1, 2, 3, 4].map(c => [c, 'Custo ' + c]), F.custo, 'eqCusto')}</div>`}<div class="pil esp">${FORM[F.aba]()}</div>`; $('#eq-res').innerHTML = resultado(); };
 export function equipamento(t, id, casca) {

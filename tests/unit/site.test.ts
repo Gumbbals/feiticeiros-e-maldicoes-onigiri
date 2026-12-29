@@ -7,6 +7,8 @@ import * as R from '../../src/site/regras.js';
 import * as K from '../../src/site/contas-criatura.js';
 // @ts-expect-error módulo em JS
 import * as Q from '../../src/site/forja-equip.js';
+// @ts-expect-error módulo em JS
+import { anota, le, limpa, relatorio } from '../../src/site/registro.js';
 beforeAll(async () => { await R.carregar(JSON.parse(readFileSync('public/data/livro.json', 'utf8'))); });
 const ficha = (sp = 'lutador', n = 5) => R.rapida(R.nova(), sp, n);
 
@@ -42,4 +44,8 @@ describe('forja de equipamentos (guia 2.5.2)', () => {
   it('arma de dano desarmado: níveis de 1,5 × custo', () => { expect([1, 2, 3, 4].map(custo => arma({ des: true, custo }).niveis)).toEqual([1, 3, 4, 6]); });
   it('revestimento e escudo feitos entram na Defesa, na RD e nas perícias', () => { const f = ficha(), a = R.calc(f); f.extras.inv = [{ ...Q.item(Q.normaliza({ aba: 'armadura', custo: 4 }), T()) }, { ...Q.item(Q.normaliza({ aba: 'escudo', custo: 2 }), T()), peso: 0 }]; f.extras.inv[0].peso = 0; const b = R.calc(f); expect(b.defesa.total).toBe(a.defesa.total + 8); expect(b.rd.total).toBe(4); expect(b.pericias.Acrobacia.total).toBe(a.pericias.Acrobacia.total - 8); });
   it('item sem efeito naquele custo é recusado', () => { expect(Q.item(Q.normaliza({ aba: 'item', ef: 10, custo: 1 }), T()).erro).toBeTruthy(); expect(Q.item(Q.normaliza({ aba: 'item', ef: 10, custo: 3 }), T()).desc).toBe('Atributo: +2'); });
+});
+describe('registro de erros', () => {
+  it('tira e-mail, código, endereço completo e texto longo', () => { const t = limpa('Falhou em https://x.app/campanha/AbCdEf12345678901234?a=1 para ana@mail.com ficha SXJGAAVJPap8VeuQY5Tz data:image/png;base64,AAAA "um texto comprido que a pessoa escreveu na ficha"'); expect(t).not.toMatch(/ana@|SXJG|AbCdEf|base64|comprido|a=1/); expect(t).toContain('x.app/campanha'); });
+  it('junta repetidos, guarda só os 40 últimos e aguenta registro estragado', () => { localStorage.setItem('fm:erros', '{ruim'); expect(le()).toEqual([]); for (let i = 0; i < 3; i++) anota('teste', new Error('igual')); expect(le()).toHaveLength(1); expect(le()[0].n).toBe(3); for (let i = 0; i < 60; i++) anota('teste', new Error('erro ' + i)); expect(le()).toHaveLength(40); expect(relatorio()).toContain('erro 59'); });
 });

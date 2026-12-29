@@ -21,7 +21,7 @@ export function calcThreat(t) {
   const G = S.gm[t.patamar], [lo, hi] = ndRange(t.patamar), nd = clamp(+t.nd || 1, lo, hi), d = clamp(+t.dif || 0, 0, 2), simple = t.patamar === 'lacaio' || t.patamar === 'capanga';
   const bt = nd <= 4 ? 2 : nd <= 8 ? 3 : nd <= 12 ? 4 : nd <= 16 ? 5 : 6;
   const M = {}; ATTRS.forEach(([a]) => M[a] = mod(t.attrs[a])); const mt = M[t.attrTec];
-  /* Acerto usa "Mod de Atributo" e a CD "Mod de Técn" (GM p.35, 43, 51); Lacaio e Capanga usam a Técn nos dois (GM p.24, 27). Sem attrAcerto: igual ao da técnica */
+  /* Acerto usa "Mod de Atributo" e a CD "Mod de Técn" (Grimório, p. 35, 43, 51); Lacaio e Capanga usam a Técn nos dois (Grimório, p. 24, 27). Sem attrAcerto: igual ao da técnica */
   const aA = !simple && ATTR_NAME[t.attrAcerto] ? t.attrAcerto : t.attrTec, ma = M[aA];
   const tr0 = t.trac || {}, tp = t.tipo, maldicao = tp === 'Espírito Amaldiçoado';
   const v = G.vida[nd], pg = 'Grimório, tabela de ' + PATAMAR[t.patamar][0];
@@ -30,28 +30,28 @@ export function calcThreat(t) {
   const trB = simple ? nd : G.cdtr[nd][3 + d];
   const tr = {}; [['Astúcia', 'INT'], ['Fortitude', 'CON'], ['Reflexos', 'DES'], ['Vontade', 'SAB']].forEach(([n, a]) => tr[n] = der([['Tabela', trB, pg], [ATTR_NAME[a], M[a]]]));
   const acerto = der([['Tabela', simple ? nd : G.dano[nd].ac[d], pg], [ATTR_NAME[aA], ma]]);
-  const half = d === 0 && (simple || t.patamar === 'comum'); /* "X + Mod de Técn / 2" no Iniciante de Lacaio, Capanga e Comum (GM p.24, 27, 34) */
+  const half = d === 0 && (simple || t.patamar === 'comum'); /* "X + Mod de Técn / 2" no Iniciante de Lacaio, Capanga e Comum (Grimório, p. 24, 27, 34) */
   const cd = der([['Tabela', simple ? nd : G.cdtr[nd][d], pg], [ATTR_NAME[t.attrTec] + (half ? ' ÷ 2' : ''), half ? Math.floor(mt / 2) : mt]]);
   const dn = simple ? G.asp[nd] : G.dano[nd];
   const per = G.per[nd], aB = { lacaio: 0, capanga: 5, comum: 10, desafio: 15, calamidade: nd >= 20 ? 20 : 15 }[t.patamar];
   const percDom = t.pericias.some(p => p.n === 'Percepção' && p.dom);
-  const aten = der([['Percepção', (percDom ? per.dom : per.nd_) + M.SAB, pg], ['Patamar', aB, pg], ['Leitura do Livro de Regras (10 + Percepção)', t.atenLR ? 10 : 0, 'LR p.19']]);
+  const aten = der([['Percepção', (percDom ? per.dom : per.nd_) + M.SAB, pg], ['Patamar', aB, pg], ['Leitura do Livro de Regras (10 + Percepção)', t.atenLR ? 10 : 0, 'Livro, p. 19']]);
   const ini = t.patamar === 'lacaio' ? der([['Destreza', M.DES]]) : der([['ND', t.patamar === 'calamidade' ? Math.min(nd, 20) : nd, pg], ['Metade do mod. de Destreza', Math.floor(M.DES / 2)]]);
   const f = Math.floor, ac = { lacaio: [1, 0], capanga: [1, 0], comum: [1 + f(nd / 5), 1 + f(nd / 10)], desafio: [2 + f(nd / 8), 1 + f(nd / 8)], calamidade: [3 + f(nd / 10), 1 + f(nd / 10)] }[t.patamar];
   const R = G.res ? G.res[nd] : null, asp = !simple ? G.asp[nd] : null;
   const spent = ATTRS.reduce((s, [a]) => s + (t.attrs[a] - 10), 0);
-  /* Treinamento Evidente e Necessidade de Agir: +BT perícias dominadas (GM p.11-12) */
+  /* Treinamento Evidente e Necessidade de Agir: +BT perícias dominadas (Grimório, p. 11-12) */
   const maxPer = Math.max(M.INT, M.SAB, M.PRE) + (per.extra || 0) + (['Feiticeiro', 'Usuário de Maldições', 'Humano'].includes(tp) ? bt : 0);
   const danoNd = x => { const g = simple ? G.asp : G.dano; return g[x] || null; };
-  /* traços de origem: Aumento de Energia e Estoque Adicional (+ND em PE, GM p.10, 15), Restrição de Corpo por Energia (PE dobrados, GM p.14) */
+  /* traços de origem: Aumento de Energia e Estoque Adicional (+ND em PE, Grimório, p. 10, 15), Restrição de Corpo por Energia (PE dobrados, Grimório, p. 14) */
   let pe = v.pe || 0; if (tr0.aumento && t.patamar !== 'lacaio' && (maldicao || tp === 'Corpo Amaldiçoado')) pe += nd; if (tr0.corpoEnergia && tp === 'Restrito Celeste') pe *= 2;
   const ib = bt - 2, cMod = Math.max(0, M.CON);
-  const regen = maldicao ? cMod * ({ capanga: [0, 0, 4, 5, 6], comum: [0, 3, 4, 7, 12], desafio: [0, 3, 6, 10, 12], calamidade: [0, 3, 6, 10, 12] }[t.patamar] || [0, 0, 0, 0, 0])[ib] : 0; /* GM p.10 */
-  const er = tr0.er && !maldicao ? Math.floor(cMod * bt * ({ capanga: [0, 0, 1, 1, 1], comum: [0, 1, 1, 1.5, 2], desafio: [0, 1, 1.5, 2, 2], calamidade: [0, 1, 1.5, 2, 2] }[t.patamar] || [0, 0, 0, 0, 0])[ib]) : 0; /* GM p.70 */
-  const tm = tr0.tm ? { dados: { desafio: 5, calamidade: 7 }[t.patamar] || 0 } : null; /* GM p.69 */
+  const regen = maldicao ? cMod * ({ capanga: [0, 0, 4, 5, 6], comum: [0, 3, 4, 7, 12], desafio: [0, 3, 6, 10, 12], calamidade: [0, 3, 6, 10, 12] }[t.patamar] || [0, 0, 0, 0, 0])[ib] : 0; /* Grimório, p. 10 */
+  const er = tr0.er && !maldicao ? Math.floor(cMod * bt * ({ capanga: [0, 0, 1, 1, 1], comum: [0, 1, 1, 1.5, 2], desafio: [0, 1, 1.5, 2, 2], calamidade: [0, 1, 1.5, 2, 2] }[t.patamar] || [0, 0, 0, 0, 0])[ib]) : 0; /* Grimório, p. 70 */
+  const tm = tr0.tm ? { dados: { desafio: 5, calamidade: 7 }[t.patamar] || 0 } : null; /* Grimório, p. 69 */
   return { nd, lo, hi, bt, M, pv, def, tr, acerto, cd, dn, per, aten, ini, ac, rd: v.rd, ign: v.ign, pe, pts: v.attr, aA, regen, er, tm, spent, desl: TAM[t.tam][0] * v.desl, rdIrr: R ? R[0] : 0, pvtAtk: R ? R[1] : (G.pvt ? G.pvt[nd] : 0), guarda: asp ? asp.guarda : 0, dotes: asp ? asp.dotes : 0, parcial: simple ? 0 : 2 + f(nd / (t.patamar === 'comum' ? 10 : 5)), total: simple ? 0 : 2 + f(nd / (t.patamar === 'comum' ? 15 : 10)), maxPer, limite: PATAMAR[t.patamar][3], danoNd, simple };
 }
-/* Ações de ameaça (GM p.53-54): acerto com o valor cheio; TR individual um ND abaixo (Calamidade ND 5: −4 no dano fixo); TR em área, metade do valor cheio.
+/* Ações de ameaça (Grimório, p. 53-54): acerto com o valor cheio; TR individual um ND abaixo (Calamidade ND 5: −4 no dano fixo); TR em área, metade do valor cheio.
    Condição: Fraca/Média/Forte/Extrema descem 1/2/3/4 NDs OU custam 2/5/8/10 PE, sem misturar; cada nível pede BT +2/+3/+4/+5. */
 export const TH_COND = { Fraca: [1, 2, 2], 'Média': [2, 5, 3], Forte: [3, 8, 4], Extrema: [4, 10, 5] };
 function thMetade(dado) { const m = /^(\d+)d(\d+)(?:\+(\d+))?$/.exec(String(dado).trim()); if (!m) return null; const q = Math.floor(+m[1] / 2), f = Math.floor((+m[3] || 0) / 2); return q ? q + 'd' + m[2] + (f ? '+' + f : '') : String(f); }
@@ -63,9 +63,9 @@ export function acaoDano(t, k, a) {
   return a.tipo === 'area' ? thMetade(x.dado) || x.dado : x.dado;
 }
 export function acaoCustoPE(t, k, a) { return (+a.pe || 0) + (a.cond && a.condPE && TH_COND[a.cond] ? TH_COND[a.cond][1] : 0); }
-/* Desafiando a Morte: TR de Fortitude CD 25 + 1 para cada 50 de vida negativa (GM p.19) */
+/* Desafiando a Morte: TR de Fortitude CD 25 + 1 para cada 50 de vida negativa (Grimório, p. 19) */
 export function desafioCD(pv) { return 25 + Math.floor(Math.max(0, -(+pv || 0)) / 50); }
-/* ação bônus e reações por BT (GM p.28 Capanga, p.36 Comum, p.44 Desafio, p.52 Calamidade); limites de alcance e área por BT (GM p.53) */
+/* ação bônus e reações por BT (Grimório, p. 28 Capanga, p.36 Comum, p.44 Desafio, p.52 Calamidade); limites de alcance e área por BT (Grimório, p. 53) */
 export const TH_LIM = { 2: [12, 4.5, 1], 3: [18, 6, 1], 4: [24, 9, 2], 5: [30, 12, 2], 6: [48, 18, 3] };
 function threatBonusBT(t, k) {
   if (t.patamar === 'lacaio') return null;
@@ -81,7 +81,7 @@ export function threatBonusTxt(t, k) { const B = threatBonusBT(t, k); if (!B) re
   if (B.def) L.push(['Ação bônus ou reação', `${B.def[0]}: TR (especificar) ${B.def[1]} · Defesa ${B.def[2]} · Perícias ${B.def[3]} · Vantagem ${B.def[4]}. Como ação bônus dura a rodada; como reação, 1 turno.`]);
   if (B.reacoes.length) L.push(['Reações do treinamento', `${B.custoReacao} cada: ${B.reacoes.join('; ')}.`]);
   return L; }
-/* traços de origem que entram em jogo (GM p.10-15, 19, 69, 70): só o que se usa na mesa */
+/* traços de origem que entram em jogo (Grimório, p. 10-15, 19, 69, 70): só o que se usa na mesa */
 export function threatTraits(t, k) { const L = [], tr0 = t.trac || {};
   if (k.regen > 0) L.push(['Regeneração', `Ação Comum ou Rápida e 4 PE: cura ${k.regen} PV. Ferida Interna: 8 PE. Regenerar um membro: 10 PE.`]);
   if (k.er > 0) L.push(['Energia Reversa', `Ação Comum ou Rápida e 2 PE: cura ${k.er} PV. Ferida Interna: 8 PE. Regenerar um membro: 10 PE.`]);
@@ -100,20 +100,20 @@ export function threatWarnings(t, k) {
   if (!k.simple && t.dotes.length > k.dotes) w.push(['aviso', `Dotes: ${t.dotes.length} escolhidos, a tabela dá ${k.dotes}.`]);
   const lim = TH_LIM[k.bt], nM = s => [...String(s).matchAll(/(\d+(?:,\d+)?)\s*m(?:etros?)?\b/gi)].map(x => +x[1].replace(',', '.'));
   t.acoes.forEach(a => { const nm = a.nome || 'Ação';
-    if (a.cond && TH_COND[a.cond] && k.bt < TH_COND[a.cond][2]) w.push(['aviso', `${nm}: condição ${a.cond} pede BT +${TH_COND[a.cond][2]}; esta ameaça tem BT +${k.bt}, que aplica até ${['Fraca', 'Média', 'Forte', 'Extrema'][Math.max(0, Math.min(3, k.bt - 2))]} (GM p.54).`]);
+    if (a.cond && TH_COND[a.cond] && k.bt < TH_COND[a.cond][2]) w.push(['aviso', `${nm}: condição ${a.cond} pede BT +${TH_COND[a.cond][2]}; esta ameaça tem BT +${k.bt}, que aplica até ${['Fraca', 'Média', 'Forte', 'Extrema'][Math.max(0, Math.min(3, k.bt - 2))]} (Grimório, p. 54).`]);
     if (a.tipo === 'area' && !a.dano) { const x = k.danoNd(k.nd - (a.cond && !a.condPE && TH_COND[a.cond] ? TH_COND[a.cond][0] : 0)), q = x && /^(\d+)d/.exec(x.dado); if (q && +q[1] % 2) w.push(['conf', `${nm}: metade de ${x.dado}. O Grimório não diz como dividir um número ímpar de dados; o site arredondou para baixo (${thMetade(x.dado)}). Decisão do Narrador.`]); }
     if (lim && a.tipo !== 'aux' && a.alcance) { const [al, ar] = String(a.alcance).split(/área|raio|cone|linha|esfera|cubo/i); const mA = Math.max(0, ...nM(al)), mR = ar != null ? Math.max(0, ...nM(ar)) : 0;
-      if (mA > lim[0]) w.push(['aviso', `${nm}: alcance de ${fmtN(mA)} m passa do alcance máximo de ${lim[0]} m do BT +${k.bt} (GM p.53).`]);
-      if (mR > lim[1]) w.push(['aviso', `${nm}: área de ${fmtN(mR)} m passa da área máxima de ${String(lim[1]).replace('.', ',')} m do BT +${k.bt} (GM p.53).`]); } });
+      if (mA > lim[0]) w.push(['aviso', `${nm}: alcance de ${fmtN(mA)} m passa do alcance máximo de ${lim[0]} m do BT +${k.bt} (Grimório, p. 53).`]);
+      if (mR > lim[1]) w.push(['aviso', `${nm}: área de ${fmtN(mR)} m passa da área máxima de ${String(lim[1]).replace('.', ',')} m do BT +${k.bt} (Grimório, p. 53).`]); } });
   const tr0 = t.trac || {}, mal = t.tipo === 'Espírito Amaldiçoado';
-  if (tr0.aumento && t.patamar === 'lacaio') w.push(['aviso', 'Aumento de Energia nunca pode ser colocado em Lacaios (GM p.10).']);
-  else if (tr0.aumento && !mal && t.tipo !== 'Corpo Amaldiçoado') w.push(['aviso', 'Aumento de Energia é da Maldição, e o Estoque Adicional, do Corpo Amaldiçoado (GM p.10, 15). Com esta origem, os PE não mudam.']);
-  if (tr0.er && mal) w.push(['aviso', 'Maldições não podem ser curadas por Energia Reversa (GM p.10). Use a Regeneração.']);
-  else if (tr0.er && !k.er) w.push(['info', `Energia Reversa: ${PATAMAR[t.patamar][0]} com BT +${k.bt} não recebe cura (GM p.70).`]);
-  if (tr0.tm) { if (!k.tm.dados) w.push(['aviso', `Técnica Máxima: ${PATAMAR[t.patamar][0]} não recebe dados adicionais (GM p.69).`]);
-    const ndMin = t.patamar === 'calamidade' ? 10 : 15; if (k.nd < ndMin && ['comum', 'desafio', 'calamidade'].includes(t.patamar)) w.push(['aviso', `Técnica Máxima pede Mestre em Feitiçaria e ND ${ndMin} ou mais (${t.patamar === 'calamidade' ? 'Calamidade' : 'Desafio ou Comum'}); esta ameaça é ND ${k.nd} (GM p.69).`]); }
-  if (tr0.corpoEnergia && t.tipo !== 'Restrito Celeste') w.push(['aviso', 'Restrição de Corpo por Energia é de Restrito Celeste (GM p.14). Com esta origem, os PE não dobram.']);
-  w.push(['conf', t.atenLR ? `Atenção ${k.aten.total}: o site está usando a leitura do Livro de Regras (10 + Percepção, LR p.19). O Grimório usa só Percepção + bônus do patamar (GM p.25), o que daria ${k.aten.total - 10}. Decisão do Narrador.` : `Atenção ${k.aten.total}: o site segue o Grimório (Percepção + bônus do patamar, GM p.25). O Livro de Regras soma 10 (LR p.19), o que daria ${k.aten.total + 10}. Decisão do Narrador.`]);
+  if (tr0.aumento && t.patamar === 'lacaio') w.push(['aviso', 'Aumento de Energia nunca pode ser colocado em Lacaios (Grimório, p. 10).']);
+  else if (tr0.aumento && !mal && t.tipo !== 'Corpo Amaldiçoado') w.push(['aviso', 'Aumento de Energia é da Maldição, e o Estoque Adicional, do Corpo Amaldiçoado (Grimório, p. 10, 15). Com esta origem, os PE não mudam.']);
+  if (tr0.er && mal) w.push(['aviso', 'Maldições não podem ser curadas por Energia Reversa (Grimório, p. 10). Use a Regeneração.']);
+  else if (tr0.er && !k.er) w.push(['info', `Energia Reversa: ${PATAMAR[t.patamar][0]} com BT +${k.bt} não recebe cura (Grimório, p. 70).`]);
+  if (tr0.tm) { if (!k.tm.dados) w.push(['aviso', `Técnica Máxima: ${PATAMAR[t.patamar][0]} não recebe dados adicionais (Grimório, p. 69).`]);
+    const ndMin = t.patamar === 'calamidade' ? 10 : 15; if (k.nd < ndMin && ['comum', 'desafio', 'calamidade'].includes(t.patamar)) w.push(['aviso', `Técnica Máxima pede Mestre em Feitiçaria e ND ${ndMin} ou mais (${t.patamar === 'calamidade' ? 'Calamidade' : 'Desafio ou Comum'}); esta ameaça é ND ${k.nd} (Grimório, p. 69).`]); }
+  if (tr0.corpoEnergia && t.tipo !== 'Restrito Celeste') w.push(['aviso', 'Restrição de Corpo por Energia é de Restrito Celeste (Grimório, p. 14). Com esta origem, os PE não dobram.']);
+  w.push(['conf', t.atenLR ? `Atenção ${k.aten.total}: o site está usando a leitura do Livro de Regras (10 + Percepção, Livro, p. 19). O Grimório usa só Percepção + bônus do patamar (Grimório, p. 25), o que daria ${k.aten.total - 10}. Decisão do Narrador.` : `Atenção ${k.aten.total}: o site segue o Grimório (Percepção + bônus do patamar, Grimório, p. 25). O Livro de Regras soma 10 (Livro, p. 19), o que daria ${k.aten.total + 10}. Decisão do Narrador.`]);
   if (!t.acoes.length) w.push(['info', 'A ameaça ainda não tem ações.']);
   if (!t.nome) w.push(['info', 'A ameaça ainda não tem nome.']);
   return w;
@@ -131,17 +131,17 @@ export function calcSummon(s) { const g = clamp(+s.grau || 0, 0, 4), livro = s.c
   const dono = list()[0] ?? null, temH = n => dono && (dono.habs || []).some(h => norm(h.n || h) === norm(n));
   const nU = dono ? dono.niveis.length : clamp(+s.nivelU || 1, 1, 20), lvC = dono ? specFx(dono, 'controlador') : clamp(+s.nivelC || 0, 0, 20), btU = 2 + Math.floor((nU - 1) / 4);
   const M = {}; ATTRS.forEach(([a]) => M[a] = mod(+s.attrs[a] || 0)); const C = +s.attrs.CON || 0;
-  const pvParts = livro ? [['Base do grau', [10, 25, 40, 60, 80][g], 'LR p.261'], [g < 2 ? 'Metade da Constituição' : 'Constituição', g < 2 ? Math.floor(C / 2) : C, 'LR p.261'], [['Nível do usuário', 'Nível do usuário', 'Nível do usuário', '1,5 × nível do usuário', '2 × nível do usuário'][g], Math.floor(nU * [1, 1, 1, 1.5, 2][g]), 'LR p.261'], ['Ajuste manual', +s.pv || 0]] : [['PV pelo guia de criação', +s.pv || 0, 'LR p.259']];
+  const pvParts = livro ? [['Base do grau', [10, 25, 40, 60, 80][g], 'Livro, p. 261'], [g < 2 ? 'Metade da Constituição' : 'Constituição', g < 2 ? Math.floor(C / 2) : C, 'Livro, p. 261'], [['Nível do usuário', 'Nível do usuário', 'Nível do usuário', '1,5 × nível do usuário', '2 × nível do usuário'][g], Math.floor(nU * [1, 1, 1, 1.5, 2][g]), 'Livro, p. 261'], ['Ajuste manual', +s.pv || 0]] : [['PV pelo guia de criação', +s.pv || 0, 'Livro, p. 259']];
   if (s.tipo === 'tecnica') pvParts.push(['Shikigami de Técnica', 10 + 5 * g, 'Mecânicas para Invocações']);
   const ve = s.carac.find(c => /^vida extra/i.test(c.n)); if (ve) pvParts.push(['Vida Extra', [5, 10, 15, 20, 30][g], 'Adicionais para Invocações']);
   let pv = der(pvParts); if (s.tipo === 'domada') pv = der([...pvParts, ['Maldição Domada (× 1,5)', Math.floor(pv.total * .5), 'Mecânicas para Invocações']]);
-  const dc = s.carac.find(c => /^defesa/i.test(c.n)); const def = der([...(livro ? [['Base do grau', [10, 12, 16, 20, 24][g], 'LR p.261'], ['Destreza', M.DES], ['BT do usuário', btU, 'LR p.261'], ['Ajuste manual', +s.def || 0]] : [['Defesa pelo guia', +s.def || 0, 'LR p.259']]), ['Característica Defesa', dc ? g + 1 : 0, 'Adicionais para Invocações']]);
+  const dc = s.carac.find(c => /^defesa/i.test(c.n)); const def = der([...(livro ? [['Base do grau', [10, 12, 16, 20, 24][g], 'Livro, p. 261'], ['Destreza', M.DES], ['BT do usuário', btU, 'Livro, p. 261'], ['Ajuste manual', +s.def || 0]] : [['Defesa pelo guia', +s.def || 0, 'Livro, p. 259']]), ['Característica Defesa', dc ? g + 1 : 0, 'Adicionais para Invocações']]);
   const aAt = ['FOR', 'DES'].includes(s.attrAtk) ? s.attrAtk : M.DES > M.FOR ? 'DES' : 'FOR', aCd = ATTR_NAME[s.attrCd] ? s.attrCd : aAt;
-  const atk = der([...(livro ? [[ATTR_NAME[aAt], M[aAt], 'LR p.264'], ['BT do usuário', btU, 'LR p.262'], ['Metade do nível de Controlador', Math.floor(lvC / 2), 'LR p.262'], ['Ajuste manual', +s.atk || 0]] : [['Ataque pelo guia', +s.atk || 0]]), ['Grau (Shikigami de Técnica)', s.tipo === 'tecnica' ? g + 1 : 0, 'Mecânicas para Invocações'], ['Característica Acerto', s.carac.some(c => /^acerto/i.test(c.n)) ? g + 1 : 0, 'Adicionais para Invocações']]);
-  const cd = livro ? der([['Base', 10, 'base'], ['Metade do nível do usuário (mínimo 1)', Math.max(1, Math.floor(nU / 2)), 'LR p.264'], [ATTR_NAME[aCd], M[aCd], 'LR p.264']]) : null;
-  /* Controlador LR p.93: Invocações Resistentes (+BT×5 PV) e Invocações Móveis (+1,5 m; +1,5 m nos níveis 6, 12 e 18) */
-  if (temH('INVOCAÇÕES RESISTENTES')) { const bt = 2 + Math.floor((dono.niveis.length - 1) / 4); pv = der([...pv.parts, ['Invocações Resistentes (BT × 5)', bt * 5, 'LR p.93']]); }
-  const desl = der([['Deslocamento pelo guia', +s.desl || 0, 'LR p.259'], ['Invocações Móveis', temH('INVOCAÇÕES MÓVEIS') ? 1.5 * (1 + [6, 12, 18].filter(x => lvC >= x).length) : 0, 'LR p.93']]);
+  const atk = der([...(livro ? [[ATTR_NAME[aAt], M[aAt], 'Livro, p. 264'], ['BT do usuário', btU, 'Livro, p. 262'], ['Metade do nível de Controlador', Math.floor(lvC / 2), 'Livro, p. 262'], ['Ajuste manual', +s.atk || 0]] : [['Ataque pelo guia', +s.atk || 0]]), ['Grau (Shikigami de Técnica)', s.tipo === 'tecnica' ? g + 1 : 0, 'Mecânicas para Invocações'], ['Característica Acerto', s.carac.some(c => /^acerto/i.test(c.n)) ? g + 1 : 0, 'Adicionais para Invocações']]);
+  const cd = livro ? der([['Base', 10, 'base'], ['Metade do nível do usuário (mínimo 1)', Math.max(1, Math.floor(nU / 2)), 'Livro, p. 264'], [ATTR_NAME[aCd], M[aCd], 'Livro, p. 264']]) : null;
+  /* Controlador Livro, p. 93: Invocações Resistentes (+BT×5 PV) e Invocações Móveis (+1,5 m; +1,5 m nos níveis 6, 12 e 18) */
+  if (temH('INVOCAÇÕES RESISTENTES')) { const bt = 2 + Math.floor((dono.niveis.length - 1) / 4); pv = der([...pv.parts, ['Invocações Resistentes (BT × 5)', bt * 5, 'Livro, p. 93']]); }
+  const desl = der([['Deslocamento pelo guia', +s.desl || 0, 'Livro, p. 259'], ['Invocações Móveis', temH('INVOCAÇÕES MÓVEIS') ? 1.5 * (1 + [6, 12, 18].filter(x => lvC >= x).length) : 0, 'Livro, p. 93']]);
   const k = { pv, def, atk, desl, cd, custoCriacao: [1, 2, 3, 4, 4][g], nU, lvC, btU, aAt, w: [] }; if (!livro) return k;
   /* atributos (p.261), ações e características (p.263), custo (p.260, 263), perícias (p.262), grau liberado (p.259) */
   const b0 = s.tipo === 'tecnica' ? 10 : 8, mn = s.tipo === 'tecnica' ? 8 : 6, w = k.w;
@@ -152,10 +152,10 @@ export function calcSummon(s) { const g = clamp(+s.grau || 0, 0, 4), livro = s.c
   k.custo = Math.max(0, k.custoBase + cEx + (+s.custoAj || 0)); k.custoAll = Math.max(0, k.custoBase + cAll + (+s.custoAj || 0)); s.custo = k.custo; /* s.custo espelha o cálculo: Quimera e Invocações Econômicas leem dele */
   k.perTrein = Math.max(0, 1 + Math.floor(Math.max(M.INT, M.SAB) / 2)) + [1, 1, 2, 2, 3][g];
   k.grauMax = lvC ? (lvC >= 17 ? 4 : lvC >= 13 ? 3 : lvC >= 9 ? 2 : lvC >= 5 ? 1 : 0) : null;
-  if (k.spent > k.pts) w.push(['aviso', `Atributos: ${k.spent} pontos gastos de ${k.pts} do ${GRAUS[g]} (LR p.261).`]); else if (k.spent < k.pts) w.push(['info', `Atributos: sobram ${k.pts - k.spent} pontos (todos começam em ${b0}).`]);
-  ATTRS.forEach(([a, n]) => { const v = +s.attrs[a] || 0; if (v > k.maxAttr) w.push(['bloqueio', `${n} ${v} passa do máximo ${k.maxAttr} do ${GRAUS[g]} (LR p.261).`]); if (v < mn) w.push(['bloqueio', `${n} não pode ficar abaixo de ${mn} (LR p.261).`]); });
-  if (k.total > k.lim) w.push(['aviso', `Ações e características: ${k.total} escolhidas; o ${GRAUS[g]} tem ${k.base} e aceita até ${g + 1} adicionais, ${k.lim} no total (LR p.263). Habilidades de Controlador podem aumentar.`]);
-  if (k.custoAll !== k.custo) w.push(['conf', `Custo: o site soma +1 PE por ação simples ou característica e +2 por ação complexa só nas ${extras} adicionais (as de menor custo), ${k.custo} PE. Se toda escolha aumentar o custo, ficaria ${k.custoAll} PE (LR p.263). Decisão do Narrador.`]);
-  if (k.grauMax != null && g > k.grauMax) w.push(['aviso', `Controlador nível ${lvC} cria invocações até o ${GRAUS[k.grauMax]} (LR p.259). Por Interlúdio, o grau segue as regras do Dia-a-Dia Jujutsu.`]);
+  if (k.spent > k.pts) w.push(['aviso', `Atributos: ${k.spent} pontos gastos de ${k.pts} do ${GRAUS[g]} (Livro, p. 261).`]); else if (k.spent < k.pts) w.push(['info', `Atributos: sobram ${k.pts - k.spent} pontos (todos começam em ${b0}).`]);
+  ATTRS.forEach(([a, n]) => { const v = +s.attrs[a] || 0; if (v > k.maxAttr) w.push(['bloqueio', `${n} ${v} passa do máximo ${k.maxAttr} do ${GRAUS[g]} (Livro, p. 261).`]); if (v < mn) w.push(['bloqueio', `${n} não pode ficar abaixo de ${mn} (Livro, p. 261).`]); });
+  if (k.total > k.lim) w.push(['aviso', `Ações e características: ${k.total} escolhidas; o ${GRAUS[g]} tem ${k.base} e aceita até ${g + 1} adicionais, ${k.lim} no total (Livro, p. 263). Habilidades de Controlador podem aumentar.`]);
+  if (k.custoAll !== k.custo) w.push(['conf', `Custo: o site soma +1 PE por ação simples ou característica e +2 por ação complexa só nas ${extras} adicionais (as de menor custo), ${k.custo} PE. Se toda escolha aumentar o custo, ficaria ${k.custoAll} PE (Livro, p. 263). Decisão do Narrador.`]);
+  if (k.grauMax != null && g > k.grauMax) w.push(['aviso', `Controlador nível ${lvC} cria invocações até o ${GRAUS[k.grauMax]} (Livro, p. 259). Por Interlúdio, o grau segue as regras do Dia-a-Dia Jujutsu.`]);
   return k; }
 export function calcInv(s, f, c) { DONO = f ? { nome: f.nome, niveis: f.niveis, habs: f.extras.habs } : null; try { const k = calcSummon({ ...s, dono: f ? f.nome : '' }); k.custo ??= +s.custo || 0; return k; } finally { DONO = null; } }

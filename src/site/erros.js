@@ -1,0 +1,8 @@
+/* Tela do registro de erros: /erros */
+import { e, cab, bt, A, vazio, aviso, copia } from './ui.js'; import { hora, le, poe, relatorio } from './registro.js';
+export function erros(t) {
+  const L = le(); t.innerHTML = cab('cab-livro.webp', 'Registro de erros', 'O que falhou neste aparelho, para mandar a quem cuida do site.') + `<div class="cx esp pil" style="max-width:860px">${L.length ? `<div class="lin">${bt('erCopia', 'Copiar relatório', { i: 'copy', c: 'pr' })}<a class="bt" target="_blank" rel="noopener" href="${e('https://github.com/Gumbbals/feiticeiros-e-maldicoes-onigiri/issues/new?title=' + encodeURIComponent('Erro no site: ' + L[0].o.slice(0, 80)) + '&body=' + encodeURIComponent('O que eu estava fazendo:\n\n\n' + relatorio().slice(0, 4500)))}"><span>Avisar no GitHub</span></a>${bt('erLimpa', 'Limpar', { c: 'li' })}</div><p class="mu">Nada é enviado sozinho. O relatório não leva nome, e-mail, fichas nem códigos de convite. No GitHub ele fica público, e você confere antes de enviar.</p>
+    ${L.map(x => `<details><summary><h3>${e(x.o)}</h3>${x.n > 1 ? `<span class="tag o">${x.n} vezes</span>` : ''}</summary><div class="de"><dl class="ver"><div><dt>Página</dt><dd>${e(x.p)}</dd></div><div><dt>Parte do site</dt><dd>${e(x.onde)}</dd></div><div><dt>Última vez</dt><dd>${hora(x.fim)}</dd></div>${x.l ? `<div><dt>Lugar no código</dt><dd>${e(x.l)}</dd></div>` : ''}<div><dt>Versão</dt><dd>${e(x.v)}</dd></div></dl></div></details>`).join('')}` : vazio('Nenhum erro guardado neste aparelho.')}</div>`;
+}
+A.erCopia = () => copia(relatorio(), 'Relatório copiado');
+A.erLimpa = () => { poe([]); erros(document.querySelector('#tela')); aviso('Registro limpo'); };

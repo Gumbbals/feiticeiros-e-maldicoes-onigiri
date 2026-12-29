@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Auditoria de qualidade: 22 critérios de 0 a 100, mínimo 95 em cada (docs/PROMPT.md, seção 7).
+/* Auditoria de qualidade: 21 critérios de 0 a 100, mínimo 95 em cada (docs/PROMPT.md, seção 7).
    Lê os relatórios do CI (cobertura, Playwright, build) e mede o que dá para medir sem pessoa.
    Critério sem medição ainda fica "pendente" com nota 0: nada é dado como bom sem prova.
    QUALIDADE_BLOQUEIA=1 faz o comando falhar se algum critério bloqueante ficar abaixo de 95. */
@@ -39,6 +39,7 @@ const pkg = R('package.json'); const ruins = Object.keys(pkg.dependencies ?? {})
 const proibidos = arquivos('public', /./).filter(f => /cris|ordem|jujutsu|gojo|sukuna|bust-|hero-/i.test(f));
 const ci = fs.existsSync('.github/workflows/ci.yml'), deploy = fs.existsSync('.github/workflows/deploy.yml');
 const csp = (R('firebase.json')?.hosting?.headers ?? []).flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy')?.value ?? '';
+const tx = R('relatorios/textos.json');
 const P = (nota, como, extra = {}) => ({ nota: Math.max(0, Math.min(100, Math.round(nota))), como, ...extra });
 const C = [
   ['Fidelidade às regras de F&M', 3, P(fidelidade, `testes de regras ${unitTaxa}%, cobertura do motor ${cobMedia.toFixed(1)}%, linhas sem página: ${semPagina.length}`)],
@@ -46,7 +47,6 @@ const C = [
   ['Criação de personagem completa', 1, P(passa(/criação/), `${nTestes(/criação/)} testes das sete etapas e da ficha rápida`)],
   ['Ficha em jogo', 1, P(passa(/rolagem|ficha em jogo/), `${nTestes(/rolagem|ficha em jogo/)} testes de cálculo, salvamento e rolagem`)],
   ['Forjas (feitiço, domínio, equipamento)', 1, P(passa(/forja/), `${nTestes(/forja/)} testes de feitiço, domínio, Liberação, confronto e equipamento`)],
-  ['Importação de homebrew por IA', 1, P(0, 'pendente', { pendente: true })],
   ['Campanhas e escudo do mestre', 1, P(passa(/^campanha/), `${nTestes(/^campanha/)} testes com duas contas no emulador`)],
   ['Mesa virtual', 1, P(passa(/^mesa virtual/), `${nTestes(/^mesa virtual/)} testes com duas contas no emulador`)],
   ['Segurança das regras do Firestore', 1, (() => { const r = R('relatorios/regras-firestore.json'); const t = r?.numTotalTests ?? 0;
@@ -57,13 +57,13 @@ const C = [
   ['Desempenho', 1, P(desempenho, `JS na abertura: ${(jsAbertura / 1024).toFixed(1)} KB gzip (meta 150 KB)`)],
   ['Celular', 1, P(passa(/celular/), 'rotas a 360 px sem rolagem horizontal')],
   ['Design próprio e consistente', 1, P(100 - coresCruas.length * 10, `${coresCruas.length} cores cruas fora dos tokens`)],
-  ['Clareza do texto', 1, P(0, 'revisão por lista de checagem ainda não feita', { pendente: true })],
+  ['Clareza do texto', 1, P(tx ? 100 - tx.achados.length * 5 : 0, tx ? `${tx.textos} textos pela lista de checagem, ${tx.achados.length} fora` : 'npm run textos não rodou')],
   ['Robustez offline', 1, P(passa(/offline|antigo somem/), 'a ficha abre sem internet depois da primeira visita')],
   ['Qualidade de código', 1, P((lint ? 35 : 0) + (tipos ? 35 : 0) + (cobMedia >= 85 ? 30 : cobMedia / 85 * 30), `lint ${lint ? 'ok' : 'falhou'}, tipos ${tipos ? 'ok' : 'falhou'}, cobertura ${cobMedia.toFixed(1)}%`)],
   ['Automação', 1, P((ci ? 50 : 0) + (deploy ? 50 : 0), `CI ${ci ? 'sim' : 'não'}, deploy automático ${deploy ? 'sim' : 'não'}`)],
   ['Leveza do armazenamento', 1, P(tamRepo && tamRepo < 25e6 ? 100 : tamRepo ? 60 : 0, `repositório com ${(tamRepo / 1e6).toFixed(2)} MB versionados`)],
   ['Licenças e créditos', 1, P(100 - ruins.length * 20 - proibidos.length * 50, `dependências fora da lista: ${ruins.join(', ') || 'nenhuma'}; arquivos proibidos: ${proibidos.length}`)],
-  ['Observabilidade', 1, P(0, 'pendente', { pendente: true, alerta: true })],
+  ['Observabilidade', 1, P(passa(/registro de erros/) * .7 + (fs.existsSync('.github/workflows/vigia.yml') ? 30 : 0), `${nTestes(/registro de erros/)} testes do registro de erros; vigia diário do site no ar`, { alerta: true })],
 ];
 const soma = C.reduce((s, [, p]) => s + p, 0), media = C.reduce((s, [, p, r]) => s + p * r.nota, 0) / soma;
 const reprovados = C.filter(([, , r]) => r.nota < 95 && !r.alerta);

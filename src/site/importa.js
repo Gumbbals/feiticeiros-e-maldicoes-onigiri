@@ -3,7 +3,7 @@ import { deArquivo } from '../dados/exportar'; import { converterFicha } from '.
 const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 export async function importaTexto(txt) {
   if (txt.length > 80e6) throw new Error('Este arquivo é grande demais.');
-  let o; try { o = JSON.parse(txt); } catch { throw new Error('O arquivo não é um JSON válido.'); }
+  let o; try { o = JSON.parse(txt); } catch { throw new Error('Este arquivo não é uma cópia de fichas.'); }
   const S = N.S, n = { f: 0, a: 0, h: 0 }, novo = (c, x) => { if (!x.id || S.d[c][x.id]) x.id = N.nid(); delete x.dono; delete x.mod; N.salvar(c, c === 'ameacas' ? arrumaK(x) : x, true); };
   if (o?.formato === 'fm-onigiri-fichas') {
     const r = deArquivo(txt, new Set(Object.keys(S.d.feiticeiros)));

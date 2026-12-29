@@ -17,16 +17,19 @@ npm test             # regras do livro e unidade, com cobertura
 npm run e2e          # telas, celular, sem internet e acessibilidade
 npm run test:regras  # permissões do Firestore no emulador
 npm run e2e:conta    # duas contas numa campanha, no emulador
-npm run qualidade    # auditoria de 22 critérios
+npm run textos       # lista de checagem dos textos das telas
+npm run qualidade    # auditoria de 21 critérios
 ```
 
 ## Publicação
 - **CI** a cada envio: lint, tipos, todos os testes, busca de segredos e auditoria.
+- **Vigia** todo dia: abre o site no ar e faz uma ficha rápida; se falhar, o GitHub avisa por e-mail.
 - **Pré-visualização** no canal `novo` do Firebase Hosting quando o CI passa. Precisa do segredo `FIREBASE_SERVICE_ACCOUNT`.
 - **Produção**: `firebase deploy --only hosting`, com as artes em `dist/img2`.
 
 ## Organização
 - `src/site/`: as telas. `app.js` tem as rotas; `regras.js` junta o motor com o inventário, as condições e a exaustão; `nuvem.js` guarda e sincroniza.
+- `src/site/registro.js`: registro de erros, só no aparelho, com relatório para copiar.
 - `src/regras/`: motor de regras, com a página do livro em cada parcela.
 - `src/migracao/`: traz as fichas do site antigo sem alterar a origem.
 - `public/data/livro.json`: textos e tabelas, gerados por `ferramentas/gerar-livro.mjs`.

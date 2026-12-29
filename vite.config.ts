@@ -11,6 +11,7 @@ const semInternet = () => { let saida = 'dist'; return { name: 'sem-internet', a
     const p = join(saida, 'sw.js'); writeFileSync(p, readFileSync(p, 'utf8').replace('__VERSAO__', h.digest('hex').slice(0, 12)).replace("'__ARQUIVOS__'", JSON.stringify(JSON.stringify(L))));
   } }; };
 export default defineConfig({
+  define: { __VERSAO_SITE__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ')) },
   plugins: [semInternet()],
   build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 700 },
   test: { environment: 'happy-dom', include: ['tests/unit/**/*.test.ts'], coverage: { include: ['src/regras/**', 'src/documentos/**', 'src/migracao/legado.ts', 'src/site/regras.js', 'src/site/contas-criatura.js'], reporter: ['text', 'json-summary'], thresholds: { lines: 75 } } },

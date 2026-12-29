@@ -70,8 +70,15 @@ test('documento: PDF abre, acha um texto e lembra a página', async ({ page }) =
   await expect(page.getByText('Achei na página 2')).toBeVisible(); await expect(page.locator('[data-c=docP]')).toHaveValue('2'); await page.waitForTimeout(900); await page.reload(); await expect(page.locator('[data-c=docP]')).toHaveValue('2');
 });
 
+test('registro de erros: guarda a falha, mostra o relatório e limpa', async ({ page }) => {
+  await page.goto('/livro'); await expect(page.locator('#rl details').first()).toBeVisible(); await page.evaluate(() => { console.warn('salvar', new Error('falha de teste de ana@mail.com')); }); await page.goto('/creditos'); await page.getByRole('link', { name: 'Ver o registro de erros' }).click();
+  await expect(page.locator('#tela')).toContainText('falha de teste de (e-mail)'); await expect(page.getByRole('link', { name: 'Avisar no GitHub' })).toHaveAttribute('href', /issues\/new\?title=/); await eixo(page); await page.locator('[data-a=erLimpa]').click(); await expect(page.locator('#tela')).toContainText('Nenhum erro guardado');
+});
+test('registro de erros: uma falha solta avisa a pessoa e fica guardada', async ({ page }) => {
+  await page.goto('/livro'); await expect(page.locator('#rl details').first()).toBeVisible(); await page.evaluate(() => { setTimeout(() => { throw new Error('quebrou de propósito'); }); }); await expect(page.getByText('Algo falhou nesta página.')).toBeVisible(); await page.goto('/erros'); await expect(page.locator('#tela')).toContainText('quebrou de propósito'); expect(erros).toEqual(['quebrou de propósito']); erros = [];
+});
 const eixo = async (page: Page) => { await page.waitForTimeout(400); const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('iframe').analyze(); expect(r.violations.map(v => `${v.id}: ${v.nodes.slice(0, 4).map(n => n.target.join(' ')).join(' | ')}`)).toEqual([]); };
-for (const rota of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/trazer-fichas']) test(`acessibilidade sem violações em ${rota}`, async ({ page }) => { await page.goto(rota); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await eixo(page); });
+for (const rota of ['/', '/feiticeiros', '/campanhas', '/ameacas', '/homebrew', '/livro', '/grau', '/conta', '/creditos', '/erros', '/trazer-fichas']) test(`acessibilidade sem violações em ${rota}`, async ({ page }) => { await page.goto(rota); await expect(page.locator('#tela h1, #tela h2').first()).toBeVisible(); await eixo(page); });
 test('acessibilidade sem violações na ficha, na criação e na forja', async ({ page }) => {
   const id = await criarFicha(page); for (const k of ['combate', 'feiticos', 'habilidades', 'inventario', 'evolucao', 'descricao']) { await aba(page, k); await eixo(page); }
   for (const k of ['conceito', 'atributos', 'especializacao', 'pericias', 'tecnica', 'habilidades']) { await page.goto(`/criar/${id}/${k}`); await expect(page.locator('#tela h1').first()).toBeVisible(); await eixo(page); }

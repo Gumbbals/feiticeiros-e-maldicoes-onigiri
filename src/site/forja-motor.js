@@ -6,27 +6,27 @@ const FF = { s: null, ficha: '', idx: -1, aba: '', t: 0, msg: '' };
 
 /* ---------- tabelas do livro (índice 0 a 5 = nível; 6 = Técnica Máxima) ---------- */
 const FF_NIVEIS = [[0, 'Nível 0'], [1, 'Nível 1'], [2, 'Nível 2'], [3, 'Nível 3'], [4, 'Nível 4'], [5, 'Nível 5'], ['TM', 'Técnica Máxima']];
-const FF_CUSTO = [0, 2, 5, 8, 12, 20, 25];                       /* p.199; Técnica Máxima 25 PE: p.194 */
-const FF_TR = [[1, 10], [3, 8], [7, 8], [12, 8], [14, 10], [18, 12], [26, 12]];   /* p.205 */
-const FF_AT = [[1, 10], [4, 8], [8, 8], [14, 8], [16, 10], [20, 12], [28, 12]];   /* p.205 */
-const FF_AREAD = [null, [2, 8], [4, 8], [5, 12], [10, 10], [12, 12], [22, 10]];   /* p.206 */
-const FF_ALC = [9, 12, 18, 24, 30, 48, 60];                       /* p.205 */
-const FF_AREA = [null, 4.5, 6, 9, 12, 18, 24];                    /* p.206 */
-const FF_LINHA = [null, 1, 2, 2, 4, 4, null];                     /* p.206 (a TM não aparece no texto) */
-const FF_CURAU = [null, [3, 6], [6, 6], [7, 8], [10, 10], [16, 10], [24, 10]];    /* p.228 */
-const FF_CURAA = [null, [2, 6], [4, 6], [4, 10], [7, 10], [12, 10], [20, 10]];    /* p.228 */
-const FF_GOLPE = [[1, 4], [2, 6], [5, 6], [7, 8], [10, 10], [14, 12], [18, 12]];  /* p.233 */
-const FF_ALMA = [[1, 6], [2, 6], [4, 8], [7, 8], [8, 10], [12, 10], [16, 12]];    /* p.234 */
-const FF_REQ = { facil: ['Fácil', 2, 1], medio: ['Médio', 4, 2], dificil: ['Difícil', 6, 3], impossivel: ['Impossível', 10, 5] }; /* p.201 */
-const FF_GRUPOS = [['fraca', 'Fraca', 1], ['media', 'Média', 3], ['forte', 'Forte', 5], ['extrema', 'Extrema', 8]]; /* p.208 */
-const FF_CONDS = { fraca: ['Abalado', 'Caído', 'Desorientado', 'Desprevenido', 'Sangramento', 'Sofrendo'], media: ['Agarrado', 'Amedrontado', 'Condenado', 'Confuso', 'Enfeitiçado', 'Engasgando', 'Enjoado', 'Enredado', 'Envenenado', 'Lento', 'Surdo'], forte: ['Aterrorizado', 'Cego', 'Exposto', 'Fragilizado', 'Imóvel'], extrema: ['Atordoado', 'Inconsciente', 'Paralisado', 'Desmembramento'] }; /* p.210 */
-const FF_SANG = { fraca: '2d6', media: '3d8', forte: '4d10', extrema: '6d10' }; /* p.211 */
-const ffCondNomes = g => g === 'fraca' ? FF_CONDS.fraca : [...FF_CONDS[g], 'Sangramento']; /* Sangramento é variável: fraco, médio, forte ou extremo (p.211) */
-const FF_CDUR = [[], [1], [2, 1], [3, 2, 1], [4, 3, 2, 1], [5, 4, 3, 1], ['Cena', 5, 4, 1]]; /* p.208 */
-const FF_PAS = { durante: ['1d2', '1d4', '1d8', '1d12', '1d12+1d4', '2d12'], apos: ['1d4', '1d6', '1d12', '1d12+1d4', '2d12', '2d12+1d6'], fixo: [2, 4, 7, 10, 14, 17], niveis: [null, null, 1, 2, 3, 4], atributo: [null, null, 2, 3, 4, 6], regen: [null, '1d6', '2d6', '2d8', '3d10', '5d10'] }; /* p.236 */
-const FF_SHIKI = ['Quarto Grau com −1 Ações/Características', 'Quarto Grau', 'Terceiro Grau', 'Segundo Grau', 'Primeiro Grau', 'Grau Especial', 'Grau Especial com +2 Ações/Características']; /* p.230 */
-const FF_ITENS = [null, 'Custo 1', 'Custo 2', 'Custo 3', 'Custo 4', null, null]; /* p.229 */
-const FF_TRANSF = [null, 'Dois efeitos auxiliares Duradouros de Nível 0', 'Três efeitos auxiliares Duradouros de Nível 1', 'Um efeito auxiliar Duradouro de Nível 2 e dois Duradouros de Nível 1', 'Três efeitos auxiliares Duradouros de Nível 2', 'Três efeitos auxiliares Duradouros de Nível 3', 'Três efeitos auxiliares Duradouros de Nível 4']; /* p.231 */
+const FF_CUSTO = [0, 2, 5, 8, 12, 20, 25];                       /* p. 199; Técnica Máxima 25 PE: p. 194 */
+const FF_TR = [[1, 10], [3, 8], [7, 8], [12, 8], [14, 10], [18, 12], [26, 12]];   /* p. 205 */
+const FF_AT = [[1, 10], [4, 8], [8, 8], [14, 8], [16, 10], [20, 12], [28, 12]];   /* p. 205 */
+const FF_AREAD = [null, [2, 8], [4, 8], [5, 12], [10, 10], [12, 12], [22, 10]];   /* p. 206 */
+const FF_ALC = [9, 12, 18, 24, 30, 48, 60];                       /* p. 205 */
+const FF_AREA = [null, 4.5, 6, 9, 12, 18, 24];                    /* p. 206 */
+const FF_LINHA = [null, 1, 2, 2, 4, 4, null];                     /* p. 206 (a TM não aparece no texto) */
+const FF_CURAU = [null, [3, 6], [6, 6], [7, 8], [10, 10], [16, 10], [24, 10]];    /* p. 228 */
+const FF_CURAA = [null, [2, 6], [4, 6], [4, 10], [7, 10], [12, 10], [20, 10]];    /* p. 228 */
+const FF_GOLPE = [[1, 4], [2, 6], [5, 6], [7, 8], [10, 10], [14, 12], [18, 12]];  /* p. 233 */
+const FF_ALMA = [[1, 6], [2, 6], [4, 8], [7, 8], [8, 10], [12, 10], [16, 12]];    /* p. 234 */
+const FF_REQ = { facil: ['Fácil', 2, 1], medio: ['Médio', 4, 2], dificil: ['Difícil', 6, 3], impossivel: ['Impossível', 10, 5] }; /* p. 201 */
+const FF_GRUPOS = [['fraca', 'Fraca', 1], ['media', 'Média', 3], ['forte', 'Forte', 5], ['extrema', 'Extrema', 8]]; /* p. 208 */
+const FF_CONDS = { fraca: ['Abalado', 'Caído', 'Desorientado', 'Desprevenido', 'Sangramento', 'Sofrendo'], media: ['Agarrado', 'Amedrontado', 'Condenado', 'Confuso', 'Enfeitiçado', 'Engasgando', 'Enjoado', 'Enredado', 'Envenenado', 'Lento', 'Surdo'], forte: ['Aterrorizado', 'Cego', 'Exposto', 'Fragilizado', 'Imóvel'], extrema: ['Atordoado', 'Inconsciente', 'Paralisado', 'Desmembramento'] }; /* p. 210 */
+const FF_SANG = { fraca: '2d6', media: '3d8', forte: '4d10', extrema: '6d10' }; /* p. 211 */
+const ffCondNomes = g => g === 'fraca' ? FF_CONDS.fraca : [...FF_CONDS[g], 'Sangramento']; /* Sangramento é variável: fraco, médio, forte ou extremo (p. 211) */
+const FF_CDUR = [[], [1], [2, 1], [3, 2, 1], [4, 3, 2, 1], [5, 4, 3, 1], ['Cena', 5, 4, 1]]; /* p. 208 */
+const FF_PAS = { durante: ['1d2', '1d4', '1d8', '1d12', '1d12+1d4', '2d12'], apos: ['1d4', '1d6', '1d12', '1d12+1d4', '2d12', '2d12+1d6'], fixo: [2, 4, 7, 10, 14, 17], niveis: [null, null, 1, 2, 3, 4], atributo: [null, null, 2, 3, 4, 6], regen: [null, '1d6', '2d6', '2d8', '3d10', '5d10'] }; /* p. 236 */
+const FF_SHIKI = ['Quarto Grau com −1 Ações/Características', 'Quarto Grau', 'Terceiro Grau', 'Segundo Grau', 'Primeiro Grau', 'Grau Especial', 'Grau Especial com +2 Ações/Características']; /* p. 230 */
+const FF_ITENS = [null, 'Custo 1', 'Custo 2', 'Custo 3', 'Custo 4', null, null]; /* p. 229 */
+const FF_TRANSF = [null, 'Dois efeitos auxiliares Duradouros de Nível 0', 'Três efeitos auxiliares Duradouros de Nível 1', 'Um efeito auxiliar Duradouro de Nível 2 e dois Duradouros de Nível 1', 'Três efeitos auxiliares Duradouros de Nível 2', 'Três efeitos auxiliares Duradouros de Nível 3', 'Três efeitos auxiliares Duradouros de Nível 4']; /* p. 231 */
 const FF_TIPOS_DANO = ['Cortante', 'Impacto', 'Perfurante', 'Ácido', 'Chocante', 'Congelante', 'Queimante', 'Sônico', 'Energético', 'Psíquico', 'Radiante', 'Necrótico', 'Venenoso', 'na Alma'];
 /* efeitos auxiliares: [nome, página, ação padrão, unidade, Imediata, Duradoura, Sustentada] (null = não existe no livro) */
 const _ = null;
@@ -49,17 +49,17 @@ const FF_AUX = {
   cac: ['Bônus em alcance corpo a corpo', 226, 'bonus', 'm', [3, 6, 9, 12, 18, 'Cena', 'Global'], [1.5, 3, 4.5, 6, 9, 15, 19.5], [_, 1.5, 3, 4.5, 7.5, 12, 15]],
   dist: ['Bônus em alcance a distância', 227, 'bonus', 'm', [6, 9, 12, 15, 21, 'Cena', 'Global'], [3, 6, 9, 12, 16.5, 21, 'Mapa'], [1.5, 3, 6, 9, 12, 15, 18]],
 };
-/* durações gerais (p.203): Sustentado custa 1 PE por rodada no Nível 0 a 2 e 2 PE no 3 a 5; durações podem se misturar */
+/* durações gerais (p. 203): Sustentado custa 1 PE por rodada no Nível 0 a 2 e 2 PE no 3 a 5; durações podem se misturar */
 const FF_DURG = [['', 'Pelo tipo do feitiço'], ['imediata', 'Imediata'], ['duradoura', 'Duradoura'], ['sustentada', 'Sustentada'], ['concentrada', 'Concentrada'], ['sustconc', 'Sustentada e Concentrada'], ['variavel', 'Variável']];
-/* Feitiços Permutativos (p.217): o feitiço auxiliar enfraquece um aspecto do usuário para melhorar outro */
+/* Feitiços Permutativos (p. 217): o feitiço auxiliar enfraquece um aspecto do usuário para melhorar outro */
 const FF_PERM = [['', 'Nenhuma'], ['pericia', 'Perde em uma perícia, ganha na perícia do feitiço (−2 → +1)'], ['defrd', 'Perde Defesa, ganha RD (−2 → +1)'], ['rddef', 'Perde RD, ganha Defesa (−2 → +1)'], ['critico', 'Perde acerto, ganha margem de crítico (−3 → +1)'], ['critatk', 'Perde margem de crítico, ganha acerto (−1 → +3)']];
 const FF_DUR = { imediata: ['Imediata', 4], duradoura: ['Duradoura', 5], sustentada: ['Sustentada', 6] };
 const FF_PAS_AUX = ['defesa', 'rd', 'tr', 'pericia', 'desloc', 'cd', 'ataque', 'negrd', 'critico', 'cac', 'dist'];
 const FF_TIPOS = [['dano', 'Dano'], ['auxiliar', 'Auxiliar'], ['curativo', 'Curativo'], ['passivo', 'Passivo'], ['especial', 'Especial']];
-const FF_ESPS = [['', 'Nenhum'], ['destrutivo', 'Destrutivo (p.213)'], ['cataclismico', 'Cataclísmico (p.213)'], ['continuo', 'Dano Contínuo (p.214)'], ['multiplos', 'Múltiplos Disparos (p.215)'], ['vampirico', 'Vampírico (p.215)']];
-const FF_SUBS = [['golpeador', 'Golpeador (p.233)'], ['alma', 'Dano na Alma (p.234)'], ['itens', 'Criação de Itens de Custo (p.229)'], ['shikigami', 'Criação de Shikigami (p.230)'], ['transformacao', 'Transformação (p.231)'], ['invisibilidade', 'Invisibilidade (p.232)']];
-const FF_MEL = [['ajuste', 'Ajuste de Alvos', 1], ['alcance', 'Aumento de Alcance', 1], ['dano', 'Aumento de Dano', 2], ['precisao', 'Aumento de Precisão', 2], ['sustento', 'Conversão de Sustento', 1], ['area', 'Expansão de Área', 2], ['dificuldade', 'Potencialização de Dificuldade', 2], ['efeito', 'Potencialização de Efeito', 1]]; /* p.323 */
-const FF_INV = [['morte', 'Causa morte instantânea sem requisito extremo nem permissão do Narrador'], ['acoes', 'Dá ações extras (Comum, Bônus ou Movimento) sem uso restrito'], ['esquiva', 'Garante porcentagem de esquiva'], ['imunidade', 'É passivo e "anula imunidade"'], ['anula', 'Anula um ataque ou ação por completo sem teste (permitido só no Nível 5)'], ['pe', 'Recupera PE ou reduz o custo de algo que já existe']]; /* p.238 */
+const FF_ESPS = [['', 'Nenhum'], ['destrutivo', 'Destrutivo (p. 213)'], ['cataclismico', 'Cataclísmico (p. 213)'], ['continuo', 'Dano Contínuo (p. 214)'], ['multiplos', 'Múltiplos Disparos (p. 215)'], ['vampirico', 'Vampírico (p. 215)']];
+const FF_SUBS = [['golpeador', 'Golpeador (p. 233)'], ['alma', 'Dano na Alma (p. 234)'], ['itens', 'Criação de Itens de Custo (p. 229)'], ['shikigami', 'Criação de Shikigami (p. 230)'], ['transformacao', 'Transformação (p. 231)'], ['invisibilidade', 'Invisibilidade (p. 232)']];
+const FF_MEL = [['ajuste', 'Ajuste de Alvos', 1], ['alcance', 'Aumento de Alcance', 1], ['dano', 'Aumento de Dano', 2], ['precisao', 'Aumento de Precisão', 2], ['sustento', 'Conversão de Sustento', 1], ['area', 'Expansão de Área', 2], ['dificuldade', 'Potencialização de Dificuldade', 2], ['efeito', 'Potencialização de Efeito', 1]]; /* p. 323 */
+const FF_INV = [['morte', 'Causa morte instantânea sem requisito extremo nem permissão do Narrador'], ['acoes', 'Dá ações extras (Comum, Bônus ou Movimento) sem uso restrito'], ['esquiva', 'Garante porcentagem de esquiva'], ['imunidade', 'É passivo e "anula imunidade"'], ['anula', 'Anula um ataque ou ação por completo sem teste (permitido só no Nível 5)'], ['pe', 'Recupera PE ou reduz o custo de algo que já existe']]; /* p. 238 */
 const FF_FB_KINDS = [['tipo', 'Todo dano é do tipo'], ['res', 'Todo feitiço de dano usa'], ['proibe', 'A técnica não permite'], ['nota', 'Outra regra (confira à mão)']];
 const FF_PROIBE = [['area', 'feitiços em área'], ['unico', 'feitiços de alvo único'], ['bonus', 'Ação Bônus'], ['completa', 'Ação Completa'], ['reacao', 'Reação'], ['ritual', 'conjuração em ritual'], ['curativo', 'feitiços curativos'], ['passivo', 'feitiços passivos'], ['auxiliar', 'feitiços auxiliares'], ['especial', 'feitiços especiais']];
 
@@ -114,7 +114,7 @@ function ffNormaliza(o) {
 function ffFicha() { const c = FF.ficha && ent(FF.ficha); return c && c.kind === 'char' ? c : null; }
 function ffCtx(c) {
   if (!c) return null; let k; try { k = calcChar(c); } catch (e) { return null; }
-  const n = k.n || 1, maxNv = n >= 17 ? 5 : n >= 13 ? 4 : n >= 9 ? 3 : n >= 5 ? 2 : 1; /* p.199 */
+  const n = k.n || 1, maxNv = n >= 17 ? 5 : n >= 13 ? 4 : n >= 9 ? 3 : n >= 5 ? 2 : 1; /* p. 199 */
   const apts = (c.aptidoes || []).map(a => ffNorm(a.n));
   const er = (+(c.apt || {}).ER || 0) > 0 || apts.some(a => a === 'energia reversa');
   const tm = apts.some(a => a === 'tecnica maxima');
@@ -148,10 +148,10 @@ function ffCalc(s0, cx) {
   else if (s.tipo === 'auxiliar') ffAux(s, R, { lin, av, livre, fato, precisaL }, cx);
   else if (s.tipo === 'passivo') ffPassivo(s, R, { lin, av, livre, fato, precisaL }, cx);
   else ffEspecial(s, R, { lin, av, livre, fato, precisaL }, cx);
-  /* ritual (p.321-323) */
+  /* ritual (p. 321-323) */
   ffRitual(s, R, { lin, av, livre, fato, precisaL }, cx);
   ffGeral(s, R, { lin, av, livre, fato, precisaL }, cx);
-  /* validador (p.238) */
+  /* validador (p. 238) */
   FF_INV.forEach(([k, t]) => { if (!s.inv[k]) return; if (k === 'anula' && i >= 5) { lin('Anular ataque ou ação sem teste: permitido no Nível 5', 238); return; } av('Feitiço inviável: ' + t.charAt(0).toLowerCase() + t.slice(1), 238); });
   /* expressão rolável e métricas */
   if (R.dados && R.dados[0] > 0) { R.expr = ffDado(R.dados) + (R.fixo ? '+' + R.fixo : ''); R.media = ffMedia(R.dados) * R.disparos + R.fixo * R.disparos; }
@@ -164,7 +164,7 @@ function ffCalc(s0, cx) {
   return R;
 }
 
-/* o que vale para qualquer tipo: Variação de Liberação (p.200), duração geral (p.203) e a regra própria */
+/* o que vale para qualquer tipo: Variação de Liberação (p. 200), duração geral (p. 203) e a regra própria */
 function ffGeral(s, R, h, cx) {
   const { lin, av, livre } = h, i0 = R.i0;
   R.regra = s.regra.trim(); R.varDe = s.varDe.trim();
@@ -227,7 +227,7 @@ function ffDano(s, R, modo, h, cx) {
   if (esp === 'cataclismico') {
     if (i < 5) av('Feitiço Cataclísmico só pode ser criado como Nível 5 ou superior', 213);
     if (!['dificil', 'impossivel'].includes(s.req)) av('Feitiço Cataclísmico precisa de um requisito Difícil ou maior', 213);
-    const l = precisaL('Cataclísmico (+1,5 × nível em dados)', 213); if (l != null) { const a = Math.floor(1.5 * l); n += a; lin(`Cataclísmico: +${a} dados (1,5 × ${l}, arredondado para baixo, p.365)`, 213); }
+    const l = precisaL('Cataclísmico (+1,5 × nível em dados)', 213); if (l != null) { const a = Math.floor(1.5 * l); n += a; lin(`Cataclísmico: +${a} dados (1,5 × ${l}, arredondado para baixo, p. 365)`, 213); }
     lin('Cataclísmico: área = todo o mapa da cena, raio de 45 m vira Terreno Difícil, ignora Resistências e RD; 1/3 do dano é Perda de Vida em você', 213);
     if (s.conds.length || s.troca.acerto || s.troca.alcance || s.troca.cd || s.troca.alcArea || s.forma === 'linha' || s.empurra || s.linhaLarg) av('Feitiços Cataclísmicos não podem ser modificados de nenhuma forma (trocas, condições, linha)', 213);
   }
@@ -243,7 +243,7 @@ function ffDano(s, R, modo, h, cx) {
     else {
       areaM = FF_AREA[i]; lin(`Área ${ffNvNome(i)}: ${ffM(areaM)}`, 206);
       if (s.forma === 'linha') {
-        let mult = 1.5; if (areaMult > 1) { if (s.linhaAcum === 'sim') mult = 2.25; else { mult = 1.5; } livre(`Linha Destrutiva: o livro não diz se o ×1,5 da linha e o ×1,5 do Destrutivo se acumulam (o exemplo Vazio Roxo, p.212, não acumula). ${s.linhaAcum === 'sim' ? 'Acumulando' : 'Sem acumular'}: decisão do Narrador`, 213); }
+        let mult = 1.5; if (areaMult > 1) { if (s.linhaAcum === 'sim') mult = 2.25; else { mult = 1.5; } livre(`Linha Destrutiva: o livro não diz se o ×1,5 da linha e o ×1,5 do Destrutivo se acumulam (o exemplo Vazio Roxo, p. 212, não acumula). ${s.linhaAcum === 'sim' ? 'Acumulando' : 'Sem acumular'}: decisão do Narrador`, 213); }
         areaM *= mult; lin(`Linha: área ×${ffNum(mult)} e largura de 1,5 m`, 206);
         const ld = FF_LINHA[i]; if (ld != null) { n += ld; lin(`Linha: +${ld} ${ld > 1 ? 'dados' : 'dado'} (fora do limite de customização)`, 206); } else if (i === 6) livre('Dados extras da linha na Técnica Máxima: sem regra no livro, decisão do Narrador', 206);
         if (s.linhaLarg) { areaM -= 4.5 * s.linhaLarg; lin(`Largura +${ffM(1.5 * s.linhaLarg)}: −${ffM(4.5 * s.linhaLarg)} de área`, 206); }
@@ -251,7 +251,7 @@ function ffDano(s, R, modo, h, cx) {
       } else { areaM *= areaMult; if (areaMult > 1) lin(`Área ×1,5 (Destrutivo): ${ffM(areaM)}`, 213); if (s.linhaLarg) av('Largura extra só existe em linha', 206); if (s.forma === 'cone') { alc = null; alcTxt = 'a partir de você (cone)'; } }
     }
   } else if (s.forma === 'linha' && s.alvo === 'area') { /* nada */ }
-  /* trocas de aspecto (p.207): positivo gasta dados, negativo devolve */
+  /* trocas de aspecto (p. 207): positivo gasta dados, negativo devolve */
   const T = s.troca, l1 = L;
   let dt = 0;
   if (esp === 'cataclismico') { /* já avisado */ }
@@ -273,7 +273,7 @@ function ffDano(s, R, modo, h, cx) {
   if (areaM != null && areaM <= 0) av('A área ficou em 0 m ou menos', 207);
   R.alc = alc; R.alcTxt = alc != null ? ffM(alc) : alcTxt;
   if (areaM != null) { R.area = areaM; const fm = { esfera: 'Esfera', cone: 'Cone', quadrado: 'Quadrado', cilindro: 'Cilindro', linha: 'Linha' }[s.forma]; R.areaTxt = s.forma === 'linha' ? `${fm} de ${ffM(areaM)} × ${ffM(1.5 + 1.5 * s.linhaLarg)}` : `${fm} de ${ffM(areaM)}`; }
-  /* condições (p.208-211) */
+  /* condições (p. 208-211) */
   const n0 = n; let red = 0; const gmax = i === 0 ? 0 : i >= 4 ? 4 : i; /* quantos grupos o nível libera */
   if (s.conds.length) {
     if (i === 0) av('Feitiços de Nível 0 não podem aplicar condições', 208);
@@ -397,7 +397,7 @@ function ffAuxValor(e, s, R, h) {
   mods.forEach(m => lin(`${nm}: ${m[0]}`, m[1]));
   if (typeof v === 'number' && v <= 0) av(`${nm}: o valor ficou em ${ffNum(v)}`, pg);
   if (e.ef === 'atributo') lin('Aumento de Atributo: distribua os pontos; nenhum atributo sobe mais que o nível do feitiço, máximo 30', 219);
-  if (e.dur === 'sustentada') { const sl = Le; R.sustento = sl == null ? 'sem regra para a TM' : sl <= 2 ? '1 PE por rodada' : '2 PE por rodada'; }
+  if (e.dur === 'sustentada') { const sl = Le; R.sustento = sl == null ? 'sem regra para a Técnica Máxima' : sl <= 2 ? '1 PE por rodada' : '2 PE por rodada'; }
   return { txt: ffAuxFmt(A[3], v), v, acao, nm, dur: FF_DUR[e.dur][0], nivel: ei };
 }
 function ffAuxFmt(u, v) {
@@ -427,7 +427,7 @@ function ffAux(s, R, h, cx) {
   if (s.efeitos.some(e => e.dur === 'sustentada')) lin('Sustentada: Nível 0 a 2 custa 1 PE por rodada, 3 a 5 custa 2 PE; só um sustentado ativo', 216);
   ffPerm(s, R, h);
 }
-/* Feitiços Permutativos (p.217) */
+/* Feitiços Permutativos (p. 217) */
 function ffPerm(s, R, h) {
   const { lin, av, precisaL } = h, P = s.perm; if (!P.k) return;
   const ef = k => R.efeitos.find((r, j) => s.efeitos[j] && s.efeitos[j].ef === k);
@@ -498,7 +498,7 @@ function ffEspecial(s, R, h, cx) {
   } else if (sub === 'invisibilidade') {
     if (i === 0 && !s.invTecnica) av('Invisibilidade de Nível 0 só se a técnica for diretamente a capacidade de ficar invisível', 232);
     if ((i === 1 || i === 2) && !s.invAnula.trim()) av('Invisibilidade de Nível 1 ou 2 precisa de uma forma de ser anulada', 232);
-    R.efeitoTxt = 'Invisível (condição Invisível)'; R.duracao = 'Sustentado e Concentração'; const sl = i <= 2 ? 1 : i <= 5 ? 2 : null; R.sustento = sl ? `${sl} PE por rodada` : 'sem regra para a TM';
+    R.efeitoTxt = 'Invisível (condição Invisível)'; R.duracao = 'Sustentado e Concentração'; const sl = i <= 2 ? 1 : i <= 5 ? 2 : null; R.sustento = sl ? `${sl} PE por rodada` : 'sem regra para a Técnica Máxima';
     lin('Invisibilidade: sempre Sustentado e com Concentração, nunca Imediato nem Duradouro', 232); lin(`Sustento: ${sl ? sl + ' PE por rodada' : 'o livro não dá o valor da Técnica Máxima'}`, 203);
   }
 }
@@ -535,7 +535,7 @@ function ffRitual(s, R, h, cx) {
   if (M.efeito) { const l = pl('Potencialização de Efeito'); if (l != null) lin(`Potencialização de Efeito: +${l} (Imediata) ou +${Math.floor(l / 2)} (Duradoura/Sustentada) em um benefício numérico; dados adicionais +6 ou +3 níveis`, 323); }
   if (s.conj === 'ritual') {
     if (i === 0) { R.ritCDTxt = s.ritCD0 !== '' ? String(s.ritCD0) : 'decisão do Narrador'; livre('CD do ritual de Nível 0: o livro diz só "adiciona apenas +1 na CD" e não deixa claro o total. Sem regra no livro: decisão do Narrador', 321); }
-    else if (L == null) { R.ritCDTxt = 'decisão do Narrador'; livre('CD do ritual da Técnica Máxima: 10 + dobro do nível; o livro não dá o nível da TM. Decisão do Narrador', 321); }
+    else if (L == null) { R.ritCDTxt = 'decisão do Narrador'; livre('CD do ritual da Técnica Máxima: 10 + dobro do nível; o livro não dá o nível da Técnica Máxima. Decisão do Narrador', 321); }
     else { const cd = 10 + 2 * L + 2 * tot; R.ritCDTxt = String(cd); lin(`Teste de Prestidigitação: CD ${cd} (10 + 2 × ${L} + 2 × ${tot} ${tot === 1 ? 'melhoria' : 'melhorias'})${cx && cx.prest != null ? `; seu bônus ${sig(cx.prest)}` : ''}`, 321); }
     lin('Falhou no teste: cancele (perde a ação, mas retoma o turno) ou conjure no começo do próximo turno', 321);
   }
@@ -568,7 +568,7 @@ function ffParaFicha(s, R) {
   const tr = (s.tipo === 'dano' || (s.tipo === 'especial' && (s.espSub === 'alma' || s.espSub === 'golpeador'))) && !R.dados && !R.conds.length && !s.soCond ? '' : R.res === 'ataque' ? 'ataque' : R.res === 'tr' ? s.trAttr : '';
   const alc = [R.alcTxt, R.areaTxt].filter(Boolean).join(' · ');
   const tipoN = (FF_TIPOS.find(t => t[0] === s.tipo) || ['', ''])[1];
-  const linhas = [`${tipoN}${s.tipo === 'dano' && s.esp ? ' ' + (FF_ESPS.find(e => e[0] === s.esp) || ['', ''])[1].replace(/ \(p\.\d+\)$/, '') : ''}${s.tipo === 'especial' ? ' · ' + (FF_SUBS.find(e => e[0] === s.espSub) || ['', ''])[1].replace(/ \(p\.\d+\)$/, '') : ''} · ${ffNvNome(R.i0)}${s.conj === 'estendido' || /Estendido/.test(R.acao) ? ' · Ritual Estendido' : ''}`];
+  const linhas = [`${tipoN}${s.tipo === 'dano' && s.esp ? ' ' + (FF_ESPS.find(e => e[0] === s.esp) || ['', ''])[1].replace(/ \(p\. ?\d+\)$/, '') : ''}${s.tipo === 'especial' ? ' · ' + (FF_SUBS.find(e => e[0] === s.espSub) || ['', ''])[1].replace(/ \(p\. ?\d+\)$/, '') : ''} · ${ffNvNome(R.i0)}${s.conj === 'estendido' || /Estendido/.test(R.acao) ? ' · Ritual Estendido' : ''}`];
   if (R.disparos > 1 && R.dados) linhas.push(`${R.disparos} ${s.espSub === 'golpeador' && s.tipo === 'especial' ? 'golpes' : 'disparos'} de ${ffDado(R.dados)}`);
   if (R.continuo) linhas.push(`Dano contínuo: ${R.continuo} por rodada${R.sustento ? ' (sustento ' + R.sustento + ')' : ''}`);
   if (R.efeitoTxt) linhas.push(R.efeitoTxt);
@@ -582,13 +582,13 @@ function ffParaFicha(s, R) {
   if (R.varDe) linhas.push(`Variação de Liberação de: ${R.varDe}`);
   if (s.espSub === 'itens' && s.tipo === 'especial' && s.itensTxt) linhas.push('Itens: ' + s.itensTxt);
   if (s.espSub === 'invisibilidade' && s.tipo === 'especial' && s.invAnula) linhas.push('Anulada por: ' + s.invAnula);
-  const desc = (s.desc.trim() ? s.desc.trim() + '\n\n' : '') + linhas.join('\n') + '\n(Forja de Feitiços · LR v2.5.2)';
+  const desc = (s.desc.trim() ? s.desc.trim() + '\n\n' : '') + linhas.join('\n') + '\n(Forja de Feitiços, Livro 2.5.2)';
   return { nome: s.nome.trim() || 'Feitiço sem nome', nivel: nv, pe: R.custo, acao, alcance: alc, dano, tipo, tr, desc: desc.slice(0, 6000), regra: R.regra || '', forja: JSON.parse(JSON.stringify(s)) };
 }
 
 /* ---------- estado: rascunho, rota ---------- */
 function ffRascunhoLe() { try { const o = JSON.parse(localStorage.getItem(FF_RASC) || 'null'); if (o && o.s) return o; } catch (e) { fmLog('forja-feiticos.js:537', e); } return null; }
-function ffRascunho() { clearTimeout(FF.t); FF.t = setTimeout(() => { try { localStorage.setItem(FF_RASC, JSON.stringify({ s: FF.s, ficha: FF.ficha, idx: FF.idx, t: Date.now() })); } catch (e) { fmLog('forja-feiticos.js:538', e); } const st = $('#ff-rasc'); if (st) st.textContent = 'Rascunho salvo neste navegador.'; }, 250); }
+function ffRascunho() { clearTimeout(FF.t); FF.t = setTimeout(() => { try { localStorage.setItem(FF_RASC, JSON.stringify({ s: FF.s, ficha: FF.ficha, idx: FF.idx, t: Date.now() })); } catch (e) { fmLog('forja-feiticos.js:538', e); } const st = $('#ff-rasc'); if (st) st.textContent = 'Rascunho salvo neste aparelho.'; }, 250); }
 function ffEditando() { const c = ffFicha(); return c && FF.idx >= 0 && c.feiticos[FF.idx] ? c.feiticos[FF.idx] : null; }
 
 /* ---------- interface ---------- */
@@ -597,7 +597,7 @@ function ffSelect(id, path, v, opts, o = {}) { return ffCampo(o.rot, `<select id
 function ffNumero(id, path, v, o = {}) { return ffCampo(o.rot, `<input id="${id}" type="number" inputmode="numeric" data-ff="${path}" data-ff-t="n" value="${esc(v)}"${o.min != null ? ` min="${o.min}"` : ''}${o.max != null ? ` max="${o.max}"` : ''}${o.dica ? ` aria-describedby="${id}-d"` : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>`, { id, dica: o.dica, cls: o.cls, pg: o.pg }); }
 function ffTexto(id, path, v, o = {}) { return ffCampo(o.rot, o.area ? `<textarea id="${id}" data-ff="${path}" rows="${o.area}" maxlength="${o.max || 500}"${o.dica ? ` aria-describedby="${id}-d"` : ''} placeholder="${esc(o.ph || '')}">${esc(v)}</textarea>` : `<input id="${id}" type="text" data-ff="${path}" value="${esc(v)}" maxlength="${o.max || 80}"${o.list ? ` list="${o.list}"` : ''}${o.dica ? ` aria-describedby="${id}-d"` : ''} placeholder="${esc(o.ph || '')}" autocomplete="off">`, { id, dica: o.dica, cls: o.cls, pg: o.pg }); }
 function ffCheck(id, path, v, rot, o = {}) { return `<label class="chk ff-chk${o.cls ? ' ' + o.cls : ''}" for="${id}"><input type="checkbox" id="${id}" data-ff="${path}" data-ff-t="b"${v ? ' checked' : ''}${o.dis ? ' disabled' : ''}> <span>${rot}</span></label>`; }
-const ffPg = p => `<span class="src">p.${p}</span>`;
+const ffPg = p => `<span class="src">p. ${p}</span>`;
 
 function ffPintaForm() {
   const F = $('#ff-form'); if (!F) return; const s = FF.s, c = ffFicha(), cx = ffCtx(c), i0 = ffIdx(s), R = ffCalc(s, cx);
@@ -605,15 +605,15 @@ function ffPintaForm() {
   const chars = list('char');
   const ed = ffEditando();
   let h = `<fieldset class="ff-set ff-liga"><legend>Ficha</legend>${c ? `<p>Ligada a <b>${esc(cx ? cx.nome : c.nome)}</b>${cx ? ` · personagem nível ${cx.n} · acessa Feitiços até o Nível ${cx.maxNv} ${ffPg(199)}${cx.cd != null ? ` · CD ${cx.cd}` : ''}${cx.atk != null ? ` · ataque ${sig(cx.atk)}` : ''}${cx.er ? ' · tem Energia Reversa' : ''}` : ''}</p>${ed ? `<p class="ff-edit">Editando <b>${esc(ed.nome)}</b> desta ficha. Salvar substitui esse feitiço.</p>` : ''}<div class="row wrap"><button type="button" class="bt mi" data-a="ff-desliga">Desligar da ficha</button>${ed ? '<button type="button" class="bt mi" data-a="ff-novo-ed">Criar outro em vez de editar</button>' : ''}</div>`
-    : chars.length ? ffSelect('ff-ficha', '_ficha', '', [['', 'Nenhuma (criar solto)'], ...chars.map(x => [x.id, x.nome || 'Sem nome'])], { rot: 'Ligar a uma ficha', dica: 'Ligada, a Forja usa o nível, a CD, o ataque e a Energia Reversa do personagem e salva direto nos feitiços dele.' }) : '<p class="mu">Sem fichas neste navegador: o feitiço fica solto (salve como modelo ou exporte).</p>'}</fieldset>`;
+    : chars.length ? ffSelect('ff-ficha', '_ficha', '', [['', 'Nenhuma (criar solto)'], ...chars.map(x => [x.id, x.nome || 'Sem nome'])], { rot: 'Ligar a uma ficha', dica: 'Ligada, a Forja usa o nível, a CD, o ataque e a Energia Reversa do personagem e salva direto nos feitiços dele.' }) : '<p class="mu">Sem fichas neste aparelho: o feitiço fica solto (salve como modelo ou exporte).</p>'}</fieldset>`;
   h += `<fieldset class="ff-set"><legend>O feitiço</legend><div class="ff-g2">${ffTexto('ff-nome', 'nome', s.nome, { rot: 'Nome', ph: 'Vazio Roxo, Lâmina de Vento…' })}
     ${ffSelect('ff-tipo', 'tipo', s.tipo, FF_TIPOS, { rot: 'Tipo', dica: `Dano, Auxiliar, Curativo, Passivo ou Especial ${ffPg(201)}` })}
     ${ffSelect('ff-nivel', 'nivel', s.nivel, FF_NIVEIS.map(([v, l]) => [v, `${l} (${v === 'TM' ? 25 : FF_CUSTO[v]} PE)${cx && v !== 'TM' && v > cx.maxNv ? ' · acima do seu acesso' : ''}`]), { rot: 'Nível e custo', t: 'nv', dica: `Custo por nível ${ffPg(199)}; Técnica Máxima 25 PE ${ffPg(194)}` })}</div>`;
   if (i0 === 6) {
     h += `<div class="ff-g2">${cx ? `<p class="ff-dica">${cx.maxNv === 4 ? 'Esta ficha só acessa o Nível 4: a Técnica Máxima usa os valores do Nível 5.' : 'A Técnica Máxima usa os valores próprios dela.'} ${ffPg(194)}</p>` : ffCheck('ff-tmn5', 'tmN5', s.tmN5, `Ainda só acesso Feitiços de Nível 4 (usa os valores do Nível 5) ${ffPg(194)}`)}
-      ${R.pedeTM || s.tmNivel !== '' ? ffNumero('ff-tmnivel', 'tmNivel', s.tmNivel, { rot: 'Nível da TM nas fórmulas (decisão do Narrador)', min: 0, max: 10, ph: 'em branco', dica: 'Sem regra no livro: algumas fórmulas usam o nível do feitiço e o livro não dá um número para a Técnica Máxima.' }) : ''}</div>`;
+      ${R.pedeTM || s.tmNivel !== '' ? ffNumero('ff-tmnivel', 'tmNivel', s.tmNivel, { rot: 'Nível da Técnica Máxima nas fórmulas (decisão do Narrador)', min: 0, max: 10, ph: 'em branco', dica: 'Sem regra no livro: algumas fórmulas usam o nível do feitiço e o livro não dá um número para a Técnica Máxima.' }) : ''}</div>`;
   }
-  h += `<div class="ff-g2">${ffTexto('ff-varde', 'varDe', s.varDe, { rot: 'Variação de Liberação de (opcional)', ph: 'Nome do feitiço base', dica: 'O mesmo feitiço em outro nível, no lugar de um feitiço novo (p.200)' })}${s.tipo !== 'auxiliar' && s.tipo !== 'passivo' ? ffSelect('ff-durg', 'durGeral', s.durGeral, FF_DURG, { rot: 'Duração', pg: 203 }) : ''}</div>`;
+  h += `<div class="ff-g2">${ffTexto('ff-varde', 'varDe', s.varDe, { rot: 'Variação de Liberação de (opcional)', ph: 'Nome do feitiço base', dica: 'O mesmo feitiço em outro nível, no lugar de um feitiço novo (p. 200)' })}${s.tipo !== 'auxiliar' && s.tipo !== 'passivo' ? ffSelect('ff-durg', 'durGeral', s.durGeral, FF_DURG, { rot: 'Duração', pg: 203 }) : ''}</div>`;
   if (s.durGeral && s.tipo !== 'auxiliar' && s.tipo !== 'passivo' && s.durGeral !== 'imediata') h += ffTexto('ff-durtxt', 'durTxt', s.durTxt, { rot: s.durGeral === 'variavel' ? 'Do que a duração depende' : 'Quanto tempo dura (opcional)', ph: s.durGeral === 'variavel' ? 'Enquanto a invocação estiver em campo…' : '1 minuto, 3 rodadas…' });
   h += `</fieldset>`;
   h += ffFormTipo(s, R, cx);
@@ -632,10 +632,10 @@ function ffPintaForm() {
     h += `</fieldset>`;
   }
   /* validador */
-  h += `<fieldset class="ff-set"><legend>Validador: o feitiço faz algo inviável? ${ffPg(238)}</legend><div class="ff-chks">${FF_INV.map(([k, t]) => ffCheck('ff-inv-' + k, 'inv.' + k, s.inv[k], esc(t))).join('')}</div></fieldset>`;
+  h += `<fieldset class="ff-set"><legend>O feitiço faz algo inviável? ${ffPg(238)}</legend><div class="ff-chks">${FF_INV.map(([k, t]) => ffCheck('ff-inv-' + k, 'inv.' + k, s.inv[k], esc(t))).join('')}</div></fieldset>`;
   /* funcionamento básico */
   const B = ffBaseLista(), BC = ffBaseCheca(s, R, B);
-  h += `<fieldset class="ff-set ff-base"><legend>Funcionamento básico da técnica ${ffPg(197)}</legend><p class="ff-dica">Regras que valem para todos os feitiços da técnica${c ? ', guardadas na ficha' : ', guardadas neste navegador'}. Os feitiços não podem escapar delas.${c && c.tecnica && c.tecnica.func ? ` Texto da ficha: “${esc(String(c.tecnica.func).slice(0, 220))}${String(c.tecnica.func).length > 220 ? '…' : ''}”` : ''}</p>
+  h += `<fieldset class="ff-set ff-base"><legend>Funcionamento básico da técnica ${ffPg(197)}</legend><p class="ff-dica">Regras que valem para todos os feitiços da técnica${c ? ', guardadas na ficha' : ', guardadas neste aparelho'}. Os feitiços não podem escapar delas.${c && c.tecnica && c.tecnica.func ? ` Texto da ficha: “${esc(String(c.tecnica.func).slice(0, 220))}${String(c.tecnica.func).length > 220 ? '…' : ''}”` : ''}</p>
     <ul class="ff-base-l">${BC.map(([b, r], j) => `<li class="${r === true ? 'ff-ok' : r ? 'ff-mal' : 'ff-nota'}"><span class="ff-base-i" aria-hidden="true">${r === true ? fi('confirmar', 'fi-sm') : r ? fi('fechar', 'fi-sm') : '•'}</span><span>${esc(ffBaseTxt(b))}${r && r !== true ? ` <b class="ff-bad">: ${esc(r)}</b>` : r == null && b.k !== 'nota' ? ' <span class="mu">(não se aplica a este feitiço)</span>' : ''}</span><button type="button" class="bt mi" data-a="ff-fb-del" data-i="${j}" aria-label="Remover a regra: ${esc(ffBaseTxt(b))}">Remover</button></li>`).join('') || '<li class="mu ff-vazio">Nenhuma regra ainda.</li>'}</ul>
     <div class="ff-g3 ff-base-add">${ffCampo('Nova regra', `<select id="ff-fbk">${ffSel(FF.fbk || 'tipo', FF_FB_KINDS)}</select>`, { id: 'ff-fbk' })}${ffFbValor()}<div class="ff-f fld ff-fb-b"><span class="ff-sp" aria-hidden="true">&nbsp;</span><button type="button" class="bt mi" data-a="ff-fb-add">Adicionar regra</button></div></div>
     ${c && (c.feiticos || []).length ? `<button type="button" class="bt mi" data-a="ff-fb-todos">Conferir todos os feitiços da ficha</button><div id="ff-fb-todos" role="status"></div>` : ''}</fieldset>`;
@@ -644,7 +644,7 @@ function ffPintaForm() {
   /* descrição */
   h += `<fieldset class="ff-set"><legend>Descrição</legend>${ffTexto('ff-desc', 'desc', s.desc, { rot: 'Descrição e efeitos narrativos', area: 4, max: 4000, ph: 'O que o feitiço faz na cena. A ficha recebe também o resumo das regras.' })}</fieldset>`;
   /* ações */
-  h += `<div class="ff-acts" role="group" aria-label="Salvar e compartilhar"><button type="button" class="bt pr" data-a="ff-salvar">${ed ? 'Salvar alterações na ficha' : 'Salvar na ficha'}</button><button type="button" class="bt" data-a="ff-modelo">Salvar como modelo</button><button type="button" class="bt" data-a="ff-dup">Duplicar</button><button type="button" class="bt" data-a="ff-exp">Exportar arquivo</button><button type="button" class="bt" data-a="ff-imp">Importar JSON</button><button type="button" class="bt" data-a="ff-novo">Começar do zero</button></div>
+  h += `<div class="ff-acts" role="group" aria-label="Salvar e compartilhar"><button type="button" class="bt pr" data-a="ff-salvar">${ed ? 'Salvar alterações na ficha' : 'Salvar na ficha'}</button><button type="button" class="bt" data-a="ff-modelo">Salvar como modelo</button><button type="button" class="bt" data-a="ff-dup">Duplicar</button><button type="button" class="bt" data-a="ff-exp">Exportar arquivo</button><button type="button" class="bt" data-a="ff-imp">Importar arquivo</button><button type="button" class="bt" data-a="ff-novo">Começar do zero</button></div>
   <datalist id="ff-tipos-dano">${FF_TIPOS_DANO.map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>`;
   F.innerHTML = h;
   if (foco) { const el = document.getElementById(foco); if (el) el.focus({ preventScroll: true }); }
@@ -683,7 +683,7 @@ function ffFormTipo(s, R, cx) {
     if (area && s.forma === 'linha' && s.esp !== 'cataclismico') h += `<div class="ff-g3">${ffNumero('ff-larg', 'linhaLarg', s.linhaLarg, { rot: 'Largura extra da linha (passos de 1,5 m; cada um custa 4,5 m de área)', min: 0, max: 10 })}${s.esp === 'destrutivo' ? ffSelect('ff-lacum', 'linhaAcum', s.linhaAcum, [['', 'Não acumular (como o Vazio Roxo)'], ['sim', 'Acumular os dois ×1,5']], { rot: 'Linha Destrutiva (decisão do Narrador)' }) : ''}</div>`;
     if (s.esp === 'continuo') h += `<div class="ff-g3">${ffSelect('ff-cont', 'contModo', s.contModo, [['sustentado', 'Sustentado (sustento = nível)'], ['concentrado', 'Concentrado']], { rot: 'Dano Contínuo', pg: 214 })}</div>`;
     if (s.esp === 'multiplos') h += `<div class="ff-g3">${ffNumero('ff-disp', 'disparos', s.disparos, { rot: 'Divisão em disparos (máx. nível + 1)', pg: 215, min: 1, max: 12 })}</div>`;
-    if (s.esp === 'destrutivo') h += `<div class="ff-chks">${ffCheck('ff-dign', 'destIgn', s.destIgn, `Ignorar Resistências (−4 dados) ${ffPg(213)}`)}${ffCheck('ff-dmor', 'destMorte', s.destMorte, `Morte Direta (só Nível 5 ou TM; −2 dados) ${ffPg(213)}`)}</div>`;
+    if (s.esp === 'destrutivo') h += `<div class="ff-chks">${ffCheck('ff-dign', 'destIgn', s.destIgn, `Ignorar Resistências (−4 dados) ${ffPg(213)}`)}${ffCheck('ff-dmor', 'destMorte', s.destMorte, `Morte Direta (só Nível 5 ou Técnica Máxima; −2 dados) ${ffPg(213)}`)}</div>`;
     if (s.esp !== 'cataclismico') {
       h += ffTrocas(s, R, { acerto: !resFix && s.res === 'ataque' || s.esp === 'multiplos', cd: (resFix ? s.esp !== 'multiplos' : s.res === 'tr'), alcance: true, area, alcArea: area && s.forma !== 'linha' && s.forma !== 'cone' });
       h += `<fieldset class="ff-sub"><legend>Condições ${ffPg('208-211')}</legend>${ffCheck('ff-socond', 'soCond', s.soCond, 'Feitiço só de condição (sem dano; conta como um nível acima)')}${ffCondRows(s.conds, 'conds', i, s.soCond)}
@@ -703,7 +703,7 @@ function ffFormTipo(s, R, cx) {
       ${ffSelect('ff-auxconc', 'auxConc', s.auxConc, [['', 'Sem concentração'], ['alvos', 'Concentração: +metade do nível em alvos'], ['efeito', 'Concentração: +1 efeito do mesmo nível']], { rot: 'Concentração' })}</div>
       <ol class="ff-efs">${s.efeitos.map((e, j) => { const A = FF_AUX[e.ef], ok = { defesa: ['bonus', 'reacao'], rd: ['bonus', 'reacao'], tr: ['comum'], pericia: ['comum'], durante: ['comum'], apos: ['comum'], fixo: ['comum'], niveis: ['comum'], negrd: ['bonus'], cd: ['comum'], ataque: ['comum'] }[e.ef] || [];
         const nm = { comum: 'Ação Comum', bonus: 'Ação Bônus', reacao: 'Reação' };
-        return `<li><fieldset class="ff-sub"><legend>Efeito ${j + 1}</legend><div class="ff-g4">${ffSelect(`ff-ef-${j}`, `efeitos.${j}.ef`, e.ef, Object.entries(FF_AUX).map(([k, a]) => [k, `${a[0]} (p.${a[1]})`]), { rot: 'Efeito' })}
+        return `<li><fieldset class="ff-sub"><legend>Efeito ${j + 1}</legend><div class="ff-g4">${ffSelect(`ff-ef-${j}`, `efeitos.${j}.ef`, e.ef, Object.entries(FF_AUX).map(([k, a]) => [k, `${a[0]} (p. ${a[1]})`]), { rot: 'Efeito' })}
         ${ffSelect(`ff-efn-${j}`, `efeitos.${j}.nivel`, e.nivel, FF_NIVEIS, { rot: 'Nível do efeito', t: 'nv' })}
         ${ffSelect(`ff-efd-${j}`, `efeitos.${j}.dur`, e.dur, Object.entries(FF_DUR).map(([k, d]) => [k, d[0]]), { rot: 'Duração' })}
         ${ffSelect(`ff-efa-${j}`, `efeitos.${j}.acao`, e.acao, [['', `${nm[A[2]]} (padrão)`], ...ok.map(a => [a, nm[a]])], { rot: 'Ação' })}
@@ -736,15 +736,15 @@ function ffPintaRes() {
   const nf = v => v == null ? '—' : ffNum(Math.round(v * 10) / 10);
   const valor = R.dados && R.dados[0] > 0 ? ffDado(R.dados) + (R.fixo ? '+' + R.fixo : '') + (R.disparos > 1 ? ` × ${R.disparos}` : '') : R.expr || (R.efeitoTxt ? '' : '—');
   const fatos = [['Ação', R.acao], ['Alcance', R.alcTxt], ['Área', R.areaTxt], ['Resolução', R.resTxt], ['Contínuo', R.continuo ? R.continuo + ' por rodada' : ''], ['Sustento', R.sustento], ['Duração', R.duracao], ['PE máximo', R.peMax ? '−' + R.peMax : ''], ['Ritual', s.conj !== 'normal' && s.tipo !== 'passivo' ? (s.conj === 'estendido' ? 'Estendido, sem teste' : `CD ${R.ritCDTxt || '—'} de Prestidigitação`) + (R.ritTot ? ` · ${R.ritTot} ${R.ritTot === 1 ? 'melhoria' : 'melhorias'}` : '') + (R.ritDano ? ` · +${R.ritDano} de dano (média ${nf(R.mediaRit)})` : '') : '']].filter(f => f[1]);
-  box.innerHTML = `<div class="ff-card"><p class="ff-card-k"><span>${ffNvNome(R.i0)}</span> · <span>${esc(tipoN)}</span> · <span>LR v2.5.2</span></p><h2 class="ff-card-n">${esc(s.nome.trim() || 'Feitiço sem nome')}</h2>
+  box.innerHTML = `<div class="ff-card"><p class="ff-card-k"><span>${ffNvNome(R.i0)}</span> · <span>${esc(tipoN)}</span> · <span>Livro 2.5.2</span></p><h2 class="ff-card-n">${esc(s.nome.trim() || 'Feitiço sem nome')}</h2>
     <dl class="ff-nums"><div><dt>Custo</dt><dd>${s.tipo === 'passivo' ? '0 PE' : R.custo + ' PE'}</dd></div><div class="ff-big"><dt>${esc(R.rotulo)}</dt><dd>${esc(valor) || '<span class="mu">ver efeito</span>'}</dd></div><div><dt>Média</dt><dd>${nf(R.media)}</dd></div><div><dt>Por PE</dt><dd>${nf(R.porPE)}</dd></div><div><dt>Por ação</dt><dd>${nf(R.porAcao)}</dd></div><div><dt>Por metro</dt><dd>${nf(R.porMetro)}</dd></div></dl>
     ${R.efeitoTxt ? `<p class="ff-efeito">${esc(R.efeitoTxt)}</p>` : ''}${R.conds.length ? `<ul class="ff-cl">${R.conds.map(x => `<li><b>${esc(x.n)}</b> (${esc(x.g)}${x.sang ? ', ' + esc(x.sang) : ''}): ${esc(x.dur)}</li>`).join('')}</ul>` : ''}
     ${R.regra ? `<div class="ff-regra-r"><h3>Regra própria</h3><p class="pre">${esc(R.regra)}</p></div>` : ''}
     ${fatos.length ? `<dl class="ff-fatos">${fatos.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>` : ''}
-    ${R.avisos.length ? `<div class="ff-avisos"><h3>Para ajustar (${R.avisos.length})</h3><ul>${R.avisos.map(a => `<li>${esc(a[0])}${a[1] ? ` <span class="src">p.${esc(a[1])}</span>` : ''}</li>`).join('')}</ul></div>` : '<p class="ff-okk">Dentro das regras do livro.</p>'}
-    ${R.livres.length ? `<div class="ff-livres"><h3>Sem regra no livro: decisão do Narrador</h3><ul>${R.livres.map(a => `<li>${esc(a[0])}${a[1] ? ` <span class="src">p.${esc(a[1])}</span>` : ''}</li>`).join('')}</ul></div>` : ''}
+    ${R.avisos.length ? `<div class="ff-avisos"><h3>Para ajustar (${R.avisos.length})</h3><ul>${R.avisos.map(a => `<li>${esc(a[0])}${a[1] ? ` <span class="src">p. ${esc(a[1])}</span>` : ''}</li>`).join('')}</ul></div>` : '<p class="ff-okk">Dentro das regras do livro.</p>'}
+    ${R.livres.length ? `<div class="ff-livres"><h3>Sem regra no livro: decisão do Narrador</h3><ul>${R.livres.map(a => `<li>${esc(a[0])}${a[1] ? ` <span class="src">p. ${esc(a[1])}</span>` : ''}</li>`).join('')}</ul></div>` : ''}
     ${R.expr || (R.dados && R.dados[0] > 0) ? `<button type="button" class="bt mi" data-a="ff-rola">Rolar ${esc(R.expr)}</button>` : ''}
-    <details class="ff-onde" ${FF.onde ? 'open' : ''}><summary>De onde vem cada valor (${R.linhas.length})</summary><ol>${R.linhas.map(l => `<li><span>${esc(l[0])}</span>${l[1] !== '' ? `<span class="src">p.${esc(l[1])}</span>` : ''}</li>`).join('')}</ol></details></div>
+    <details class="ff-onde" ${FF.onde ? 'open' : ''}><summary>De onde vem cada valor (${R.linhas.length})</summary><ol>${R.linhas.map(l => `<li><span>${esc(l[0])}</span>${l[1] !== '' ? `<span class="src">p. ${esc(l[1])}</span>` : ''}</li>`).join('')}</ol></details></div>
     <p class="sr-only" aria-live="polite" id="ff-live">${esc(`${R.custo} PE, ${R.rotulo} ${valor || R.efeitoTxt || ''}, ${R.avisos.length} ${R.avisos.length === 1 ? 'ajuste' : 'ajustes'}`)}</p>`;
   const d = box.querySelector('.ff-onde'); if (d) d.addEventListener('toggle', () => { FF.onde = d.open; });
   const mi = $('#ff-mini'); if (mi) mi.innerHTML = `<span><b>${s.tipo === 'passivo' ? 0 : R.custo} PE</b> · ${esc(valor || R.efeitoTxt || '—')}${R.avisos.length ? ` · <b class="ff-mini-av">${R.avisos.length} ${R.avisos.length === 1 ? 'ajuste' : 'ajustes'}</b>` : ''}</span><button type="button" class="bt mi" data-a="ff-ver-res">Ver resultado</button>`;
@@ -752,7 +752,7 @@ function ffPintaRes() {
 
 function ffPintaBib() {
   const b = $('#ff-bib'); if (!b) return; const L = ffBib();
-  b.innerHTML = `<h2 id="ff-bib-h">Meus modelos de feitiço</h2><p class="mu">Ficam neste navegador${store && store.db ? ' e na sua conta' : ''}. Use para reaproveitar um feitiço em outra ficha.</p>
+  b.innerHTML = `<h2 id="ff-bib-h">Meus modelos de feitiço</h2><p class="mu">Ficam neste aparelho${store && store.db ? ' e na sua conta' : ''}. Use para reaproveitar um feitiço em outra ficha.</p>
   ${L.length ? `<ul class="ff-bib-l">${L.map((m, j) => { const R = ffCalc(m.s, null); return `<li><div><b>${esc(m.s.nome || 'Feitiço sem nome')}</b><span class="mu">${ffNvNome(R.i0)} · ${esc((FF_TIPOS.find(t => t[0] === m.s.tipo) || ['', ''])[1])} · ${R.custo} PE${R.expr ? ' · ' + esc(R.expr) : ''}</span></div><div class="row wrap"><button type="button" class="bt mi" data-a="ff-bib-abrir" data-i="${j}" aria-label="Abrir ${esc(m.s.nome || 'feitiço sem nome')} na Forja">Abrir</button><button type="button" class="bt mi" data-a="ff-bib-dup" data-i="${j}" aria-label="Duplicar ${esc(m.s.nome || 'feitiço sem nome')}">Duplicar</button><button type="button" class="bt mi" data-a="ff-bib-exp" data-i="${j}" aria-label="Exportar ${esc(m.s.nome || 'feitiço sem nome')}">Exportar</button><button type="button" class="bt mi" data-a="ff-bib-del" data-i="${j}" aria-label="Excluir ${esc(m.s.nome || 'feitiço sem nome')}">Excluir</button></div></li>`; }).join('')}</ul><button type="button" class="bt mi" data-a="ff-bib-exptodos">Exportar todos (${L.length})</button>` : '<p class="mu">Nenhum modelo salvo ainda.</p>'}`;
 }
 function ffBib() { const m = meta(); if (!Array.isArray(m.ffBib)) m.ffBib = []; m.ffBib = m.ffBib.filter(x => x && x.s).map(x => ({ id: safeId(x.id) || uid(), s: ffNormaliza(x.s), t: +x.t || 0 })); return m.ffBib; }
@@ -833,7 +833,7 @@ A['ff-imp'] = () => { const f = $('#ff-imp-f'); if (f) f.click(); };
 /* importação validada: só JSON, até 200 KB, até 100 feitiços, cada um passa por ffNormaliza */
 function ffImporta(txt) {
   if (txt.length > FF_MAX_JSON) throw new Error('arquivo maior que 200 KB');
-  let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('não é um JSON válido'); }
+  let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('não é um arquivo da Forja'); }
   let L = Array.isArray(o) ? o : o && Array.isArray(o.feiticos) ? o.feiticos : o && typeof o === 'object' && ('tipo' in o || 'nivel' in o) ? [o] : null;
   if (!L) throw new Error('não encontrei feitiços no arquivo');
   L = L.filter(x => x && typeof x === 'object' && !Array.isArray(x)).map(x => x.forja && typeof x.forja === 'object' ? x.forja : x);
@@ -854,7 +854,7 @@ const FD_ABAS = [['liberacao', 'Liberação Máxima'], ['expansao', 'Expansão d
 /* ---------- tabelas do livro ---------- */
 /* modelos: custo em PE, rodadas de Exaustão de Técnica, duração base (+ DOM), página */
 const FD_MODELOS = { incompleta: { n: 'Incompleta', pe: 15, exa: 1, dur: 1, pg: 183 }, completa: { n: 'Completa', pe: 20, exa: 2, dur: 3, pg: 183 }, semBarreiras: { n: 'Sem Barreiras', pe: 25, exa: 5, dur: null, pg: 184 } };
-/* efeitos de expansão (p.240-244): componentes numéricos por Nível de Aptidão em Domínio 1 a 5 */
+/* efeitos de expansão (p. 240-244): componentes numéricos por Nível de Aptidão em Domínio 1 a 5 */
 const FD_EF = {
   tec_dano: { n: 'Aumento de Dano', cat: 'Amplificação de Técnica', pg: 240, c: [['dados', [1, 2, 3, 4, 5]], ['fixo', [5, 5, 10, 10, 15]]] },
   tec_cd: { n: 'Aumento de CD', cat: 'Amplificação de Técnica', pg: 241, c: [['cd', [2, 4, 6, 8, 10]]] },
@@ -877,7 +877,7 @@ const FD_LM_TIPOS = [['dano', 'Dano'], ['auxiliar', 'Auxiliar'], ['curativo', 'C
 /* ---------- utilidades ---------- */
 const fdN = v => String(Math.round(v * 100) / 100).replace('.', ',');
 const fdM = v => fdN(v) + ' m';
-const fdPg = p => `<span class="src">p.${p}</span>`;
+const fdPg = p => `<span class="src">p. ${p}</span>`;
 const fdSel = (v, opts) => opts.map(([k, l]) => `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const fdBT = n => 2 + Math.floor((Math.max(1, n) - 1) / 4); /* bônus de treinamento pelo nível */
 const fdTem = (L, nome) => (L || []).some(x => ffNorm(x && x.n) === ffNorm(nome));
@@ -930,7 +930,7 @@ function fdCtx(c) {
   if (!c) return null; let k; try { k = calcChar(c); } catch (e) { return null; }
   const n = k.n || 1, ap = k.aptEf || c.apt || {}, per = (k.perEf || c.pericias || {})['Feitiçaria'] || {}, tre = c.treinos || {};
   const esp = (c.niveis || []).filter(x => x === 'tecnica').length, puro = esp > 0 && esp === (c.niveis || []).length;
-  /* acesso a níveis de Feitiço: p.199; Especialista em Técnica puro adianta a evolução (p.78) */
+  /* acesso a níveis de Feitiço: p. 199; Especialista em Técnica puro adianta a evolução (p. 78) */
   const maxNv = puro && n >= 4 ? (n >= 15 ? 5 : n >= 11 ? 4 : n >= 7 ? 3 : 2) : (n >= 17 ? 5 : n >= 13 ? 4 : n >= 9 ? 3 : n >= 5 ? 2 : 1);
   const A = [...(c.aptidoes || [])], H = [...(c.habs || [])], T = [...(c.talentos || [])];
   const td = +tre.dominios || 0;
@@ -966,15 +966,15 @@ function fdCalc(s0, cx) {
   const P = cx ? { n: cx.n, dom: cx.dom, bar: cx.bar, bt: cx.bt, pres: cx.pres, td: cx.td, tb: cx.tb, mc: cx.mc } : { n: s.pn, dom: s.pdom, bar: s.pbar, bt: fdBT(s.pn), pres: s.pres, td: s.ptd, tb: s.ptb, mc: s.pmc || s.ptd >= 4 };
   R.P = P;
   const comAG = s.modelo === 'semBarreiras' || (s.modelo === 'completa' && s.ag.on);
-  /* pré-requisitos (p.183-184) */
+  /* pré-requisitos (p. 183-184) */
   const req = (nome, cond, p, tem) => { pre(nome, tem === undefined ? cond : cx ? cond && tem : null, p); if (cx && !(cond && (tem == null || tem))) av(`Pré-requisito: ${nome}`, p); };
   req(`Nível de Aptidão em Domínio ${s.modelo === 'incompleta' ? 1 : s.modelo === 'completa' ? (comAG ? 4 : 3) : 5}`, P.dom >= (s.modelo === 'incompleta' ? 1 : s.modelo === 'completa' ? (comAG ? 4 : 3) : 5), s.modelo === 'incompleta' ? 183 : comAG ? 184 : 183);
   req(`Nível ${s.modelo === 'incompleta' ? 8 : s.modelo === 'completa' ? (comAG ? 14 : 10) : 20}`, P.n >= (s.modelo === 'incompleta' ? 8 : s.modelo === 'completa' ? (comAG ? 14 : 10) : 20), s.modelo === 'incompleta' ? 183 : comAG ? 184 : 183);
   if (s.modelo !== 'incompleta') { req(`Nível de Aptidão em Barreira ${s.modelo === 'completa' ? (comAG ? 4 : 3) : 5}`, P.bar >= (s.modelo === 'completa' ? (comAG ? 4 : 3) : 5), comAG ? 184 : 183); req('Aptidão Técnicas de Barreira', true, 183, cx ? cx.barreira : null); req('Aptidão Expansão de Domínio Incompleta', true, 183, cx ? cx.incomp : null); }
   req(`Aptidão Expansão de Domínio ${M.n}`, true, M.pg, cx ? (s.modelo === 'incompleta' ? cx.incomp : s.modelo === 'completa' ? cx.comp : cx.sb) : null);
   if (comAG) { req('Aptidão Acerto Garantido (Expansão Completa)', true, 184, cx ? cx.agApt && cx.comp : null); req(s.modelo === 'semBarreiras' ? 'Mestre em Feitiçaria' : 'Treinamento em Feitiçaria', true, 184, cx ? cx.feitT >= (s.modelo === 'semBarreiras' ? 2 : 1) : null); }
-  if (cx && cx.semTec) av('Esta ficha não tem técnica amaldiçoada: a expansão imbui a técnica nas barreiras (p.184, p.239)', 239);
-  /* custo, duração e exaustão (p.183-184, 187) */
+  if (cx && cx.semTec) av('Esta ficha não tem técnica amaldiçoada: a expansão imbui a técnica nas barreiras (p. 184, p. 239)', 239);
+  /* custo, duração e exaustão (p. 183-184, 187) */
   R.custo = M.pe + (s.modelo === 'completa' && s.ag.on ? 5 : 0);
   lin(`Custo da Expansão ${M.n}: ${M.pe} PE`, M.pg); if (s.modelo === 'completa' && s.ag.on) lin('Acerto Garantido na Completa: +5 PE', 184);
   if (s.modelo === 'semBarreiras') lin('Sem Barreiras: mesmos efeitos e custo de uma Completa com Acerto Garantido (25 PE)', 184);
@@ -983,7 +983,7 @@ function fdCalc(s0, cx) {
   R.exa = s.modelo === 'completa' && s.ag.on ? 4 : M.exa;
   lin(`Exaustão de Técnica ao encerrar: técnica inutilizável por ${R.exa} ${R.exa === 1 ? 'rodada' : 'rodadas'}`, 187);
   lin('Abrir: Ação Comum, duas mãos livres e capacidade de fala', 239);
-  /* área (p.183, 341, 67 do Guia do Mestre via Treino de Domínios) */
+  /* área (p. 183, 341, 67 do Guia do Mestre via Treino de Domínios) */
   let base = null;
   if (s.modelo === 'incompleta') { base = 4.5 * P.bt; lin(`Área da Incompleta: 4,5 m × bônus de treinamento (${P.bt}) = ${fdM(base)}, adaptando-se ao ambiente`, 183); }
   else if (s.modelo === 'completa') { base = 9; lin('Área da Completa: esfera de 9 m', 183); }
@@ -1005,7 +1005,7 @@ function fdCalc(s0, cx) {
     if (P.mc) lin('Modificação Completa: a Sem Barreiras pode dobrar a área afetada, sem custo adicional', 67);
     if (s.ptam) av('A Sem Barreiras não usa a Mudança de Tamanho em metros (com Modificação Completa, ela dobra a área)', 67);
   }
-  /* barreira: PV do domo (p.187, 188, 339) */
+  /* barreira: PV do domo (p. 187, 188, 339) */
   if (s.modelo === 'completa') {
     let pw = P.pres ? 10 + P.bar * P.n : 5 + P.bar * Math.floor(P.n / 2);
     lin(P.pres ? `Parede (Paredes Resistentes): 10 + Barreira ${P.bar} × nível ${P.n} = ${pw} PV` : `Parede: 5 + Barreira ${P.bar} × metade do nível (${Math.floor(P.n / 2)}) = ${pw} PV`, 188);
@@ -1021,7 +1021,7 @@ function fdCalc(s0, cx) {
     R.contDano = null;
   } else if (s.modelo === 'incompleta') { lin('A Incompleta não fecha uma barreira: não há domo para atacar', 183); if (s.inv) av('Inversão de Resistência só faz sentido numa expansão com barreira', 341); }
   else if (s.inv) av('A Sem Barreiras não levanta barreiras', 184);
-  /* efeitos (p.239-244) */
+  /* efeitos (p. 239-244) */
   const lv0 = clamp(P.dom, 0, 5), lv = s.modelo === 'incompleta' ? Math.min(lv0, 3) : lv0; R.lv = lv;
   if (lv0 < 1) av('Sem Nível de Aptidão em Domínio não há expansão', 183);
   if (s.modelo === 'incompleta' && lv0 > 3) lin('Incompleta: os efeitos param nos valores do Nível de Aptidão 3', 240);
@@ -1047,13 +1047,13 @@ function fdCalc(s0, cx) {
       if (gasto > orc) av(`As condições custam ${gasto} dados, mas o domínio tem ${orc} para distribuir`, 243);
       if (!e.conds.length) av('Escolha ao menos uma condição para o efeito ambiental', 243);
     }
-    if (e.k === 'especial') { if (!e.txt.trim()) av('Descreva o Efeito Especial (feito entre o Jogador e o Narrador)', 244); lin('Efeito Especial: valem as regras de Feitiços Inviáveis, com as ressalvas da p.244 (PE só por acontecimento específico; auxiliar sustentada ou transformação sem custo de sustentação)', 238); livre('Efeito Especial: o efeito e o equilíbrio dele são decididos entre o Jogador e o Narrador', 244); }
+    if (e.k === 'especial') { if (!e.txt.trim()) av('Descreva o Efeito Especial (feito entre o Jogador e o Narrador)', 244); lin('Efeito Especial: valem as regras de Feitiços Inviáveis, com as ressalvas da p. 244 (PE só por acontecimento específico; auxiliar sustentada ou transformação sem custo de sustentação)', 238); livre('Efeito Especial: o efeito e o equilíbrio dele são decididos entre o Jogador e o Narrador', 244); }
     R.efs.push(o);
   });
   if (vistos.amb_cond && s.efeitos.filter(e => e.k === 'amb_cond').length > 1) { /* já avisado como repetido */ }
   if (!s.efeitos.length) av('A expansão precisa de pelo menos um efeito', 239);
   if (R.usados > R.slots) av(`Efeitos acima do limite: ${R.usados} vagas usadas (efeitos + fortalecimentos), o limite é ${R.slots}`, 239);
-  /* Acerto Garantido (p.184, 245) */
+  /* Acerto Garantido (p. 184, 245) */
   if (s.modelo === 'incompleta' && s.ag.on) av('O Acerto Garantido é adicionado na Expansão Completa (a Incompleta não fecha barreira)', 184);
   if (comAG) {
     const g = s.ag, naoLetal = g.tipo === 'info' || g.tipo === 'voto' || (g.tipo === 'outro' && !g.letal);
@@ -1064,7 +1064,7 @@ function fdCalc(s0, cx) {
     if (g.tipo === 'condicao') { if (!g.cond) av('Escolha a condição garantida', 245); if (ffNorm(g.cond) === 'desmembramento') av('Desmembramento não pode ser uma condição garantida', 245); lin('Condição garantida dura 1 rodada; depois de 2 rodadas no total com condição do Grupo de Incapacitação, o alvo recupera uma ação e metade do movimento por rodada', 245); }
     if (naoLetal) lin('Acerto Garantido não letal: a expansão recebe a Abertura de 0,2 Segundos (teste de Feitiçaria contra a Atenção de todos; no sucesso, ninguém faz reações contra a expansão, nem golpes de oportunidade)', 245);
   }
-  /* efeitos ao abrir (p.239) e confronto (p.185, 341) */
+  /* efeitos ao abrir (p. 239) e confronto (p. 185, 341) */
   const ap = cx ? [['Aura', cx.au], ['Controle e Leitura', cx.cl], ['Energia Reversa', cx.er]] : null;
   R.abrir.push([ap ? `Aptidões +2 (exceto Barreira e Domínio; só as que já têm nível 1): ${ap.map(([n, v]) => `${n} ${v ? v + ' → ' + (v + 2) : '0 (não aumenta)'}`).join(', ')}` : 'Aptidões +2 (exceto Barreira e Domínio; só as que já têm nível 1), podendo passar do limite', 239]);
   R.abrir.push(['+2 em testes de Confronto de Domínio', 239]);
@@ -1083,7 +1083,7 @@ function fdCalc(s0, cx) {
   return R;
 }
 
-/* ---------- simulador do Confronto (p.185-186) ---------- */
+/* ---------- simulador do Confronto (p. 185-186) ---------- */
 function fdLado(x) {
   const c = x.ficha ? fdFicha(x.ficha) : null, cx = c ? fdCtx(c) : null;
   const n = cx ? cx.n : x.n, dom = cx ? cx.dom : x.dom, tr = cx ? (cx.td >= 3 ? 2 : cx.td >= 1 ? 1 : 0) : x.treino;
@@ -1100,7 +1100,7 @@ function fdConfronto(cf0) {
     const area = B.modelo === 'incompleta' ? 4.5 * fdBT(B.n) : B.modelo === 'completa' ? 9 : null, dano = B.modelo === 'semBarreiras' ? null : B.dom * (B.modelo === 'incompleta' ? 25 : 50);
     R.cont = { area: area == null ? null : area / 2, dano };
     if (dano != null) p(`Contestação de ${B.nome}: área de ${area == null ? '—' : fdM(area / 2)} (metade do padrão) onde o Acerto Garantido de ${A.nome} fica desativado; ${B.dom} × ${B.modelo === 'incompleta' ? 25 : 50} = ${dano} de dano na barreira no começo de toda rodada`, 186);
-    if (B.modelo === 'semBarreiras') livre.push(['Contestar com a Sem Barreiras: a p.186 só fala de Incompleta e Completa; decisão do Narrador', 186]);
+    if (B.modelo === 'semBarreiras') livre.push(['Contestar com a Sem Barreiras: a p. 186 só fala de Incompleta e Completa; decisão do Narrador', 186]);
     let pv = cf.pvA === '' ? null : +cf.pvA;
     if (pv == null && A.cx && A.modelo === 'completa') { const r = fdCalc({ ...fdNovoEx(), modelo: 'completa' }, A.cx); pv = r.domo; }
     if (A.modelo !== 'completa') { p(`${A.nome} usa a Expansão ${nomeM(A.modelo)}: não há domo de barreira para a Contestação ferir`, A.modelo === 'incompleta' ? 183 : 184); R.cont.pv = null; }
@@ -1121,15 +1121,15 @@ function fdConfronto(cf0) {
       if (exc && alto === 'a') { R.teste = true; p(`${B.nome} tem Domínio ${B.dom}, um a menos que ${A.nome} (${A.dom}), mas bônus de confronto ${sig(B.bonus)} contra ${sig(A.bonus)} (5 ou mais acima): confronta com um teste em vez de perder`, 185); }
       else {
         R.tipo = 'vitoria'; R.vencedor = alto; p(`${H.nome} tem Nível de Aptidão em Domínio maior (${H.dom} contra ${L.dom}): vence o confronto imediatamente`, 185);
-        if (exc) livre.push([`${L.nome} tem bônus 5 ou mais acima e Domínio só 1 menor, mas é quem expandiu primeiro: a p.185 dá o teste a "aquele que esteja buscando confrontar". Aplicar a exceção a quem expandiu primeiro é decisão do Narrador`, 185]);
+        if (exc) livre.push([`${L.nome} tem bônus 5 ou mais acima e Domínio só 1 menor, mas é quem expandiu primeiro: a p. 185 dá o teste a "aquele que esteja buscando confrontar". Aplicar a exceção a quem expandiu primeiro é decisão do Narrador`, 185]);
         else if (H.dom - L.dom === 1) p(`Exceção (não se aplica): com diferença de 1 no Domínio, ${L.nome} confrontaria com teste se tivesse bônus 5 ou mais acima (${sig(L.bonus)} contra ${sig(H.bonus)})`, 185);
         return R;
       }
     } else { R.teste = true; p(`Mesmo Nível de Aptidão em Domínio (${A.dom}): teste decisivo`, 185); }
   } else {
     if (B.modelo === 'incompleta') return contestar(`${B.nome} expande uma Incompleta dentro de um domínio ativo: é uma Contestação, não um Confronto`, 186);
-    if (A.dom !== B.dom) { const r = contestar(`Níveis de Aptidão em Domínio diferentes (${A.dom} contra ${B.dom}) com o domínio de ${A.nome} já ativo: ${B.nome} inicia uma Contestação em vez de um Confronto`, 185); if (B.dom > A.dom) livre.push([`A p.186 descreve a Contestação de quem tem Domínio menor; com o Domínio de ${B.nome} maior, a p.185 também manda contestar. Confirme com o Narrador`, 186]); return r; }
-    if (A.modelo === 'incompleta') livre.push([`${A.nome} usa uma Incompleta ativa: a p.185 diz que a Incompleta perderia sempre um Confronto; como fica contra uma Incompleta já aberta é decisão do Narrador`, 185]);
+    if (A.dom !== B.dom) { const r = contestar(`Níveis de Aptidão em Domínio diferentes (${A.dom} contra ${B.dom}) com o domínio de ${A.nome} já ativo: ${B.nome} inicia uma Contestação em vez de um Confronto`, 185); if (B.dom > A.dom) livre.push([`A p. 186 descreve a Contestação de quem tem Domínio menor; com o Domínio de ${B.nome} maior, a p. 185 também manda contestar. Confirme com o Narrador`, 186]); return r; }
+    if (A.modelo === 'incompleta') livre.push([`${A.nome} usa uma Incompleta ativa: a p. 185 diz que a Incompleta perderia sempre um Confronto; como fica contra uma Incompleta já aberta é decisão do Narrador`, 185]);
     R.teste = true; p(`Mesmo Nível de Aptidão em Domínio (${A.dom}): teste de confronto; ${A.nome} já está com a expansão ativa e recebe +2`, 185); R.bonA += 2;
   }
   /* teste decisivo: 1d10 + metade do nível + DOM + outros (sem crítico) */
@@ -1144,7 +1144,7 @@ function fdConfronto(cf0) {
   return R;
 }
 
-/* ---------- Liberação Máxima (Técnica Máxima, p.194) ---------- */
+/* ---------- Liberação Máxima (Técnica Máxima, p. 194) ---------- */
 function fdLmReceita(l) {
   const s = ffNovo(); s.nome = l.nome; s.tipo = l.tipo; s.nivel = 'TM'; s.tmN5 = l.soN4; s.alvo = l.alvo; s.res = l.alvo === 'area' ? 'tr' : l.res; s.espSub = l.espSub; s.er = true;
   s.efeitos = [{ ef: l.auxEf, nivel: 'TM', dur: l.auxDur, acao: '', umAtaque: false, rod: 2, tipos: 0 }]; s.pasEf = 'durante'; return ffNormaliza(s);
@@ -1158,7 +1158,7 @@ function fdLmCalc(l0, cx) {
   const pre = (t, ok, p) => X.pre.push([t, ok, p]);
   const bt = cx ? cx.bt : l.bt, manual = cx ? cx.manual : l.manual, n5 = cx ? cx.maxNv >= 5 : !l.soN4;
   X.rec = Math.max(0, 6 - Math.floor(bt / 2)); X.recTxt = `6 − metade do BT (${Math.floor(bt / 2)}) = ${X.rec} rodadas`; X.recMan = false;
-  X.linhas.push(['O livro chama de Liberação Máxima (p.87, p.230) a habilidade definitiva da técnica; a única com regra própria é a Técnica Máxima', 194]);
+  X.linhas.push(['O livro chama de Liberação Máxima (p. 87, p. 230) a habilidade definitiva da técnica; a única com regra própria é a Técnica Máxima', 194]);
   X.linhas.push(['Técnica Máxima: custa 25 PE', 194]);
   X.linhas.push([`Recarga depois de usar: ${X.recTxt}`, 194]); X.linhas.push(['Divisão arredondada para baixo', 365]);
   if (manual) { if (n5) { X.rec = Math.max(0, X.rec - 1); X.recMan = true; X.linhas.push([`Manual de Técnica com acesso ao Nível 5: recarga −1 (${X.rec} rodadas)`, 169]); } else X.linhas.push(['Manual de Técnica só reduz a recarga quando você já acessa Feitiços de Nível 5', 169]); }
@@ -1166,7 +1166,7 @@ function fdLmCalc(l0, cx) {
   if (cx) {
     pre('Mestre em Feitiçaria', cx.feitT >= 2, 194); pre(`Capacidade de conjurar Feitiços de Nível 4 (a ficha acessa até o Nível ${cx.maxNv})`, cx.maxNv >= 4, cx.puro ? '78, 199' : 199); pre('Aptidão Técnica Máxima', cx.tm, 194);
     if (cx.feitT < 2) X.avisos.push(['Pré-requisito: Mestre em Feitiçaria', 194]);
-    if (cx.multi) X.livres.push(['Ficha multiclasse com Especialista em Técnica: Adiantar a Evolução (p.78) não foi aplicada ao acesso a níveis; confirme com o Narrador', 78]);
+    if (cx.multi) X.livres.push(['Ficha multiclasse com Especialista em Técnica: Adiantar a Evolução (p. 78) não foi aplicada ao acesso a níveis; confirme com o Narrador', 78]);
     let tot = cx.tm ? 1 : 0; const parts = cx.tm ? ['1 pela aptidão Técnica Máxima'] : [];
     if (cx.libExp) { const e = 1 + (cx.n >= 12 ? 1 : 0) + (cx.n >= 16 ? 1 : 0); tot += e; parts.push(`${e} por Liberações Expandidas (+1 ao obter, +1 no nível 12 e +1 no 16)`); }
     const usadas = (cx.c.feiticos || []).filter(f => f && String(f.nivel) === 'Máx').length;
@@ -1174,9 +1174,9 @@ function fdLmCalc(l0, cx) {
     if (tot && usadas >= tot) X.avisos.push([`A ficha já tem ${usadas} de ${tot} ${tot === 1 ? 'Liberação Máxima' : 'Liberações Máximas'}: salvar cria uma a mais`, cx.libExp ? 87 : 194]);
     if (cx.esp) { const b = 3 * (cx.mod || 0) + 3 * cx.n; X.linhas.push([`Conjuração Aprimorada (Especialista em Técnica): Técnica Máxima de dano soma 3 × modificador (${cx.mod || 0}) + 3 × nível (${cx.n}) = +${b} de dano`, 78]); X.bonusEsp = b; }
   } else { pre('Mestre em Feitiçaria', null, 194); pre('Capacidade de conjurar Feitiços de Nível 4', null, 194); pre('Aptidão Técnica Máxima (ou Liberação Máxima extra de Liberações Expandidas)', null, '87, 194'); }
-  if (l.tipo === 'passivo') X.avisos.push(['Passivo não tem linha de Técnica Máxima nas tabelas (p.235-236)', 235]);
-  if (l.tipo === 'especial' && l.espSub === 'shikigami') X.livres.push(['Shikigami: a p.230 diz que é impossível fazer Liberação Máxima em Feitiços de Shikigami, mas a mesma página trata da recarga de uma Técnica Máxima de Criação de Shikigami (conta depois de dissipar). Decisão do Narrador', 230]);
-  if (l.tipo === 'especial' && l.espSub === 'itens') X.avisos.push(['Criação de Itens não tem linha de Técnica Máxima (p.229)', 229]);
+  if (l.tipo === 'passivo') X.avisos.push(['Passivo não tem linha de Técnica Máxima nas tabelas (p. 235-236)', 235]);
+  if (l.tipo === 'especial' && l.espSub === 'shikigami') X.livres.push(['Shikigami: a p. 230 diz que é impossível fazer Liberação Máxima em Feitiços de Shikigami, mas a mesma página trata da recarga de uma Técnica Máxima de Criação de Shikigami (conta depois de dissipar). Decisão do Narrador', 230]);
+  if (l.tipo === 'especial' && l.espSub === 'itens') X.avisos.push(['Criação de Itens não tem linha de Técnica Máxima (p. 229)', 229]);
   /* o que muda nos feitiços */
   const mu = (t, p) => X.muda.push([t, p]);
   mu('Custo fixo de 25 PE, fora da tabela de custo por nível', 194);
@@ -1187,7 +1187,7 @@ function fdLmCalc(l0, cx) {
   mu('Golpeador: 18d12; o prejuízo por golpe extra cai de −3 para −2', 233);
   mu('Dano na Alma: 16d12', 234);
   mu('Transformação de cena: 5 acúmulos de exaustão no fim do combate', 231);
-  mu('Shikigami: Grau Especial com +2 ações ou características; PE máximo −12 (a TM conta como "Nível 6" só aqui); recarga conta depois de dissipar', 230);
+  mu('Shikigami: Grau Especial com +2 ações ou características; PE máximo −12 (a Técnica Máxima conta como "Nível 6" só aqui); recarga conta depois de dissipar', 230);
   mu('Fórmulas que usam o "nível do feitiço" (Ação Completa, Bônus, Vampírico…) não têm número para a Técnica Máxima: decisão do Narrador (a Forja avisa)', 230);
   if (l.tipo === 'dano' || (l.tipo === 'especial' && (l.espSub === 'golpeador' || l.espSub === 'alma'))) {
     const n5 = ffCalc({ ...s, nivel: 5, tmN5: false }, null), tm = ffCalc({ ...s, tmN5: false }, null);
@@ -1206,14 +1206,14 @@ function fdParaFicha(s, R) {
   if (R.ag) L.push(`Acerto Garantido (${R.ag.tipo}${R.ag.alvo ? ': ' + R.ag.alvo : ''}${R.ag.cond ? ': ' + R.ag.cond : ''})${R.ag.txt ? ' — ' + R.ag.txt : ''}${R.ag.naoLetal ? '. Abertura de 0,2 Segundos' : ''}`);
   R.abrir.forEach(a => L.push('Ao abrir: ' + a[0]));
   L.push(`Confronto: 1d10 ${sig(R.conf)}`); if (R.contDano) L.push(`Contestação: área ${R.contArea != null ? fdM(R.contArea) : '—'}, ${R.contDano} de dano por rodada na barreira`);
-  const desc = (s.desc.trim() ? s.desc.trim() + '\n\n' : '') + L.join('\n') + '\n(Forja de Domínio · LR v2.5.2)';
+  const desc = (s.desc.trim() ? s.desc.trim() + '\n\n' : '') + L.join('\n') + '\n(Forja de Domínio, Livro 2.5.2)';
   const amb = s.efeitos.find(e => e.k === 'amb_dano');
   return { nome: s.nome.trim() || 'Expansão sem nome', nivel: 'Dom', pe: R.custo, acao: 'Comum', alcance: R.areaTxt, dano: R.expr && rollExpr(R.expr) ? R.expr : '', tipo: amb && amb.tipoDano.trim() ? amb.tipoDano.trim() : 'Expansão ' + M.n, tr: '', desc: desc.slice(0, 6000), dominio: JSON.parse(JSON.stringify(s)) };
 }
 
 /* ---------- estado: rascunho e rota ---------- */
 function fdRascunhoLe() { try { const o = JSON.parse(localStorage.getItem(FD_RASC) || 'null'); if (o && o.s) return o; } catch (e) { fmLog('forja-dominio.js:375', e); } return null; }
-function fdRascunho() { clearTimeout(FD.t); FD.t = setTimeout(() => { try { localStorage.setItem(FD_RASC, JSON.stringify({ s: FD.s, ficha: FD.ficha, idx: FD.idx, aba: FD.aba, t: Date.now() })); } catch (e) { fmLog('forja-dominio.js:376', e); } const st = $('#fd-rasc'); if (st) st.textContent = 'Rascunho salvo neste navegador.'; }, 250); }
+function fdRascunho() { clearTimeout(FD.t); FD.t = setTimeout(() => { try { localStorage.setItem(FD_RASC, JSON.stringify({ s: FD.s, ficha: FD.ficha, idx: FD.idx, aba: FD.aba, t: Date.now() })); } catch (e) { fmLog('forja-dominio.js:376', e); } const st = $('#fd-rasc'); if (st) st.textContent = 'Rascunho salvo neste aparelho.'; }, 250); }
 function fdEditando() { const c = fdFicha(); return c && FD.idx >= 0 && c.feiticos[FD.idx] ? c.feiticos[FD.idx] : null; }
 const fdAbasHtml = (atual, fid) => `<nav class="fd-abas" aria-label="Forjas da técnica"><a href="/forja${fid ? '/' + esc(fid) : ''}"${atual === 'feiticos' ? ' aria-current="page"' : ''}>Feitiços</a>${FD_ABAS.map(([k, n]) => `<a href="/forja/${k}${fid ? '/' + esc(fid) : ''}"${atual === k ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}<a href="/forja/equipamento${fid ? '/' + esc(fid) : ''}"${atual === 'equipamento' ? ' aria-current="page"' : ''}>Equipamentos</a></nav>`;
 
@@ -1227,7 +1227,7 @@ const fdChars = () => list('char');
 function fdLigaHtml(c, cx) {
   const ed = FD.aba === 'expansao' ? fdEditando() : null, L = fdChars();
   return `<fieldset class="ff-set ff-liga fd-liga"><legend>Ficha</legend>${c ? `<p>Ligada a <b>${esc(cx ? cx.nome : c.nome)}</b>${cx ? ` · nível ${cx.n} · BT ${cx.bt} · Domínio ${cx.dom} · Barreira ${cx.bar}${FD.aba === 'liberacao' ? ` · acessa Feitiços até o Nível ${cx.maxNv} ${fdPg(cx.puro ? '78, 199' : 199)}` : ''}` : ''}</p>${cx && cx.inato && FD.aba === 'expansao' ? `<p class="ff-dica">Domínio inato da ficha ${fdPg(16)}: “${esc(String(cx.inato).slice(0, 240))}${String(cx.inato).length > 240 ? '…' : ''}”</p>` : ''}${ed ? `<p class="ff-edit">Editando <b>${esc(ed.nome)}</b> desta ficha. Salvar substitui essa expansão.</p>` : ''}<div class="row wrap"><button type="button" class="bt mi" data-a="fd-desliga">Desligar da ficha</button>${ed ? '<button type="button" class="bt mi" data-a="fd-novo-ed">Criar outra em vez de editar</button>' : ''}</div>`
-    : L.length ? fdSelect('fd-ficha', '_ficha', '', [['', 'Nenhuma (valores à mão)'], ...L.map(x => [x.id, x.nome || 'Sem nome'])], { rot: 'Ligar a uma ficha', dica: 'Ligada, a Forja lê o nível, o BT, as aptidões, os treinos e as perícias do personagem e salva direto na ficha.' }) : '<p class="mu">Sem fichas neste navegador: preencha os valores à mão.</p>'}</fieldset>`;
+    : L.length ? fdSelect('fd-ficha', '_ficha', '', [['', 'Nenhuma (valores à mão)'], ...L.map(x => [x.id, x.nome || 'Sem nome'])], { rot: 'Ligar a uma ficha', dica: 'Ligada, a Forja lê o nível, o BT, as aptidões, os treinos e as perícias do personagem e salva direto na ficha.' }) : '<p class="mu">Sem fichas neste aparelho: preencha os valores à mão.</p>'}</fieldset>`;
 }
 function fdPinta() {
   const F = $('#fd-form'); if (!F) return; const foco = document.activeElement && F.contains(document.activeElement) ? document.activeElement.id : '';
@@ -1282,7 +1282,7 @@ function fdFormEx(c, cx) {
   h += `<fieldset class="ff-set"><legend>Benefício de ritual dentro da expansão ${fdPg('239, 323')}</legend><div class="ff-g4">${FD_RIT.map(([k, n]) => fdSelect('fd-rit-' + k, 'ex.rit.' + k, s.rit[k], [['', 'Escolha…'], ...FF_MEL.map(m => [m[0], m[1]])], { rot: n })).join('')}</div></fieldset>`;
   h += `<fieldset class="ff-set"><legend>Descrição</legend>${fdTexto('fd-desc', 'ex.desc', s.desc, { rot: 'Como o domínio aparece na cena', area: 4, max: 4000, ph: 'O domínio inato que se manifesta…' })}</fieldset>`;
   const ed = fdEditando();
-  h += `<div class="ff-acts" role="group" aria-label="Salvar e compartilhar"><button type="button" class="bt pr" data-a="fd-salvar">${ed ? 'Salvar alterações na ficha' : 'Salvar na ficha'}</button><button type="button" class="bt" data-a="fd-modelo">Salvar como modelo</button><button type="button" class="bt" data-a="fd-exp">Exportar arquivo</button><button type="button" class="bt" data-a="fd-imp">Importar JSON</button><button type="button" class="bt" data-a="fd-novo">Começar do zero</button></div>
+  h += `<div class="ff-acts" role="group" aria-label="Salvar e compartilhar"><button type="button" class="bt pr" data-a="fd-salvar">${ed ? 'Salvar alterações na ficha' : 'Salvar na ficha'}</button><button type="button" class="bt" data-a="fd-modelo">Salvar como modelo</button><button type="button" class="bt" data-a="fd-exp">Exportar arquivo</button><button type="button" class="bt" data-a="fd-imp">Importar arquivo</button><button type="button" class="bt" data-a="fd-novo">Começar do zero</button></div>
   <datalist id="ff-tipos-dano">${FF_TIPOS_DANO.map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>`;
   return h;
 }
@@ -1320,16 +1320,16 @@ function fdFormCf() {
 }
 
 /* cartão de resultado */
-function fdLista(cls, tit, L) { return L.length ? `<div class="${cls}"><h3>${esc(tit)}</h3><ul>${L.map(a => `<li>${esc(a[0])}${a[1] !== '' && a[1] != null ? ` <span class="src">p.${esc(a[1])}</span>` : ''}</li>`).join('')}</ul></div>` : ''; }
-function fdOnde(L) { return `<details class="ff-onde"${FD.onde ? ' open' : ''}><summary>De onde vem cada valor (${L.length})</summary><ol>${L.map(l => `<li><span>${esc(l[0])}</span>${l[1] !== '' ? `<span class="src">p.${esc(l[1])}</span>` : ''}</li>`).join('')}</ol></details>`; }
+function fdLista(cls, tit, L) { return L.length ? `<div class="${cls}"><h3>${esc(tit)}</h3><ul>${L.map(a => `<li>${esc(a[0])}${a[1] !== '' && a[1] != null ? ` <span class="src">p. ${esc(a[1])}</span>` : ''}</li>`).join('')}</ul></div>` : ''; }
+function fdOnde(L) { return `<details class="ff-onde"${FD.onde ? ' open' : ''}><summary>De onde vem cada valor (${L.length})</summary><ol>${L.map(l => `<li><span>${esc(l[0])}</span>${l[1] !== '' ? `<span class="src">p. ${esc(l[1])}</span>` : ''}</li>`).join('')}</ol></details>`; }
 function fdPintaRes() {
   const box = $('#fd-res'); if (!box) return; const c = fdFicha(), cx = fdCtx(c); let h = '', mini = '', live = '';
   const nf = v => v == null ? '—' : fdN(Math.round(v * 10) / 10);
   if (FD.aba === 'expansao') {
     const s = FD.s.ex, R = fdCalc(s, cx), M = FD_MODELOS[s.modelo];
-    h = `<div class="ff-card fd-card"><p class="ff-card-k"><span>Expansão de Domínio</span> · <span>${esc(M.n)}</span> · <span>LR v2.5.2</span></p><h2 class="ff-card-n">${esc(s.nome.trim() || 'Expansão sem nome')}</h2>
+    h = `<div class="ff-card fd-card"><p class="ff-card-k"><span>Expansão de Domínio</span> · <span>${esc(M.n)}</span> · <span>Livro 2.5.2</span></p><h2 class="ff-card-n">${esc(s.nome.trim() || 'Expansão sem nome')}</h2>
       <dl class="ff-nums fd-nums"><div><dt>Custo</dt><dd>${R.custo} PE</dd></div><div><dt>Duração</dt><dd>${esc(R.dur != null ? R.dur + ' rod.' : 'Narrador')}</dd></div><div><dt>Exaustão</dt><dd>${R.exa} rod.</dd></div><div><dt>Efeitos</dt><dd>${R.usados}/${R.slots}</dd></div><div class="fd-w2"><dt>Área</dt><dd>${esc(R.area != null ? fdM(R.area) : 'Narrador')}</dd></div><div class="fd-w2"><dt>PV do domo</dt><dd>${R.domo != null ? R.domo : '—'}</dd></div></dl>
-      <ul class="fd-efl">${R.efs.map(e => `<li><b>${esc(e.cat)} · ${esc(e.n)}${e.forte ? ' (fortalecido)' : ''}</b> <span class="src">p.${e.pg}</span><br>${esc(e.txt)}${e.conds && e.conds.length ? ': ' + esc(e.conds.join(', ')) : ''}</li>`).join('')}${R.ag ? `<li class="fd-ag"><b>Acerto Garantido</b> <span class="src">p.245</span><br>${esc(R.ag.tipo)}${R.ag.alvo ? ': ' + esc(R.ag.alvo) : ''}${R.ag.cond ? ': ' + esc(R.ag.cond) : ''}${R.ag.txt ? ' — ' + esc(R.ag.txt) : ''}${R.ag.naoLetal ? '<br><b>Abertura de 0,2 Segundos</b>' : ''}</li>` : ''}</ul>
+      <ul class="fd-efl">${R.efs.map(e => `<li><b>${esc(e.cat)} · ${esc(e.n)}${e.forte ? ' (fortalecido)' : ''}</b> <span class="src">p. ${e.pg}</span><br>${esc(e.txt)}${e.conds && e.conds.length ? ': ' + esc(e.conds.join(', ')) : ''}</li>`).join('')}${R.ag ? `<li class="fd-ag"><b>Acerto Garantido</b> <span class="src">p. 245</span><br>${esc(R.ag.tipo)}${R.ag.alvo ? ': ' + esc(R.ag.alvo) : ''}${R.ag.cond ? ': ' + esc(R.ag.cond) : ''}${R.ag.txt ? ' — ' + esc(R.ag.txt) : ''}${R.ag.naoLetal ? '<br><b>Abertura de 0,2 Segundos</b>' : ''}</li>` : ''}</ul>
       ${R.avisos.length ? fdLista('ff-avisos', `Para ajustar (${R.avisos.length})`, R.avisos) : '<p class="ff-okk">Dentro das regras do livro.</p>'}${fdLista('ff-livres', 'Sem regra no livro: decisão do Narrador', R.livres)}
       ${fdLista('fd-abrir', 'Ao abrir a expansão', R.abrir)}
       <dl class="ff-fatos"><div><dt>Confronto</dt><dd>1d10 ${esc(sig(R.conf))}</dd></div>${R.contDano ? `<div><dt>Contestação</dt><dd>${esc(R.contArea != null ? fdM(R.contArea) : '—')} · ${R.contDano} de dano por rodada</dd></div>` : ''}${R.expr ? `<div><dt>Dano ambiental</dt><dd>${esc(R.expr)} (média ${nf(R.media)})</dd></div>` : ''}</dl>
@@ -1338,7 +1338,7 @@ function fdPintaRes() {
     live = `${R.custo} PE, ${M.n}, ${R.avisos.length} ${R.avisos.length === 1 ? 'ajuste' : 'ajustes'}`;
   } else if (FD.aba === 'liberacao') {
     const X = fdLmCalc(FD.s.lm, cx), R = X.R, valor = R.expr || R.efeitoTxt || '—';
-    h = `<div class="ff-card fd-card"><p class="ff-card-k"><span>Liberação Máxima</span> · <span>Técnica Máxima</span> · <span>LR v2.5.2</span></p><h2 class="ff-card-n">${esc(X.l.nome.trim() || 'Técnica Máxima sem nome')}</h2>
+    h = `<div class="ff-card fd-card"><p class="ff-card-k"><span>Liberação Máxima</span> · <span>Técnica Máxima</span> · <span>Livro 2.5.2</span></p><h2 class="ff-card-n">${esc(X.l.nome.trim() || 'Técnica Máxima sem nome')}</h2>
       <dl class="ff-nums fd-nums"><div><dt>Custo</dt><dd>25 PE</dd></div><div><dt>Recarga</dt><dd>${X.rec} rod.</dd></div>${X.total != null ? `<div><dt>Liberações</dt><dd>${X.usadas}/${X.total}</dd></div>` : ''}<div><dt>Média</dt><dd>${nf(R.media)}</dd></div><div class="ff-big"><dt>${esc(R.rotulo)}</dt><dd>${esc(valor)}</dd></div></dl>
       <dl class="ff-fatos">${[['Valores', R.i === 5 ? 'do Nível 5 (acesso só ao Nível 4)' : 'próprios da Técnica Máxima'], ['Alcance', R.alcTxt], ['Área', R.areaTxt], ['Ação', R.acao], ['Conj. Aprimorada', X.bonusEsp ? '+' + X.bonusEsp + ' de dano' : '']].filter(f => f[1]).map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
       ${X.comp ? `<table class="fd-comp"><caption>Nível 5 × Técnica Máxima</caption><thead><tr><th scope="col">Valor</th><th scope="col">Nível 5</th><th scope="col">Técnica Máxima</th></tr></thead><tbody><tr><th scope="row">Dano</th><td>${esc(X.comp.n5 || '—')}</td><td>${esc(X.comp.tm || '—')}</td></tr><tr><th scope="row">Média</th><td>${nf(X.comp.n5m)}</td><td>${nf(X.comp.tmm)}</td></tr><tr><th scope="row">Alcance</th><td>${esc(X.comp.n5a || '—')}</td><td>${esc(X.comp.tma || '—')}</td></tr>${X.comp.n5r || X.comp.tmr ? `<tr><th scope="row">Área</th><td>${esc(X.comp.n5r || '—')}</td><td>${esc(X.comp.tmr || '—')}</td></tr>` : ''}</tbody></table>` : ''}
@@ -1348,9 +1348,9 @@ function fdPintaRes() {
     mini = `<b>25 PE</b> · ${esc(valor)} · recarga ${X.rec}`; live = `25 PE, ${valor}, recarga ${X.rec} rodadas`;
   } else {
     const C = fdConfronto(FD.s.cf), res = { vitoria: `${C.vencedor === 'a' ? C.A.nome : C.B.nome} vence`, estendido: 'Confronto Estendido', contestacao: 'Contestação', impossivel: 'Sem confronto', teste: 'Teste de confronto' }[C.tipo];
-    h = `<div class="ff-card fd-card"><p class="ff-card-k"><span>Confronto de Domínios</span> · <span>LR v2.5.2</span></p><h2 class="ff-card-n">${esc(C.A.nome)} × ${esc(C.B.nome)}</h2>
+    h = `<div class="ff-card fd-card"><p class="ff-card-k"><span>Confronto de Domínios</span> · <span>Livro 2.5.2</span></p><h2 class="ff-card-n">${esc(C.A.nome)} × ${esc(C.B.nome)}</h2>
       <dl class="ff-nums fd-nums"><div class="ff-big fd-res-t"><dt>Resultado</dt><dd id="fd-cf-res">${esc(res)}</dd></div><div><dt>${esc(C.A.nome)}</dt><dd>${C.totA != null ? C.totA : 'd10 ' + esc(sig(C.bonA))}</dd></div><div><dt>${esc(C.B.nome)}</dt><dd>${C.totB != null ? C.totB : 'd10 ' + esc(sig(C.bonB))}</dd></div>${C.cont && C.cont.dano ? `<div><dt>Dano/rodada</dt><dd>${C.cont.dano}</dd></div>` : ''}${C.cont && C.cont.r50 ? `<div><dt>Saída livre</dt><dd>${C.cont.r50} rod.</dd></div>` : ''}</dl>
-      <ol class="fd-passos">${C.passos.map(p => `<li>${esc(p[0])} <span class="src">p.${esc(p[1])}</span></li>`).join('')}</ol>
+      <ol class="fd-passos">${C.passos.map(p => `<li>${esc(p[0])} <span class="src">p. ${esc(p[1])}</span></li>`).join('')}</ol>
       ${fdLista('ff-livres', 'Sem regra no livro: decisão do Narrador', C.livres)}
       <details class="ff-onde fd-anti"><summary>Se você não puder expandir: anti-domínios</summary>${fdLista('fd-abrir', 'Anti-domínios', [['Domínio Simples: 5 PE, esfera de 1,5 m + 1,5 m × DOM; anula Acerto Garantido e efeitos de ambiente; Durabilidade = BAR + 1', 193], ['Cesta Oca de Vime: 3 PE; anula só o Acerto Garantido; Durabilidade = BAR + 1', 188], ['Emoção da Pétala Decadente: PE igual ao DOM de quem expandiu, contra Acerto Garantido físico', 181], ['Revestimento de Domínio: 5 PE + 5 PE por turno (+2 por rodada depois da primeira); anula tudo, só no usuário', '182, 246'], ['No máximo dois anti-domínios ao mesmo tempo', 246]])}</details></div>`;
     mini = `<b>${esc(res)}</b> · ${esc(C.A.nome)} × ${esc(C.B.nome)}`; live = res;
@@ -1361,7 +1361,7 @@ function fdPintaRes() {
 }
 function fdPintaBib() {
   const b = $('#fd-bib'); if (!b) return; const L = fdBib();
-  b.innerHTML = `<h2 id="fd-bib-h">Meus modelos de expansão</h2><p class="mu">Ficam neste navegador${store && store.db ? ' e na sua conta' : ''}.</p>
+  b.innerHTML = `<h2 id="fd-bib-h">Meus modelos de expansão</h2><p class="mu">Ficam neste aparelho${store && store.db ? ' e na sua conta' : ''}.</p>
   ${L.length ? `<ul class="ff-bib-l">${L.map((m, j) => { const R = fdCalc(m.s, null), nm = m.s.nome || 'expansão sem nome'; return `<li><div><b>${esc(m.s.nome || 'Expansão sem nome')}</b><span class="mu">${esc(FD_MODELOS[m.s.modelo].n)} · ${R.custo} PE · ${m.s.efeitos.length} ${m.s.efeitos.length === 1 ? 'efeito' : 'efeitos'}</span></div><div class="row wrap"><button type="button" class="bt mi" data-a="fd-bib-abrir" data-i="${j}" aria-label="Abrir ${esc(nm)} na Forja">Abrir</button><button type="button" class="bt mi" data-a="fd-bib-exp" data-i="${j}" aria-label="Exportar ${esc(nm)}">Exportar</button><button type="button" class="bt mi" data-a="fd-bib-del" data-i="${j}" aria-label="Excluir ${esc(nm)}">Excluir</button></div></li>`; }).join('')}</ul>` : '<p class="mu">Nenhum modelo salvo ainda.</p>'}`;
 }
 function fdBib() { const m = meta(); if (!Array.isArray(m.fdBib)) m.fdBib = []; m.fdBib = m.fdBib.filter(x => x && x.s).map(x => ({ id: safeId(x.id) || uid(), s: fdNormEx(x.s), t: +x.t || 0 })); return m.fdBib; }
@@ -1422,7 +1422,7 @@ A['fd-bib-exp'] = el => { const m = fdBib()[+el.dataset.i]; if (m) download(`dom
 A['fd-imp'] = () => { const f = $('#fd-imp-f'); if (f) f.click(); };
 function fdImporta(txt) {
   if (txt.length > FD_MAX_JSON) throw new Error('arquivo maior que 200 KB');
-  let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('não é um JSON válido'); }
+  let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('não é um arquivo da Forja'); }
   let L = Array.isArray(o) ? o : o && Array.isArray(o.dominios) ? o.dominios : o && typeof o === 'object' && ('modelo' in o || 'efeitos' in o) ? [o] : null;
   if (!L) throw new Error('não encontrei expansões no arquivo');
   L = L.filter(x => x && typeof x === 'object' && !Array.isArray(x)).map(x => x.dominio && typeof x.dominio === 'object' ? x.dominio : x);
@@ -1434,7 +1434,7 @@ A['fdimp'] = el => { const f = el.files[0]; if (!f) return; if (f.size > FD_MAX_
     const B = fdBib().slice(), cabe = Math.max(0, FD_MAX_BIB - B.length); L.slice(0, cabe).reverse().forEach(s => B.unshift({ id: uid(), s, t: Date.now() })); fdBibGrava(B);
     FD.s.ex = L[0]; FD.idx = -1; fdRefaz('fd-nome'); fdPintaBib(); toast(`${Math.min(L.length, cabe)} ${L.length === 1 ? 'expansão importada' : 'expansões importadas'} para os seus modelos; a primeira está aberta.`); }).catch(() => toast('Não foi possível ler o arquivo.')); };
 /* Liberação Máxima */
-function fdLmPrepara(c) { const cx = fdCtx(c), X = fdLmCalc(FD.s.lm, cx), f = ffParaFicha(X.s, X.R); f.desc = f.desc.replace('\n(Forja de Feitiços', `\nRecarga: ${X.rec} ${X.rec === 1 ? 'rodada' : 'rodadas'} depois de usar (6 − metade do BT${X.recMan ? '; Manual de Técnica −1' : ''}; p.194)\n(Forja de Feitiços`).slice(0, 6000); return { X, f }; }
+function fdLmPrepara(c) { const cx = fdCtx(c), X = fdLmCalc(FD.s.lm, cx), f = ffParaFicha(X.s, X.R); f.desc = f.desc.replace('\n(Forja de Feitiços', `\nRecarga: ${X.rec} ${X.rec === 1 ? 'rodada' : 'rodadas'} depois de usar (6 − metade do BT${X.recMan ? '; Manual de Técnica −1' : ''}; p. 194)\n(Forja de Feitiços`).slice(0, 6000); return { X, f }; }
 A['fd-lm-salvar'] = () => { const c = fdFicha(); if (!c) { fdEscolheFicha('fd-lm-escolhe', 'Salvar a Técnica Máxima em qual ficha?'); return; } fdLmGrava(c); };
 Fm['fd-lm-escolhe'] = f => { const d = new FormData(f); const c = fdFicha(d.get('id')); closeModal(); if (!c) return; FD.ficha = c.id; fdLmGrava(c); fdPinta(); };
 function fdLmGrava(c) { const { X, f } = fdLmPrepara(c); f.id = uid(); c.feiticos = c.feiticos || []; c.feiticos.push(f); save(c); fdPinta(); const n = X.avisos.length + X.R.avisos.length; toast(`${f.nome} salva na ficha de ${c.nome || 'Sem nome'} como Técnica Máxima${n ? ` (com ${n} ${n === 1 ? 'ajuste pendente' : 'ajustes pendentes'})` : ''}.`); }

@@ -13,7 +13,7 @@ export function forja(t, p) {
   else { const c = p[0] && M.fdFicha(p[0]), i = c ? c.feiticos.findIndex(s => s.id === p[1]) : -1;
     if (i >= 0) { const s = c.feiticos[i]; if (s.dominio) { M.FD.s = M.fdNorm(null); M.FD.s.ex = M.fdNormEx(s.dominio); M.FD.ficha = c.id; M.FD.idx = i; return vai('/forja/expansao/' + c.id, true); } if (FF.ficha !== c.id || FF.idx !== i || !FF.s) { FF.s = M.ffNormaliza(s.forja || { nome: s.nome, desc: s.desc, regra: s.regra, nivel: typeof s.nivel === 'number' ? s.nivel : 1 }); FF.ficha = c.id; FF.idx = i; } }
     else { if (!FF.s) { const r = M.ffRascunhoLe(); FF.s = r ? M.ffNormaliza(r.s) : M.ffNovo(); FF.ficha = r?.ficha && M.fdFicha(r.ficha) ? r.ficha : ''; } if (FF.idx >= 0 || hb) FF.s = M.ffNovo(); FF.idx = -1; if (c) FF.ficha = c.id; if (FF.ficha) M.ffAplicaBase(); } }
-  t.innerHTML = casca('Forja de Feitiços', 'O resultado mostra o custo, o dano e de onde vem cada número, com a página.', 'feiticos', FF.ficha, 'ff', hb ? `<div class="caixa lin"><span class="cres">Editando <b>${e(hb.nome || 'um feitiço')}</b> do seu homebrew.</span>${bt('fjHb', 'Guardar no homebrew', { c: 'pr mi' })}</div>` : `<div class="lin esp">${bt('fjNovoHb', 'Guardar no homebrew', { i: 'sparkles', c: 'mi' })}</div>`);
+  t.innerHTML = casca('Forja de Feitiços', 'O resultado mostra o custo, o dano e de onde vem cada número, com a página.', 'feiticos', FF.ficha, 'ff', hb ? `<div class="caixa lin"><span class="cres">Editando <b>${e(hb.nome || 'um feitiço')}</b> da sua homebrew.</span>${bt('fjHb', 'Guardar na homebrew', { c: 'pr mi' })}</div>` : `<div class="lin esp">${bt('fjNovoHb', 'Guardar na homebrew', { i: 'sparkles', c: 'mi' })}</div>`);
   M.ffPintaForm(); M.ffPintaRes(); M.ffPintaBib();
 }
 function dominio(t, aba, id) {

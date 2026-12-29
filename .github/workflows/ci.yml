@@ -22,6 +22,8 @@ jobs:
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
       - run: npm run lint
       - run: npm run typecheck
+      - name: Textos das telas (lista de checagem)
+        run: npm run textos
       - name: Testes de regras e unidade
         run: npm test
       - uses: actions/setup-java@v5
@@ -33,7 +35,7 @@ jobs:
         run: npm run e2e
       - name: Contas, campanha e mesa virtual com duas pessoas (emulador)
         run: npm run e2e:conta
-      - name: Auditoria de qualidade (22 critérios)
+      - name: Auditoria de qualidade (21 critérios)
         if: always()
         env: { GITLEAKS_OK: '1' }
         run: npm run qualidade

@@ -128,8 +128,8 @@ export function avisos(c: Personagem, k = calcular(c)): Array<[NivelAviso, strin
   if (c.origem === 'mutante' && new Set(c.niveis).size > 1) w.push(['bloqueio', 'Corpo Amaldiçoado Mutante não faz Multiclasse (LR p.41).']);
   for (const s of new Set(c.niveis.slice(1))) if (s !== c.niveis[0]) w.push(['conf', `Multiclasse em ${ESPECIALIZACOES[s].n}: requisito ${ESPECIALIZACOES[s].multiclasse} (LR p.46).`]);
   const espera = pontosAtributoDeNivel(c, k.n), tem = ATRIBUTOS.reduce((s, [a]) => s + (+(c.incr[a] ?? 0) || 0), 0);
-  if (tem < espera) w.push(['info', `Você tem ${espera - tem} ponto(s) de atributo de nível para distribuir (LR p.46).`]);
-  if (tem > espera) w.push(['aviso', `Há ${tem - espera} ponto(s) de atributo de nível a mais do que o nível permite (LR p.46).`]);
+  if (tem < espera) w.push(['info', `Você tem ${espera - tem} ${espera - tem === 1 ? 'ponto' : 'pontos'} de atributo de nível para distribuir (LR p.46).`]);
+  if (tem > espera) w.push(['aviso', `Há ${tem - espera} ${tem - espera === 1 ? 'ponto' : 'pontos'} de atributo de nível a mais do que o nível permite (LR p.46).`]);
   if (!ESPECIALIZACOES[c.niveis[0]].peMod && c.niveis.some(s => ESPECIALIZACOES[s].peMod))
     w.push(['conf', `Energia na Multiclasse: o modificador de ${NOME_ATRIBUTO[c.attrTec]} só soma se o 1º nível for Técnica, Controlador ou Suporte (LR p.44); a p.46 permite somar em qualquer caso. Decisão do Narrador.`]);
   if (k.grauNarrador) w.push(['conf', `Grau no nível ${k.n}: a referência do livro vai até o nível 18 (LR p.45). Decisão do Narrador.`]);
@@ -140,7 +140,7 @@ export function avisos(c: Personagem, k = calcular(c)): Array<[NivelAviso, strin
       if (nv <= 5 && f.pe < CUSTO_FEITICO[nv]) w.push(['conf', `Feitiço "${f.nome}": ${f.pe} PE é menos que o custo do Nível ${nv} (${CUSTO_FEITICO[nv]} PE, LR p.199). Confirme a habilidade que reduz o custo.`]);
       if (nv > 0 && f.pe < 1) w.push(['aviso', `Feitiço "${f.nome}": todo Feitiço acima do Nível 0 custa pelo menos 1 PE (LR p.199).`]); }
     if (F.length > cota) w.push(['aviso', `Feitiços registrados: ${F.length}; a quantidade de Feitiços do nível ${k.n} é ${cota} (LR p.199).`]);
-    else if (F.length < cota) w.push(['info', `Ainda cabem ${cota - F.length} Feitiço(s) na sua cota (LR p.199).`]); }
+    else if (F.length < cota) w.push(['info', `${cota - F.length === 1 ? 'Ainda cabe 1 Feitiço' : `Ainda cabem ${cota - F.length} Feitiços`} na sua cota (LR p.199).`]); }
   if (!rs) { const esp = Math.floor(k.n / 2) + (k.n >= 10 ? 1 : 0) + (k.n >= 20 ? 1 : 0);
     const tot = (Object.keys(APTIDOES) as Aptidao[]).reduce((s, a) => s + (+c.apt[a] || 0), 0);
     if (tot > esp) w.push(['conf', `Níveis de aptidão: ${tot} distribuídos, mas o nível ${k.n} dá ${esp} (LR p.173).`]);
