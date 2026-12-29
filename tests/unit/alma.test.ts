@@ -49,6 +49,10 @@ describe('vida e alma acima do máximo', () => {
     const f = faz(); R.curarAlma(f, R.calc(f), 30, true); let c = R.calc(f); expect([c.almaA, c.almaMax, c.pvMax, c.pvA, c.alma.n]).toEqual([130, 100, 130, 130, 'Estável']); R.descansoLongo(f, c); c = R.calc(f); expect([c.almaA, c.pvA]).toEqual([130, 130]);
     R.sofrerAlma(f, c, 40); c = R.calc(f); expect([c.almaA, c.pvA]).toEqual([90, 90]);
   });
+  it('a energia passa do máximo, gasta o excesso primeiro e os descansos não tiram', () => {
+    const f = faz(), m = R.calc(f).peMax; R.poeEnergia(f, m + 10, m); expect([R.calc(f).peA, R.calc(f).peMax]).toEqual([m + 10, m]); R.descansoCurto(f, R.calc(f)); R.descansoLongo(f, R.calc(f)); expect(R.calc(f).peA).toBe(m + 10);
+    expect(R.gastar(f, R.calc(f), 14)).toBe(true); expect(R.calc(f).peA).toBe(m - 4); expect(R.gastar(f, R.calc(f), m)).toBe(false);
+  });
   it('baixar o máximo depois não vira excesso', () => { const f = faz(); f.atual.pv = 95; f.bonus.pv -= 20; expect(R.calc(f).pvA).toBe(80); });
 });
 describe('dados de vida (Livro p. 46)', () => {

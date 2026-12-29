@@ -204,5 +204,6 @@ test('dano na alma: a criatura também tem a barra', async ({ page }) => {
 });
 test('vida e alma passam do máximo na ficha e na criatura', async ({ page }) => {
   await criarFicha(page); const v = page.locator('.bb .ba').first(); await page.locator('[data-a=mexe][data-k=pv][data-n="5"]').click(); await expect(v).toContainText('97 / 92'); await page.locator('[data-a=mexe][data-k=alma][data-n="5"]').click(); await expect(page.locator('[data-a=alma].ba')).toContainText('97 / 92'); await expect(v).toContainText('102 / 97');
+  const en = page.locator('[data-a=energia].ba'), m = Number((await en.innerText()).split('/')[1]); await page.locator('[data-a=mexe][data-k=pe][data-n="5"]').click(); await expect(en).toContainText(`${m + 5} / ${m}`);
   await page.goto('/grimorio/vulto'); await page.locator('[data-a=kPv][data-n="5"]').first().click(); await expect(page.locator('[data-a=kDano]').first()).toContainText('205 / 200'); await page.locator('[data-a=kAl][data-n="5"]').first().click(); await expect(page.locator('[data-a=kAlma]').first()).toContainText('205 / 200');
 });

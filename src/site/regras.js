@@ -47,7 +47,7 @@ export function req(f, c, t, x) {
 
 // ---------- ficha
 export const ex = f => f.extras;
-const PADRAO = () => ({ avatar: '', aspectos: { tracos: '', ideais: '', ligacoes: '', complicacoes: '', dominio: '' }, habs: [], talentos: [], aptidoes: [], estilo: [], tecnica: { nome: '', func: '' }, esp: {}, ataques: [], inv: [], votos: [], invocs: [], oficio: '', rec: { exa: 0, ds: 0, df: 0, almaP: 0, pvX: 0 }, aj: {}, pronta: false });
+const PADRAO = () => ({ avatar: '', aspectos: { tracos: '', ideais: '', ligacoes: '', complicacoes: '', dominio: '' }, habs: [], talentos: [], aptidoes: [], estilo: [], tecnica: { nome: '', func: '' }, esp: {}, ataques: [], inv: [], votos: [], invocs: [], oficio: '', rec: { exa: 0, ds: 0, df: 0, almaP: 0, pvX: 0, peX: 0 }, aj: {}, pronta: false });
 export function arruma(f) {
   // ficha feita no site antigo ou na versão anterior: já estava em jogo, a não ser que tenha parado no meio da criação de lá
   if (f.extras?.pronta === undefined) { const x = f.extras ?? {}; f.extras = { ...x, pronta: !!x.done || x.modo === 'jogo' || x.step == null || +x.step >= 9 }; }
@@ -118,7 +118,7 @@ export function calc(f) {
   c.atencao.total = 10 + c.pericias['Percepção'].total + (+f.bonus.aten || 0);
   let d = c.deslocamento.total - (m3 ? 3 : 0); if (ml) d /= 2; if (mx) d = Math.min(d, mx); if (z) d = 0; c.desl = Math.max(0, Math.round(d * 10) / 10);
   // vida e energia de agora
-  c.pvMax = c.almaA; c.peMax = Math.max(0, c.pe.total); c.pvA = (f.atual.pv == null ? c.pvMax : Math.min(f.atual.pv, c.pvMax)) + Math.max(0, +X.rec.pvX || 0); c.peA = f.atual.pe == null ? c.peMax : Math.min(f.atual.pe, Math.max(c.peMax, f.atual.pe)); c.temp = +f.atual.pvTemp || 0;
+  c.pvMax = c.almaA; c.peMax = Math.max(0, c.pe.total); c.pvA = (f.atual.pv == null ? c.pvMax : Math.min(f.atual.pv, c.pvMax)) + Math.max(0, +X.rec.pvX || 0); c.peA = f.atual.pe == null ? c.peMax : Math.min(f.atual.pe, c.peMax); c.peA += Math.max(0, +X.rec.peX || 0); c.temp = +f.atual.pvTemp || 0;
   c.penAtq = P.atq - exa + c.alma.v; c.atq = a => k.M[a] + k.metade + k.bt + c.penAtq; c.atqTec = k.ataqueTecnica.total + c.penAtq;
   // ataques: desarmado, armas equipadas e os escritos à mão
   const lut = nivelEm(f, 'lutador'), G = [];
@@ -151,8 +151,9 @@ export function sofrer(f, c, v, { rd = false, metade = false } = {}) {
   return { dano: v, M };
 }
 export function curar(f, c, v, livre = false) { const a = c.pvA, n = a + Math.max(0, Math.floor(+v || 0)), pv = poeVida(f, livre ? n : Math.max(a, Math.min(c.pvMax, n)), c.pvMax); if (a <= 0 && pv > 0) ex(f).rec.ds = 0; }
-export function gastar(f, c, v) { v = Math.max(0, Math.floor(+v || 0)); if (v > c.peA) return false; f.atual.pe = c.peA - v; return true; }
-export function descansoCurto(f, c) { const g = Math.max(0, Math.min(c.peMax, c.peA + Math.floor(c.peMax / 2)) - c.peA); f.atual.pe = c.peA + g; for (const r of ex(f).recursos || []) if (r.rec === 'curto') r.cur = r.max; else if (r.rec === 'preparo') r.cur = Math.min(+r.max || 0, (+r.cur || 0) + Math.floor((+r.max || 0) / 2)); B.descansaBases(f, c, false); return g; }
+export function poeEnergia(f, v, max) { ex(f).rec.peX = Math.max(0, v - max); f.atual.pe = v >= max ? null : Math.max(0, v); }
+export function gastar(f, c, v) { v = Math.max(0, Math.floor(+v || 0)); if (v > c.peA) return false; poeEnergia(f, c.peA - v, c.peMax); return true; }
+export function descansoCurto(f, c) { const g = Math.max(0, Math.min(c.peMax, c.peA + Math.floor(c.peMax / 2)) - c.peA); poeEnergia(f, c.peA + g, c.peMax); for (const r of ex(f).recursos || []) if (r.rec === 'curto') r.cur = r.max; else if (r.rec === 'preparo') r.cur = Math.min(+r.max || 0, (+r.cur || 0) + Math.floor((+r.max || 0) / 2)); B.descansaBases(f, c, false); return g; }
 /** dano na alma, já reduzido: passa por RD e PV temporários e tira igual da vida, da vida máxima e da Integridade (p. 311) */
 export function sofrerAlma(f, c, v) {
   v = Math.min(c.almaA, Math.max(0, Math.floor(+v || 0))); const M = [], r = ex(f).rec, antes = c.pvA; if (!v) return { dano: 0, M };
