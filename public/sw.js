@@ -14,8 +14,9 @@ const html = r => /text\/html/.test(r.headers.get('content-type') || '');
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
   if (q.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/__/')) return;
+  // a página é sempre conferida com o servidor, para uma versão nova aparecer na hora
   if (q.mode === 'navigate') return e.respondWith((async () => {
-    const c = await caches.open(CASA), rede = fetch(q).then(r => { if (r.ok && html(r)) c.put('/', r.clone()); return r; });
+    const c = await caches.open(CASA), rede = fetch(q.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { if (r.ok && html(r)) c.put('/', r.clone()); return r; });
     const espera = new Promise(ok => setTimeout(ok, 4000)).then(() => c.match('/'));
     try { return (await Promise.race([rede, espera])) || await rede; } catch { return (await c.match('/')) || Response.error(); }
   })());
