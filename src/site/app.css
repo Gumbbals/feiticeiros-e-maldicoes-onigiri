@@ -180,3 +180,6 @@ ul.top,ul.top ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:9px}u
 @media(max-width:560px){.gk>.cres+.lin:has(.stp):has(.bt){flex-basis:100%;justify-content:space-between}.gk:has(>.lin>.stp+.bt){flex-wrap:wrap}}
 
 .dv{gap:6px;margin-top:8px}.dv .bt{flex:0 1 auto}
+
+.edn .at,.edn .nb,.edn .es,.edn .bb .ba,.edn .cds .ne{outline:2px dashed var(--wa);outline-offset:-2px}.edx{border-left:3px solid var(--wa);padding-left:10px}
+.edn .pt td.n button{text-decoration:underline dashed var(--wa) 2px;text-underline-offset:4px}

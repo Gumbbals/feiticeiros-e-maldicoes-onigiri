@@ -87,6 +87,7 @@ const falta = (n, um, varios) => n === 1 ? `Falta 1 ${um}` : `Faltam ${n} ${vari
 export function calc(f) {
   arruma(f); const X = ex(f), k = calcular(f), c = { ...k, avisos: [] }; c.nivel = k.n; c.sigE = k.estamina ? 'EST' : 'PE'; c.nomeE = k.estamina ? 'Estamina' : 'Energia'; c.temTecnica = temTecnica(f); c.temEnergia = temEnergia(f);
   c.rd = { total: 0, parcelas: [] }; B.somaBases(f, c, soma);
+  const aj = X.aj, MAO = 'Ajuste à mão'; for (const [t, v] of Object.entries(aj.tr || {})) if (c.resistencias[t]) soma(c.resistencias[t], MAO, +v || 0); soma(c.cdTecnica, MAO, +aj.cd || 0); soma(c.cdEspecializacao, MAO, +aj.cde || 0);
   // inventário (p. 129, 140 e 141)
   const I = X.inv.map(i => ({ tipo: 'outro', qtd: 1, peso: 1, ...i }));
   for (const i of I) if (i.eq) {
@@ -96,7 +97,7 @@ export function calc(f) {
     if (+i.def && i.tipo !== 'uniforme') soma(c.defesa, i.nome, +i.def); if (+i.rd && i.tipo !== 'escudo') soma(c.rd, i.nome, +i.rd);
   }
   soma(c.rd, 'Outros bônus', +X.aj.rd || 0);
-  c.cargaLim = 8 + 2 * k.M.FOR; c.carga = Math.round(I.reduce((s, i) => s + (+i.peso || 0) * (+i.qtd || 0), 0) * 10) / 10; c.sobre = c.carga > c.cargaLim;
+  c.cargaLim = 8 + 2 * k.M.FOR + (+aj.carga || 0); c.carga = Math.round(I.reduce((s, i) => s + (+i.peso || 0) * (+i.qtd || 0), 0) * 10) / 10; c.sobre = c.carga > c.cargaLim;
   if (c.sobre) { soma(c.defesa, 'Sobrecarregado', -5, 'Livro p. 129'); soma(c.deslocamento, 'Sobrecarregado', -4.5, 'Livro p. 129'); }
   // exaustão (p. 324) e condições (p. 318 e 319)
   const exa = lim(0, 10, +X.rec.exa || 0), nomes = new Set(f.conds); if (exa >= 2) nomes.add('Desprevenido'); if (exa >= 3) nomes.add('Exposto'); if (exa >= 4) { nomes.add('Condenado'); nomes.add('Desorientado'); }
@@ -119,18 +120,18 @@ export function calc(f) {
   let d = c.deslocamento.total - (m3 ? 3 : 0); if (ml) d /= 2; if (mx) d = Math.min(d, mx); if (z) d = 0; c.desl = Math.max(0, Math.round(d * 10) / 10);
   // vida e energia de agora
   c.pvMax = c.almaA; c.peMax = Math.max(0, c.pe.total); c.pvA = (f.atual.pv == null ? c.pvMax : Math.min(f.atual.pv, c.pvMax)) + Math.max(0, +X.rec.pvX || 0); c.peA = f.atual.pe == null ? c.peMax : Math.min(f.atual.pe, c.peMax); c.peA += Math.max(0, +X.rec.peX || 0); c.temp = +f.atual.pvTemp || 0;
-  c.penAtq = P.atq - exa + c.alma.v; c.atq = a => k.M[a] + k.metade + k.bt + c.penAtq; c.atqTec = k.ataqueTecnica.total + c.penAtq;
+  c.penAtq = P.atq - exa + c.alma.v; c.atq = a => k.M[a] + k.metade + k.bt + c.penAtq; c.atqTec = k.ataqueTecnica.total + c.penAtq + (+aj.atq || 0);
   // ataques: desarmado, armas equipadas e os escritos à mão
   const lut = nivelEm(f, 'lutador'), G = [];
   const arma = (o, tr) => { const b = k.M[o.attr] + k.metade + (tr ? k.bt : 0) + (+o.bonus || 0) + c.penAtq; return { ...o, atq: b, somaD: k.M[o.attr] + (+o.bdano || 0) + c.alma.v, crit: Math.min(20, parseInt(o.crit, 10) || 20) }; };
   const poe = (g, q) => G.push(B.noGolpe(f, c, arma(g, q.tr), q));
-  poe({ id: 'des', nome: 'Desarmado', attr: lut && k.M.DES > k.M.FOR ? 'DES' : 'FOR', dano: lut ? DADOU[1 + [5, 9, 13, 17].filter(x => lut >= x).length] : DADOU[0], tipo: 'Impacto', prop: lut ? 'Corpo Treinado' : '' }, { tr: true, des: true });
+  const dz = aj.des || {}; c.desDado = lut ? DADOU[1 + [5, 9, 13, 17].filter(x => lut >= x).length] : DADOU[0]; poe({ id: 'des', nome: 'Desarmado', bonus: +dz.atq || 0, bdano: +dz.dano || 0, attr: lut && k.M.DES > k.M.FOR ? 'DES' : 'FOR', dano: dz.dado || c.desDado, tipo: 'Impacto', prop: lut ? 'Corpo Treinado' : '' }, { tr: true, des: true });
   I.forEach((i, n) => { if (i.tipo !== 'arma' || !i.eq) return; const dist = /dist|fogo|arco|besta/i.test((i.desc || '') + (i.grupo || '')) && !/arremess/i.test(i.prop || ''), fin = /fineza/i.test(i.prop || '');
     const a = AT.includes(i.attr) ? i.attr : dist ? 'DES' : fin && k.M.DES > k.M.FOR ? 'DES' : 'FOR', m = /^\s*([\dd+ ]+)\s*(.*)$/.exec(i.dano || ''); poe({ id: 'i' + n, nome: i.nome, attr: a, dano: (m ? m[1] : i.dano || '').replace(/ /g, ''), tipo: m ? m[2] : '', crit: i.crit, prop: i.prop, bonus: i.batq, bdano: i.bdano }, { tr: i.tr !== false, dist, marcial: /\bmarcial\b/i.test(i.prop || ''), arremesso: /arremess/i.test(i.prop || ''), pesada: /pesad/i.test(i.prop || '') }); });
   X.ataques.forEach((a, n) => G.push(arma({ id: 'a' + n, nome: a.nome || 'Ataque', attr: AT.includes(a.attr) ? a.attr : 'FOR', dano: a.dano, tipo: a.tipo, crit: a.crit, bonus: a.bonus, prop: '' }, !!a.tr))); c.golpes = G;
   // o que falta escolher
   const w = avisos(f, k); c.w = w; c.acesso = acessoFeitico(f, k.n); c.cota = cotaFeiticos(f, k.n); c.feitTem = f.feiticos.filter(s => typeof s.nivel === 'number' && !s.forja?.varDe).length;
-  const base = B.doNivel(f, L.cat), nb = new Set(base.map(b => B.norma(b.n))), livre = q => q.filter(h => !nb.has(B.norma(h.n))).length; c.base = base; c.habTem = livre(X.habs) + X.talentos.length; c.habMax = k.n - 1; c.aptTem = livre(X.aptidoes); c.aptMax = c.temEnergia ? k.n - 1 + (B.refino(f) === 'aptidao' ? 1 : 0) : 0; c.ptsAtr = pontosAtributoDeNivel(f, k.n);
+  const base = B.doNivel(f, L.cat), nb = new Set(base.map(b => B.norma(b.n))), livre = q => q.filter(h => !nb.has(B.norma(h.n))).length; c.base = base; c.habTem = livre(X.habs) + X.talentos.length; c.habMax = k.n - 1 + (+aj.habs || 0); c.aptTem = livre(X.aptidoes); c.aptMax = c.temEnergia ? k.n - 1 + (+aj.apts || 0) + (B.refino(f) === 'aptidao' ? 1 : 0) : 0; c.ptsAtr = pontosAtributoDeNivel(f, k.n);
   if (f.pvModo === 'rolado') { const n = pvRolados(f).filter(x => x == null).length; if (n) w.push(['info', `${falta(n, 'dado de vida por rolar', 'dados de vida por rolar')}, um por nível de especialização a partir do segundo. Até lá vale o valor fixo (Livro, p. 46).`]); }
   if (c.habTem < c.habMax) w.push(['info', `${falta(c.habMax - c.habTem, 'habilidade ou talento', 'habilidades ou talentos')}: um por nível, a partir do segundo (Livro, p. 46).`]);
   if (c.aptTem < c.aptMax) w.push(['info', `${falta(c.aptMax - c.aptTem, 'aptidão amaldiçoada', 'aptidões amaldiçoadas')}: uma por nível, a partir do segundo (Livro, p. 46).`]);

@@ -85,7 +85,7 @@ const empolga = (L, n) => (L >= 11 ? ['', '2d4', '2d6', '2d8', '3d6'] : ['', '1d
 /** contadores que as habilidades base criam sozinhas; "u" é quanto já foi usado */
 export function contadores(f, c) {
   const U = f.extras.rec.hb || {}, N = s => nivelEm(f, s), M = c.M, L = N('lutador'), E = N('combate'), S = N('suporte'), C = N('controlador'), o = [], livres = (f.extras.recursos || []).map(r => norma(r.nome || r.n));
-  const poe = (k, n, max, rec, x = {}) => { if (max > 0 && !livres.includes(norma(n))) o.push({ k, n, max, cur: Math.max(0, max - Math.min(max, +U[k] || 0)), rec, ...x }); };
+  const poe = (k, n, max0, rec, x = {}) => { const max = max0 + (+f.extras.aj?.hb?.[k] || 0); if (max > 0 && !livres.includes(norma(n))) o.push({ k, n, max, cur: Math.max(0, max - Math.min(max, +U[k] || 0)), rec, ...x }); };
   if (L && !livres.includes('NIVEL DE EMPOLGACAO')) { const ini = L >= 20 ? 2 : 1, cur = Math.max(1, Math.min(5, +U.emp || ini)); o.push({ k: 'emp', n: 'Nível de Empolgação', max: 5, cur, rec: 'comb', dado: empolga(L, cur) }); }
   if (E) poe('prep', 'Pontos de Preparo', E + M.SAB, 'preparo');
   if (S) { const a = ['PRE', 'SAB'].includes(f.attrEsp) ? f.attrEsp : M.SAB > M.PRE ? 'SAB' : 'PRE'; poe('sup', 'Curas do Suporte', M[a] * (S >= 20 ? 2 : 1), 'curto', { dado: curaS(S, M[a], c.bt) }); if (S >= 5) poe('ver', 'Versatilidade', M.SAB, 'curto'); if (S >= 10) poe('med', 'Medicina Infalível', Math.floor(S / 2) + c.bt, 'curto'); }

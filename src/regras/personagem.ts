@@ -42,9 +42,10 @@ export function pvRolados(c: Pick<Personagem, 'niveis' | 'extras'>): (number | n
 }
 
 export function calcular(c: Personagem) {
-  const n = c.niveis.length, metade = Math.floor(n / 2), bt = 2 + Math.floor((n - 1) / 4);
+  const aj = (c.extras?.aj ?? {}) as { bt?: number; at?: Record<string, number> };
+  const n = c.niveis.length, metade = Math.floor(n / 2), bt = 2 + Math.floor((n - 1) / 4) + (+(aj.bt ?? 0) || 0);
   const A = {} as Record<Atributo, number>, M = {} as Record<Atributo, number>;
-  for (const [k] of ATRIBUTOS) { A[k] = (+c.base[k] || 0) + (+(c.bonusOrigem[k] ?? 0) || 0) + (+(c.incr[k] ?? 0) || 0); M[k] = mod(A[k]); }
+  for (const [k] of ATRIBUTOS) { A[k] = (+c.base[k] || 0) + (+(c.bonusOrigem[k] ?? 0) || 0) + (+(c.incr[k] ?? 0) || 0) + (+(aj.at?.[k] ?? 0) || 0); M[k] = mod(A[k]); }
   const s0 = ESPECIALIZACOES[c.niveis[0]];
   const estamina = c.niveis.every(s => ESPECIALIZACOES[s].estamina);
   // PV: valor do 1º nível + (máximo do dado ou fixo) por nível seguinte + CON × nível (LR p.20)
@@ -103,7 +104,7 @@ export function cotaFeiticos(c: Personagem, n: number) {
   if (n >= 10) q++; if (n >= 20) q++; if (c.origem === 'inato') q++;
   const esp = c.extras?.esp as { foco?: string[]; refino?: string } | undefined; if (nivelEm(c, 'tecnica') >= 10 && esp?.foco?.includes('Refino') && esp.refino !== 'aptidao') q++; // LR p.80
   if (c.origem === 'herdado' && c.cla === 'Clã Gojo') q += 1 + [5, 10, 15, 20].filter(x => n >= x).length;
-  return q;
+  return Math.max(0, q + (+((c.extras?.aj as { cota?: number } | undefined)?.cota ?? 0) || 0));
 }
 export function limiteAtributo(c: Personagem, n: number, a: Atributo) {
   if (c.origem === 'restringido' && (a === 'FOR' || a === 'DES' || a === 'CON')) return 30; // LR p.33

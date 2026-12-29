@@ -24,7 +24,14 @@ function fixa(t, q) {
   if (x.tr) o.tr = Object.fromEntries(Object.entries(x.tr).map(([n, b]) => [n, v(+b || 0, {})]));
   for (const k of ['pe', 'rd', 'rdIrr', 'ign', 'guarda']) o[k] = +x[k] || 0; o.pvtAtk = +x.pvt || 0; if (x.ac) o.ac = x.ac; if (x.desl != null) o.desl = +x.desl; o.dn = null; return o;
 }
-export const calcThreat = t => t.fixo ? fixa(t, contaDe(t)) : contaDe(t);
+/** ajustes à mão: somam no fim, por cima da conta */
+const mais = (d, v) => +v && d ? { ...d, total: Math.round((d.total + +v) * 10) / 10, parcelas: [...d.parcelas, ['Ajuste à mão', +v]] } : d;
+function comAjuste(q, a) {
+  if (!a) return q; const o = { ...q }; for (const k of ['pv', 'def', 'cd', 'aten', 'ini', 'acerto', 'atk']) if (o[k]) o[k] = mais(o[k], a[k]);
+  for (const k of ['pe', 'rd', 'rdIrr', 'ign', 'guarda', 'pvtAtk', 'custo']) if (+a[k]) o[k] = Math.max(0, (+o[k] || 0) + +a[k]); if (+a.desl) o.desl = typeof o.desl === 'object' ? mais(o.desl, a.desl) : Math.max(0, o.desl + +a.desl);
+  if (a.tr && o.tr) o.tr = Object.fromEntries(Object.entries(o.tr).map(([t, d]) => [t, mais(d, a.tr[t])])); if (o.ac && (+a.ac0 || +a.ac1)) o.ac = [Math.max(0, o.ac[0] + (+a.ac0 || 0)), Math.max(0, o.ac[1] + (+a.ac1 || 0))]; return o;
+}
+export const calcThreat = t => comAjuste(t.fixo ? fixa(t, contaDe(t)) : contaDe(t), t.aj);
 function contaDe(t) {
   const G = S.gm[t.patamar], [lo, hi] = ndRange(t.patamar), nd = clamp(+t.nd || 1, lo, hi), d = clamp(+t.dif || 0, 0, 2), simple = t.patamar === 'lacaio' || t.patamar === 'capanga';
   const bt = nd <= 4 ? 2 : nd <= 8 ? 3 : nd <= 12 ? 4 : nd <= 16 ? 5 : 6;
@@ -166,4 +173,5 @@ export function calcSummon(s) { const g = clamp(+s.grau || 0, 0, 4), livro = s.c
   if (k.custoAll !== k.custo) w.push(['conf', `Custo: o site soma +1 PE por ação simples ou característica e +2 por ação complexa só nas ${extras} adicionais (as de menor custo), ${k.custo} PE. Se toda escolha aumentar o custo, ficaria ${k.custoAll} PE (Livro, p. 263). Decisão do Narrador.`]);
   if (k.grauMax != null && g > k.grauMax) w.push(['aviso', `Controlador nível ${lvC} cria invocações até o ${GRAUS[k.grauMax]} (Livro, p. 259). Por Interlúdio, o grau segue as regras do Dia-a-Dia Jujutsu.`]);
   return k; }
-export function calcInv(s, f, c) { DONO = f ? { nome: f.nome, niveis: f.niveis, habs: f.extras.habs } : null; try { const k = calcSummon({ ...s, dono: f ? f.nome : '' }); k.custo ??= +s.custo || 0; const lvC = f ? f.niveis.filter(x => x === 'controlador').length : 0; if (lvC >= 4 && s.calc === 'livro' && !f.extras.esp?.off) k.atk = der([...k.atk.parts, ['Controle Aprimorado', 2 + clamp(+s.grau || 0, 0, 4), 'Livro, p. 91']]); return k; } finally { DONO = null; } }
+export const calcInv = (s, f, c) => comAjuste(invoca(s, f, c), s.aj);
+function invoca(s, f, c) { DONO = f ? { nome: f.nome, niveis: f.niveis, habs: f.extras.habs } : null; try { const k = calcSummon({ ...s, dono: f ? f.nome : '' }); k.custo ??= +s.custo || 0; const lvC = f ? f.niveis.filter(x => x === 'controlador').length : 0; if (lvC >= 4 && s.calc === 'livro' && !f.extras.esp?.off) k.atk = der([...k.atk.parts, ['Controle Aprimorado', 2 + clamp(+s.grau || 0, 0, 4), 'Livro, p. 91']]); return k; } finally { DONO = null; } }

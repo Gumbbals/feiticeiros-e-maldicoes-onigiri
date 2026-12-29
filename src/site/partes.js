@@ -1,6 +1,6 @@
 /* Peças usadas na criação e na ficha: habilidades, técnica, feitiços, inventário, números com origem e imagem. */
 import { $, e, ic, bt, A, X, Fm, D, R, N, campo, escolha, marca, janela, redesenha, fecha, aviso, reduz, confirma, corrido, tabelas, imgDe, rolaExpr, mostra, parteDado } from './ui.js';
-import { S, vai } from './app.js';
+import { S, vai } from './app.js'; import { ajusta } from './ajuste.js';
 const f_ = () => X.o, m = () => { X.mudou(); redesenha(); };
 const poeHb = t => Object.values(S.d.homebrew).filter(h => h.tipo === t);
 /** habilidades base da especialização: já na ficha, com o que valem agora e as escolhas que pedem */
@@ -23,7 +23,19 @@ export const src = t => `<span class="src">${e(t)}</span>`;
 /** referência de página por extenso: "Grimório, p. 10" vira "Grimório, p. 10" */
 const pag = t => String(t).replace(/\bLR p\. ?/g, 'Livro, p. ').replace(/\bGM p\. ?/g, 'Grimório, p. ').replace(/\bLivro p\. ?/g, 'Livro, p. ').replace(/\bp\.(\d)/g, 'p. $1');
 export const conta = (t, d, un = '') => janela(() => ({ t, c: `<table class="parc"><thead><tr><th>De onde vem</th><th>Valor</th></tr></thead><tbody>${d.parcelas.map(([r, v, p]) => `<tr><td>${e(r)}${p && p !== 'base' ? ' ' + src(pag(p)) : ''}</td><td>${v < 0 ? '−' + Math.abs(v) : v}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${d.total}${un}</b></td></tr></tbody></table>` }), { cl: 'peq' });
-A.deOnde = t => { const c = R.calc(f_()), k = t.dataset.k, M = { pv: ['Vida', c.pv], pe: [c.nomeE, c.pe], defesa: ['Defesa', c.defesa], rd: ['Redução de dano', c.rd], desl: ['Deslocamento', c.deslocamento, ' m'], ini: ['Iniciativa', c.iniciativa], cd: ['CD da técnica', c.cdTecnica], cde: ['CD da especialização', c.cdEspecializacao], atq: ['Ataque da técnica', { total: c.atqTec, parcelas: [...c.ataqueTecnica.parcelas, ...(c.penAtq ? [['Condições e exaustão', c.penAtq]] : [])] }], ate: ['Atenção', { total: c.atencao.total, parcelas: [['Base', 10], ['Percepção', c.pericias['Percepção'].total, 'Livro, p. 19'], ['Outros bônus', +f_().bonus.aten || 0]] }] }; if (c.pericias[k]) M[k] = [k, c.pericias[k]]; if (c.resistencias[k]) M[k] = ['TR de ' + k, c.resistencias[k]]; const x = M[k]; if (x) conta(...x); };
+/** cada número da ficha: nome, conta e onde fica o ajuste à mão */
+const CAMPO = { pv: 'bonus/pv', pe: 'bonus/pe', defesa: 'bonus/def', ini: 'bonus/ini', desl: 'bonus/desl', ate: 'bonus/aten' };
+function numero(k) {
+  const f = f_(), c = R.calc(f), [g, n] = k.split('/'), aj = f.extras.aj, so = (r, v) => ({ total: v, parcelas: [[r, v - (+aj[k] || 0)], ...(+aj[k] ? [['Ajuste à mão', +aj[k]]] : [])] });
+  if (g === 'at') return [R.ATN[n], { total: c.A[n], parcelas: [['Base', +f.base[n] || 0], ['Origem', +f.bonusOrigem[n] || 0], ['Níveis e outros', +f.incr[n] || 0], ['Ajuste à mão', +aj.at?.[n] || 0]].filter(x => x[1]) }];
+  if (g === 'hb') { const r = R.B.contadores(f, c).find(x => x.k === n); return [r?.n || 'Contador', { total: r?.max || 0 }]; }
+  if (c.pericias[k]) return [k, c.pericias[k]]; if (c.resistencias[k]) return ['TR de ' + k, c.resistencias[k]];
+  return { pv: ['Vida máxima', c.pv], pe: [c.nomeE + ' máxima', c.pe], defesa: ['Defesa', c.defesa], rd: ['Redução de dano', c.rd], desl: ['Deslocamento', c.deslocamento, ' m'], ini: ['Iniciativa', c.iniciativa], cd: ['CD da técnica', c.cdTecnica], cde: ['CD da especialização', c.cdEspecializacao],
+    atq: ['Ataque da técnica', { total: c.atqTec, parcelas: [...c.ataqueTecnica.parcelas, ...[['Condições, exaustão e alma', c.penAtq], ['Ajuste à mão', +aj.atq || 0]].filter(x => x[1])] }], ate: ['Atenção', { total: c.atencao.total, parcelas: [['Base', 10], ['Percepção', c.pericias['Percepção'].total, 'Livro, p. 19'], ['Outros bônus', +f.bonus.aten || 0]] }],
+    bt: ['Bônus de Treinamento', so('Pelo nível', c.bt)], carga: ['Limite de carga', so('8 + 2 × Força', c.cargaLim)], cota: ['Limite de Feitiços', so('Pelo nível, origem e especialização', c.cota)], habs: ['Habilidades e talentos', so('Uma por nível, a partir do segundo', c.habMax)], apts: ['Aptidões amaldiçoadas', so('Uma por nível, a partir do segundo', c.aptMax)] }[k];
+}
+A.deOnde = t => { const k = t.dataset.k, x = numero(k); if (!x) return; const f = f_(), p = (CAMPO[k] || (R.PER[k] ? `pericias/${k}/b` : R.TRS[k] ? `extras/aj/tr/${k}` : 'extras/aj/' + k)).split('/');
+  ajusta({ t: x[0], un: x[2], le: () => numero(k)[1], linha: q => src(pag(q)), tem: () => +p.reduce((o, q) => o?.[q], f) || 0, poe: v => { let o = f; for (const q of p.slice(0, -1)) o = o[q] ??= {}; o[p.at(-1)] = v; }, fim: () => X.mudou() }); };
 const NA = { bloqueio: 'Fora da regra.', aviso: 'Confira.', conf: 'Decisão do Narrador.', info: 'Falta.' };
 export const avisosHtml = w => w.length ? `<ul class="avs">${w.map(([k, t]) => `<li class="${k === 'aviso' ? 'aviso_' : k}"><b>${NA[k]}</b> ${e(pag(t))}</li>`).join('')}</ul>` : `<p class="tag" style="color:var(--ok)">${ic('check')} Tudo certo com as regras</p>`;
 
@@ -89,7 +101,7 @@ Fm.fotoU = q => { const u = q.u.value.trim(); if (!/^https:\/\/\S+$/.test(u)) re
 const resumoI = i => i.tipo === 'arma' ? `${i.dano || '—'}, crítico ${i.crit || 20}` : i.tipo === 'uniforme' ? `Defesa ${R.sin((R.UNIF[i.rev || ''] || R.UNIF[''])[1])}` : i.tipo === 'escudo' ? `RD ${(R.ESC[i.esc] || [0, +i.rd || 0])[1]}` : `Custo ${i.custo || 0}`;
 export function listaInv(f, c) {
   const I = f.extras.inv, cota = R.COTA[c.grau] || [2, 0, 0, 0], uso = [1, 2, 3, 4].map(n => I.filter(i => +i.custo === n).reduce((s, i) => s + (+i.qtd || 1), 0));
-  return `<p class="mu">Carga: <b style="color:${c.sobre ? 'var(--sgc)' : 'var(--tx)'}">${String(c.carga).replace('.', ',')} de ${c.cargaLim} espaços</b>${c.sobre ? '. Sobrecarregado: −5 na Defesa e −4,5 m, já aplicados.' : ''} ${src('Livro, p. 129')}</p><p class="lin">${uso.map((u, j) => u || cota[j] ? `<span class="tag ${u > cota[j] ? 'f' : 'o'}">Custo ${j + 1}: ${u} de ${cota[j] === Infinity ? 'livre' : cota[j]}</span>` : '').join('')} ${src('por missão, no ' + c.grau + ', p. 130')}</p>
+  return `<p class="mu">Carga: <b style="color:${c.sobre ? 'var(--sgc)' : 'var(--tx)'}">${String(c.carga).replace('.', ',')} de ${c.cargaLim} espaços</b><button type="button" class="bt li mi" data-a="deOnde" data-k="carga">Mudar o limite</button>${c.sobre ? '. Sobrecarregado: −5 na Defesa e −4,5 m, já aplicados.' : ''} ${src('Livro, p. 129')}</p><p class="lin">${uso.map((u, j) => u || cota[j] ? `<span class="tag ${u > cota[j] ? 'f' : 'o'}">Custo ${j + 1}: ${u} de ${cota[j] === Infinity ? 'livre' : cota[j]}</span>` : '').join('')} ${src('por missão, no ' + c.grau + ', p. 130')}</p>
   ${I.map((i, n) => `<details><summary><h3>${e(i.nome || 'Item')}</h3><span class="tag o">${e(resumoI(i))}</span>${i.eq ? '<span class="tag v">Em uso</span>' : ''}${(+i.qtd || 1) > 1 ? `<span class="tag o">×${i.qtd}</span>` : ''}</summary><div class="de">${itemEd(i, n)}</div></details>`).join('') || '<p class="mu">A mochila está vazia.</p>'}`;
 }
 function itemEd(i, n) { const b = 'extras/inv/' + n, t = i.tipo || 'outro'; let h = '';
