@@ -1,7 +1,7 @@
 /* O que sobe para a conta é uma versão leve: texto comprimido e imagem em miniatura. A imagem inteira fica no aparelho.
    A miniatura leva no próprio endereço a marca da original (;o=marca), e o aparelho que tem a original a põe de volta. */
 import { gzipSync, gunzipSync, strToU8, strFromU8 } from 'fflate';
-export const MB = 1048576, TETO = 25 * MB, PEQUENA = 14000;
+export const MB = 1048576, TETO = 5 * MB, PEQUENA = 14000;
 export const aperta = s => { const b = gzipSync(strToU8(s), { level: 9 }); let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode(...b.subarray(i, i + 32768)); return 'z:' + btoa(t); };
 export const abre = s => { if (!s.startsWith('z:')) return s; const t = atob(s.slice(2)), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return strFromU8(gunzipSync(b)); };
 /** marca curta de um texto (53 bits) */
