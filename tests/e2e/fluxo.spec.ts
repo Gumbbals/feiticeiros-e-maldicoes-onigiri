@@ -241,3 +241,12 @@ test('vantagem e desvantagem valem em todo d20: perícia, ataque, botão d20 e c
     await confere(k, () => page.locator('[data-a=rolaP][data-k=Atletismo]').evaluate((e: HTMLElement) => e.click())); await confere(k, () => page.locator('[data-a=atacar]').first().evaluate((e: HTMLElement) => e.click())); }
   await page.locator('#mesa [data-a=dado][data-n="20"]').click(); await expect(u.locator('.rf i')).toHaveCount(1);
 });
+test('painel de dados: com o histórico cheio nada encolhe, em tela alta, baixa e de celular', async ({ page }) => {
+  await criarFicha(page); const alt = () => page.locator('.gav > *:not(.hist)').evaluateAll(L => L.map(x => Math.round(x.getBoundingClientRect().height)));
+  for (const [width, height] of [[1280, 900], [1280, 560], [390, 844], [360, 600]]) {
+    await page.setViewportSize({ width, height }); await page.reload(); await page.locator('[data-a=dadosA]').click(); await page.locator('#mesa [data-a=modo][data-k=v]').click(); const antes = await alt();
+    for (let i = 0; i < 15; i++) await page.locator('#mesa [data-a=dado][data-n="8"]').click();
+    expect(await alt()).toEqual(antes); expect((await page.locator('#mesa .seg button').first().boundingBox())!.height).toBeGreaterThanOrEqual(42); expect((await page.locator('#mesa .hist').boundingBox())!.height).toBeGreaterThan(90);
+    await page.locator('#mesa [data-a=modo][data-k=d]').click(); await expect(page.locator('#mesa [data-a=modo][data-k=d]')).toHaveAttribute('aria-pressed', 'true');
+  }
+});
