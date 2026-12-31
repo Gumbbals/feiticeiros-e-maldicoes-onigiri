@@ -228,3 +228,16 @@ test('pasta do computador: recebe cópia de tudo sozinha e devolve o que falta n
   await page.goto('/feiticeiros'); await page.locator('[data-a=delF]').click(); await page.locator('[data-f=confN]').fill('Maki Zenin'); await page.locator('#janela').getByRole('button', { name: 'Apagar ficha' }).click(); await expect(page.locator('.cfi')).toHaveCount(0);
   await page.goto('/conta'); await page.locator('[data-a=paT]').click(); await expect(page.getByText('1 item veio da pasta')).toBeVisible(); await page.goto('/feiticeiros'); await expect(page.locator('.cfi', { hasText: 'Maki Zenin' })).toBeVisible();
 });
+test('perícia e resistência de Mestre continuam numa linha só', async ({ page }) => {
+  await criarFicha(page); await page.locator('[data-b="pericias/Medicina/t"]').selectOption('2'); await page.locator('[data-b="trs/Vontade"]').selectOption('2'); await expect(page.locator('[data-b="pericias/Medicina/t"]')).toHaveValue('2');
+  for (const w of [1280, 390]) { await page.setViewportSize({ width: w, height: 900 }); expect(await page.locator('.pt.pp tbody tr').evaluateAll(L => L.filter(x => { const t = [...x.children].map(c => c.getBoundingClientRect().top); return Math.max(...t) - Math.min(...t) > 2; }).map(x => x.textContent))).toEqual([]); }
+});
+test('vantagem e desvantagem valem em todo d20: perícia, ataque, botão d20 e conta escrita', async ({ page }) => {
+  await criarFicha(page, 'Maki', 'lutador'); const u = page.locator('#ult'), seg = (k: string) => page.locator(`#mesa [data-a=modo][data-k=${k}]`), arma = async (k: string) => { if (!await seg(k).isVisible()) await page.locator('[data-a=dadosA]').click(); await seg(k).click(); };
+  const confere = async (k: string, faz: () => Promise<void>) => { await arma(k); await expect(seg(k)).toHaveAttribute('aria-pressed', 'true'); await faz(); await expect(u).toContainText(k === 'v' ? /vantagem/i : /desvantagem/i); const d = (await u.locator('.rp').first().locator('.rf i').allInnerTexts()).map(Number), b = Number((await u.locator('.rp').first().locator('strong').innerText())); expect(d).toHaveLength(2); await expect(seg('n')).toHaveAttribute('aria-pressed', 'true'); return { d, b }; };
+  for (const k of ['v', 'd']) { const m = (d: number[]) => k === 'v' ? Math.max(...d) : Math.min(...d);
+    for (let i = 0; i < 4; i++) { const r = await confere(k, () => page.locator('#mesa [data-a=dado][data-n="20"]').click()); expect(r.b).toBe(m(r.d)); }
+    for (const t of ['1d20+5', 'd20 + 5']) { const r = await confere(k, async () => { await page.locator('#mesa [name=x]').fill(t); await page.locator('#mesa form button').click(); }); expect(r.b).toBe(m(r.d) + 5); }
+    await confere(k, () => page.locator('[data-a=rolaP][data-k=Atletismo]').evaluate((e: HTMLElement) => e.click())); await confere(k, () => page.locator('[data-a=atacar]').first().evaluate((e: HTMLElement) => e.click())); }
+  await page.locator('#mesa [data-a=dado][data-n="20"]').click(); await expect(u.locator('.rf i')).toHaveCount(1);
+});
